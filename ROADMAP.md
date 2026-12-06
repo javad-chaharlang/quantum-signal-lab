@@ -274,8 +274,9 @@ PR #21 validated the initial benchmark and operations with 291 tests and 90% cov
 - Chapter 08: published (9 additional examples, executed notebook and analytic Circuit Builder).
 - Chapter 09: published (8 additional examples, executed notebook and Measurement and Shot Explorer).
 - Chapter 10: published (8 additional examples, executed notebook and State Information Explorer).
-- Chapter 11: included in this development package (8 additional examples and Teleportation Explorer); deployment remains gated by CI and Pages.
-- Chapters 12–20: planned, with independent chapter PRs and bilingual validation.
+- Chapter 11: published (8 additional examples, executed notebook and Teleportation Explorer).
+- Chapter 12: included in this development package (9 additional examples and Data Encoding Explorer); deployment remains gated by CI and Pages.
+- Chapters 13–20: planned, with independent chapter PRs and bilingual validation.
 - Automated notebook execution and browser interaction checks now gate each site build; full visual and scientific review remain separate final completion gates.
 
 ### Completion cycle — evidence gates
