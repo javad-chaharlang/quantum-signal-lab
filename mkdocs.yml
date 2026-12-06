@@ -61,6 +61,7 @@ extra_javascript:
   - javascripts/measurement-explorer.js
   - javascripts/information-explorer.js
   - javascripts/teleportation-explorer.js
+  - javascripts/encoding-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -88,6 +89,7 @@ nav:
       - "09 — Quantum measurement": fundamentals/09.md
       - "10 — Quantum information": fundamentals/10.md
       - "11 — Quantum protocols": fundamentals/11.md
+      - "12 — Quantum data encoding": fundamentals/12.md
       - "Interactive fundamentals labs":
           - "Qubit Explorer": fundamentals/qubit-explorer.md
           - "Interference Explorer": fundamentals/interference-explorer.md
@@ -97,6 +99,7 @@ nav:
           - "Measurement and Shot Explorer": fundamentals/measurement-explorer.md
           - "State Information Explorer": fundamentals/information-explorer.md
           - "Teleportation Explorer": fundamentals/teleportation-explorer.md
+          - "Quantum Data Encoding Explorer": fundamentals/encoding-explorer.md
   - "Quantum audio":
       - "Overview and learning path": audio/index.md
       - "QRDA": audio/qrda.md
