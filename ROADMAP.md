@@ -271,8 +271,9 @@ PR #21 validated the initial benchmark and operations with 291 tests and 90% cov
 - Chapters 01–05: published bilingual lessons (32 independent Python examples and five executed chapter notebooks), Qubit and Interference Explorers, eight successful Chromium interaction checks across both languages and two viewport sizes.
 - Chapter 06: published (7 additional examples, executed notebook and analytic Schmidt Explorer).
 - Chapter 07: published (10 additional examples, executed notebook and analytic Gate Explorer).
-- Chapter 08: included in this development package (9 additional examples and analytic Circuit Builder); deployment remains gated by CI and Pages.
-- Chapters 09–20: planned, with independent chapter PRs and bilingual validation.
+- Chapter 08: merged into main (9 additional examples and analytic Circuit Builder); final public deployment is tracked by the main site workflow.
+- Chapter 09: included in this development package (8 additional examples and Measurement and Shot Explorer); deployment remains gated by CI and Pages.
+- Chapters 10–20: planned, with independent chapter PRs and bilingual validation.
 - Automated notebook execution and browser interaction checks now gate each site build; full visual and scientific review remain separate final completion gates.
 
 ### Completion cycle — evidence gates

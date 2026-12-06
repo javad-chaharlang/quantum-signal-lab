@@ -15,8 +15,8 @@ This is a curriculum map, not a claim that planned chapters already exist. Each 
 | 05 | [Quantum phenomena](05.md) | Superposition, interference, entanglement, coherence, no-cloning, no-signalling | Published |
 | 06 | [Multi-qubit systems](06.md) | Registers, Bell/GHZ/W, Schmidt decomposition, bit order, ancilla | Published |
 | 07 | [Quantum gates](07.md) | Pauli, H, phase, rotations, controlled gates, Toffoli, Fredkin, Clifford+T | Published |
-| 08 | [Quantum circuit design](08.md) | Composition, reversible logic, uncomputation, oracle, multiplexer, dynamic circuits | Included in this edition |
-| 09 | Quantum measurement | Bases, projective/POVM, shots, expectation, intervals, tomography, coverage | Planned |
+| 08 | [Quantum circuit design](08.md) | Composition, reversible logic, uncomputation, oracle, multiplexer, dynamic circuits | Merged into main |
+| 09 | [Quantum measurement](09.md) | Bases, projective/POVM, shots, expectation, intervals, tomography, coverage | Included in this edition |
 | 10 | Quantum information theory | Density matrices, partial trace, entropy, fidelity, trace distance, channels, CHSH, Holevo | Planned |
 | 11 | Quantum protocols | Teleportation, dense coding, swapping, SWAP/Hadamard tests, BB84/E91 | Planned |
 | 12 | Quantum data encoding | Basis, amplitude, angle, phase, feature maps, state preparation, loading and readout | Planned |
