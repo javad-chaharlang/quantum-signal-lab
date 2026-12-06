@@ -35,7 +35,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pin the browser build OS; ubuntu-latest moved to 26.04 with missing font packages.
+    runs-on: ubuntu-24.04
     env:
       MPLBACKEND: Agg
     steps:

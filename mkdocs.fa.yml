@@ -61,6 +61,7 @@ extra_javascript:
   - javascripts/measurement-explorer.js
   - javascripts/information-explorer.js
   - javascripts/teleportation-explorer.js
+  - javascripts/encoding-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -88,6 +89,7 @@ nav:
       - "فصل ۹ — اندازه‌گیری کوانتومی": fundamentals/09.md
       - "فصل ۱۰ — نظریه اطلاعات کوانتومی": fundamentals/10.md
       - "فصل ۱۱ — پروتکل‌های کوانتومی": fundamentals/11.md
+      - "فصل ۱۲ — کدگذاری داده کوانتومی": fundamentals/12.md
       - "آزمایشگاه‌های تعاملی":
           - "کاوشگر کیوبیت": fundamentals/qubit-explorer.md
           - "آزمایشگاه تداخل و همدوسی": fundamentals/interference-explorer.md
@@ -97,6 +99,7 @@ nav:
           - "کاوشگر اندازه‌گیری و شات": fundamentals/measurement-explorer.md
           - "کاوشگر اطلاعات حالت": fundamentals/information-explorer.md
           - "کاوشگر دورنوردی": fundamentals/teleportation-explorer.md
+          - "کاوشگر کدگذاری داده": fundamentals/encoding-explorer.md
   - "صوت کوانتومی":
       - "معرفی و مسیر مطالعه": audio/index.md
       - "QRDA — بدون علامت": audio/qrda.md
