@@ -113,6 +113,19 @@ def check_page(page, url, language, kind):
         expect(state).not_to_contain_text("Bob recovered:")
         page.locator("#te-correct").click()
         expect(state).to_contain_text("F = 1.0000")
+    elif kind == "encoding":
+        state = page.locator("#ee-state")
+        expect(state).to_contain_text("Norm = 5.0000")
+        expect(state).to_contain_text("P = (0.3600, 0.6400)")
+        expect(state).to_contain_text("<X> = 0.9600")
+        page.locator("#ee-b").fill("-4")
+        expect(state).to_contain_text("P = (0.3600, 0.6400)")
+        expect(state).to_contain_text("<X> = -0.9600")
+        page.locator("#ee-a").fill("0")
+        page.locator("#ee-b").fill("0")
+        expect(state).not_to_contain_text("Amplitude =")
+        page.locator("#ee-x").press("End")
+        expect(state).to_contain_text("Angle P(1) = 1.0000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -240,6 +253,7 @@ def main():
                             ("measurement", "measurement-explorer"),
                             ("information", "information-explorer"),
                             ("teleportation", "teleportation-explorer"),
+                            ("encoding", "encoding-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
