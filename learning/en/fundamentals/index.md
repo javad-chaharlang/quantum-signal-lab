@@ -18,7 +18,7 @@ This is a curriculum map, not a claim that planned chapters already exist. Each 
 | 08 | [Quantum circuit design](08.md) | Composition, reversible logic, uncomputation, oracle, multiplexer, dynamic circuits | Published |
 | 09 | [Quantum measurement](09.md) | Bases, projective/POVM, shots, expectation, intervals, tomography, coverage | Published |
 | 10 | [Quantum information theory](10.md) | Density matrices, partial trace, entropy, fidelity, trace distance, channels, CHSH, Holevo | Published |
-| 11 | [Quantum protocols](11.md) | Teleportation, dense coding, swapping, SWAP/Hadamard tests, BB84/E91 | Merged into main |
+| 11 | [Quantum protocols](11.md) | Teleportation, dense coding, swapping, SWAP/Hadamard tests, BB84/E91 | Published |
 | 12 | [Quantum data encoding](12.md) | Basis, amplitude, angle, phase, feature maps, state preparation, loading and readout | Included in this edition |
 | 13 | Fundamental quantum algorithms | Deutsch-Jozsa, BV, Simon, Grover, QFT, QPE, Shor, QAE | Planned |
 | 14 | Advanced and hybrid algorithms | VQE/QAOA, HHL, simulation, Trotter, walks, block encoding, QSP/QSVT | Planned |
