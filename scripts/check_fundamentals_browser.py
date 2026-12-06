@@ -100,6 +100,19 @@ def check_page(page, url, language, kind):
         angle.press("End")
         expect(state).to_contain_text("D = 1.0000")
         expect(state).to_contain_text("χ = 1.0000 bit")
+    elif kind == "teleportation":
+        state = page.locator("#te-state")
+        expect(state).to_contain_text("Branch probability = 0.2500")
+        for m0 in ("0", "1"):
+            for m1 in ("0", "1"):
+                page.locator("#te-m0").select_option(m0)
+                page.locator("#te-m1").select_option(m1)
+                page.locator("#te-correct").click()
+                expect(state).to_contain_text("F = 1.0000")
+        page.locator("#te-theta").press("Home")
+        expect(state).not_to_contain_text("Bob recovered:")
+        page.locator("#te-correct").click()
+        expect(state).to_contain_text("F = 1.0000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -226,6 +239,7 @@ def main():
                             ("circuit", "circuit-builder"),
                             ("measurement", "measurement-explorer"),
                             ("information", "information-explorer"),
+                            ("teleportation", "teleportation-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
