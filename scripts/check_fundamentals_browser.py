@@ -75,6 +75,19 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("|11⟩: (0.7071, 0.0000)")
         page.locator("#cb-reset").click()
         expect(state).to_contain_text("P(00) = 1.0000")
+    elif kind == "measurement":
+        state = page.locator("#me-state")
+        expect(state).to_contain_text("p = 0.2500, p_hat = 0.2500")
+        expect(state).to_contain_text("N_coverage ≥ 93")
+        page.locator("#me-n").fill("10000")
+        page.locator("#me-k").fill("2500")
+        expect(state).to_contain_text("CI = [0.2364, 0.2636]")
+        page.locator("#me-addresses").select_option("4")
+        expect(state).to_contain_text("N_coverage ≥ 18")
+        page.locator("#me-k").fill("10001")
+        expect(state).not_to_contain_text("p_hat =")
+        page.locator("#me-k").fill("0")
+        expect(state).to_contain_text("p_hat = 0.0000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -199,6 +212,7 @@ def main():
                             ("schmidt", "schmidt-explorer"),
                             ("gate", "gate-explorer"),
                             ("circuit", "circuit-builder"),
+                            ("measurement", "measurement-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
