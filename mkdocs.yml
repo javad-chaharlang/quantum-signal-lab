@@ -59,6 +59,7 @@ extra_javascript:
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
   - javascripts/measurement-explorer.js
+  - javascripts/information-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -84,6 +85,7 @@ nav:
       - "07 — Quantum gates": fundamentals/07.md
       - "08 — Quantum circuit design": fundamentals/08.md
       - "09 — Quantum measurement": fundamentals/09.md
+      - "10 — Quantum information": fundamentals/10.md
       - "Interactive fundamentals labs":
           - "Qubit Explorer": fundamentals/qubit-explorer.md
           - "Interference Explorer": fundamentals/interference-explorer.md
@@ -91,6 +93,7 @@ nav:
           - "Quantum Gate Explorer": fundamentals/gate-explorer.md
           - "Quantum Circuit Builder": fundamentals/circuit-builder.md
           - "Measurement and Shot Explorer": fundamentals/measurement-explorer.md
+          - "State Information Explorer": fundamentals/information-explorer.md
   - "Quantum audio":
       - "Overview and learning path": audio/index.md
       - "QRDA": audio/qrda.md
