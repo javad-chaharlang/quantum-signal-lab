@@ -60,6 +60,21 @@ def check_page(page, url, language, kind):
         expect(page.locator("#ge-state")).to_contain_text("P(0) = 0.7500")
         angle.press("Home")
         expect(page.locator("#ge-state")).to_contain_text("P(0) = 1.0000")
+    elif kind == "circuit":
+        state = page.locator("#cb-state")
+        expect(state).to_contain_text("P(00) = 1.0000")
+        expect(page.locator("#cb-undo")).to_be_disabled()
+        page.locator("#cb-bell").click()
+        expect(state).to_contain_text("P(00) = 0.5000")
+        expect(state).to_contain_text("P(11) = 0.5000")
+        page.locator("#cb-gate").select_option("Z")
+        page.locator("#cb-target").select_option("0")
+        page.locator("#cb-add").click()
+        expect(state).to_contain_text("|11⟩: (-0.7071, 0.0000)")
+        page.locator("#cb-undo").click()
+        expect(state).to_contain_text("|11⟩: (0.7071, 0.0000)")
+        page.locator("#cb-reset").click()
+        expect(state).to_contain_text("P(00) = 1.0000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -183,6 +198,7 @@ def main():
                             ("interference", "interference-explorer"),
                             ("schmidt", "schmidt-explorer"),
                             ("gate", "gate-explorer"),
+                            ("circuit", "circuit-builder"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
