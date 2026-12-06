@@ -58,6 +58,7 @@ extra_javascript:
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
+  - javascripts/measurement-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -82,12 +83,14 @@ nav:
       - "فصل ۶ — سیستم‌های چندکیوبیتی": fundamentals/06.md
       - "فصل ۷ — گیت‌های کوانتومی": fundamentals/07.md
       - "فصل ۸ — طراحی مدار کوانتومی": fundamentals/08.md
+      - "فصل ۹ — اندازه‌گیری کوانتومی": fundamentals/09.md
       - "آزمایشگاه‌های تعاملی":
           - "کاوشگر کیوبیت": fundamentals/qubit-explorer.md
           - "آزمایشگاه تداخل و همدوسی": fundamentals/interference-explorer.md
           - "کاوشگر اشمیت و بل": fundamentals/schmidt-explorer.md
           - "کاوشگر گیت کوانتومی": fundamentals/gate-explorer.md
           - "سازنده مدار کوانتومی": fundamentals/circuit-builder.md
+          - "کاوشگر اندازه‌گیری و شات": fundamentals/measurement-explorer.md
   - "صوت کوانتومی":
       - "معرفی و مسیر مطالعه": audio/index.md
       - "QRDA — بدون علامت": audio/qrda.md
