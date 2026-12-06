@@ -88,6 +88,18 @@ def check_page(page, url, language, kind):
         expect(state).not_to_contain_text("p_hat =")
         page.locator("#me-k").fill("0")
         expect(state).to_contain_text("p_hat = 0.0000")
+    elif kind == "information":
+        state = page.locator("#in-state")
+        angle = page.locator("#in-angle")
+        expect(state).to_contain_text("F = 0.5000")
+        expect(state).to_contain_text("P(success) = 0.8536")
+        expect(state).to_contain_text("χ = 0.6009 bit")
+        angle.press("Home")
+        expect(state).to_contain_text("F = 1.0000")
+        expect(state).to_contain_text("P(success) = 0.5000")
+        angle.press("End")
+        expect(state).to_contain_text("D = 1.0000")
+        expect(state).to_contain_text("χ = 1.0000 bit")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -213,6 +225,7 @@ def main():
                             ("gate", "gate-explorer"),
                             ("circuit", "circuit-builder"),
                             ("measurement", "measurement-explorer"),
+                            ("information", "information-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
