@@ -261,6 +261,37 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
     expect(sidebar.get_by_role("link", name=curriculum, exact=True)).to_be_visible()
 
 
+def check_all_chapter_pages(page, base, prefix, language, width, target):
+    """Check all chapter routes, directions, local notebook links and rendered layouts."""
+    for number in range(1, 21):
+        slug = f"{number:02d}"
+        url = f"{base}{prefix}/fundamentals/{slug}/"
+        response = page.goto(url, wait_until="domcontentloaded")
+        assert response is not None and response.ok, url
+        expect(page.locator("html")).to_have_attribute("lang", language)
+        expect(page.locator("article h1").first).to_be_visible()
+        direction = page.locator("article").evaluate("(el) => getComputedStyle(el).direction")
+        assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
+        notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
+        expect(notebook_link.first).to_be_visible()
+        if width == 1280:
+            href = notebook_link.first.evaluate("(el) => el.href")
+            response = page.request.get(href)
+            assert response.ok, href
+            notebook = response.json()
+            code = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+            assert code and all(cell["execution_count"] is not None for cell in code), href
+            assert not any(
+                output.get("output_type") == "error"
+                for cell in code
+                for output in cell.get("outputs", [])
+            ), href
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2"), url
+        if number in (1, 10, 20):
+            page.screenshot(path=str(target / f"{language}-chapter-{slug}-{width}.png"))
+    print(f"All 20 chapter pages passed: {language} {width}px")
+
+
 def check_homepage(page, base, prefix, language, width, target):
     """Ensure the homepage only exposes category-level entry points."""
     page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")
@@ -324,6 +355,7 @@ def main():
                         page = browser.new_page(viewport={"width": width, "height": 900})
                         check_homepage(page, base, prefix, language, width, target)
                         check_fundamentals_navigation(page, base, prefix, language, width, target)
+                        check_all_chapter_pages(page, base, prefix, language, width, target)
                         page.close()
                         print(f"Navigation passed: {language} {width}px")
                         for kind, slug in (
