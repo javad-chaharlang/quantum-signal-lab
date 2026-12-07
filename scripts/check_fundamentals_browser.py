@@ -166,6 +166,27 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Purity = 0.5000")
         page.locator("#ne-p").press("Home")
         expect(state).to_contain_text("F = 1.0000")
+    elif kind == "qec":
+        state = page.locator("#qe-state")
+        expect(state).to_contain_text("Logical p (n=3) = 0.0280")
+        page.locator("#qe-error").select_option("1")
+        expect(state).to_contain_text("Three-qubit syndrome = 11")
+        expect(state).to_contain_text("Correction = X1")
+        page.locator("#qe-n").select_option("5")
+        expect(state).to_contain_text("Logical p (n=5) = 0.0086")
+        page.locator("#qe-p").press("End")
+        expect(state).to_contain_text("Logical p (n=5) = 0.5000")
+    elif kind == "simulation":
+        state = page.locator("#si-state")
+        expect(state).to_contain_text("n = 10")
+        expect(state).to_contain_text("Hoeffding shots = 738")
+        page.locator("#si-n").press("ArrowRight")
+        expect(state).to_contain_text("n = 11")
+        expect(state).to_contain_text("Hoeffding shots = 738")
+        page.locator("#si-epsilon").select_option("0.1")
+        expect(state).to_contain_text("Hoeffding shots = 185")
+        page.locator("#si-delta").select_option("0.01")
+        expect(state).to_contain_text("Hoeffding shots = 265")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -298,6 +319,8 @@ def main():
                             ("variational", "variational-explorer"),
                             ("routing", "routing-explorer"),
                             ("noise", "noise-explorer"),
+                            ("qec", "qec-explorer"),
+                            ("simulation", "simulation-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
