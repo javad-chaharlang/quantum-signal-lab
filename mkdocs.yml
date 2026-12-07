@@ -65,6 +65,7 @@ extra_javascript:
   - javascripts/grover-explorer.js
   - javascripts/variational-explorer.js
   - javascripts/routing-explorer.js
+  - javascripts/noise-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -96,6 +97,7 @@ nav:
       - "13 — Fundamental quantum algorithms": fundamentals/13.md
       - "14 — Advanced and hybrid algorithms": fundamentals/14.md
       - "15 — Quantum hardware and architecture": fundamentals/15.md
+      - "16 — Quantum noise and errors": fundamentals/16.md
       - "Interactive fundamentals labs":
           - "Qubit Explorer": fundamentals/qubit-explorer.md
           - "Interference Explorer": fundamentals/interference-explorer.md
@@ -109,6 +111,7 @@ nav:
           - "Grover Search Explorer": fundamentals/grover-explorer.md
           - "Variational Energy Explorer": fundamentals/variational-explorer.md
           - "Topology and Routing Explorer": fundamentals/routing-explorer.md
+          - "Quantum Noise Explorer": fundamentals/noise-explorer.md
   - "Quantum audio":
       - "Overview and learning path": audio/index.md
       - "QRDA": audio/qrda.md
