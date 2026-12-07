@@ -2,6 +2,7 @@
 
 import json
 import re
+from html import escape
 from pathlib import Path
 from shutil import copy2
 from tempfile import TemporaryDirectory
@@ -42,6 +43,45 @@ def metrics_table(metrics, language):
         label = en if language == "en" else fa
         rows.append(f"| {label} | {formatted} |")
     return "\n".join(rows)
+
+
+def execution_panel(cell, index, language):
+    """Render actual notebook text output safely; never invent numerical results."""
+    if cell.execution_count is None:
+        raise RuntimeError(f"Example {index} was not executed")
+    title = "Executed output" if language == "en" else "خروجی اجرای کد"
+    chunks = []
+    for output in cell.get("outputs", []):
+        kind = output["output_type"]
+        if kind == "error":
+            raise RuntimeError(f"Example {index} failed")
+        if kind == "stream":
+            chunks.append(f"[{output['name']}]\n{output['text']}")
+        elif kind in ("execute_result", "display_data"):
+            data = output.get("data", {})
+            if "text/plain" in data:
+                chunks.append(data["text/plain"])
+    if chunks:
+        result = '<pre dir="ltr"><code>' + escape("\n".join(chunks)) + "</code></pre>"
+    else:
+        note = (
+            "Executed successfully; this cell did not emit text. See the notebook for details."
+            if language == "en"
+            else "اجرا موفق بود؛ این سلول خروجی متنی تولید نکرد. جزئیات در دفترچه اجرایی است."
+        )
+        result = f"<p>{escape(note)}</p>"
+    return (
+        f'<section class="lab-execution" data-example="{index}">'
+        f'<strong>{title} · {index}</strong>{result}</section>'
+    )
+
+
+def insert_execution_panels(content, pattern, cells, language):
+    """Associate each visible code block with its executed notebook cell."""
+    if len(pattern.findall(content)) != len(cells):
+        raise RuntimeError("Code/output count mismatch")
+    panels = iter(execution_panel(cell, i, language) for i, cell in enumerate(cells, 1))
+    return pattern.sub(lambda match: match.group(0) + "\n\n" + next(panels) + "\n", content)
 
 
 def build_fundamentals_notebooks():
@@ -89,10 +129,13 @@ def build_fundamentals_notebooks():
                 kernel_name="python3",
                 resources={"metadata": {"path": work}},
             ).execute()
-        for folder in (english, persian):
+        code_cells = [cell for cell in notebook.cells if cell.cell_type == "code"]
+        for folder, source, language in ((english, en, "en"), (persian, fa, "fa")):
             target = folder / "assets" / "notebooks"
             target.mkdir(parents=True, exist_ok=True)
             nbformat.write(notebook, target / f"{chapter.stem}.ipynb")
+            rendered = insert_execution_panels(source, pattern, code_cells, language)
+            (folder / chapter.name).write_text(rendered, encoding="utf-8")
         print(f"Executed fundamentals notebook {chapter.stem}: {len(examples)} examples")
 
 
