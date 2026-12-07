@@ -59,7 +59,7 @@
     }
     setup("qm-born",pfield(.3)+phifield(90)+select("out",t("Condition on","شرط بر خروجی"),[0,1],1),bars(["P(0)","P(1)"]),{p:.3,phi:90,out:1},h=>{
       const r=born(num(h,"p"),num(h,"phi"),num(h,"out"));show(h,r.p);
-      return ["P(outcome) = "+fmt(r.probability)+"\nConditional state (up to global phase): "+(r.conditional===null?"undefined":"|"+r.conditional+"⟩"),r.conditional===null?t("A zero-probability event has no normalized conditional state.","رویداد با احتمال صفر حالت شرطی نرمال‌شده ندارد."):t("This is conditional projection, not control of a random outcome.","این تصویرگری شرطی است، نه کنترل خروجی تصادفی.")];
+      return ["ψ = ("+fmt(Math.sqrt(num(h,"p")))+", "+fmt(Math.sqrt(1-num(h,"p"))*Math.cos(rad(num(h,"phi"))))+" + ("+fmt(Math.sqrt(1-num(h,"p"))*Math.sin(rad(num(h,"phi"))))+")i)\nP(outcome) = "+fmt(r.probability)+"\nConditional state (up to global phase): "+(r.conditional===null?"undefined":"|"+r.conditional+"⟩"),r.conditional===null?t("A zero-probability event has no normalized conditional state.","رویداد با احتمال صفر حالت شرطی نرمال‌شده ندارد."):t("This is conditional projection, not control of a random outcome.","این تصویرگری شرطی است، نه کنترل خروجی تصادفی.")];
     });
     setup("qm-observe",pfield(.5)+phifield(90)+select("axis",t("Observable","مشاهده‌پذیر"),["X","Y","Z"],"Y"),bars(["P(+1)","P(−1)"]),{p:.5,phi:90,axis:"Y"},h=>{
       const axis=get(h,"axis").value,r=observe(num(h,"p"),num(h,"phi"),axis);show(h,[r.plus,1-r.plus]);
@@ -68,7 +68,7 @@
     const plot='<svg class="qip-plot" viewBox="0 0 310 160" role="img" aria-label="'+t("Population versus time","جمعیت بر حسب زمان")+'"><path d="M32 15V130H294 M32 72.5H294" stroke="currentColor" opacity=".35" fill="none"/><path data-curve stroke="#168a98" stroke-width="2.4" fill="none"/><circle data-dot r="4" fill="#168a98" stroke="currentColor"/><g fill="currentColor" font-size="11"><text x="8" y="19">1</text><text x="8" y="134">0</text><text x="32" y="145">0</text><text x="294" y="145" text-anchor="end">6.3</text><text x="163" y="157" text-anchor="middle">t</text><text x="36" y="11">P(1)</text></g></svg>';
     setup("qm-evolve",range("omega","ω (rad / time)",0,4,.1,2)+range("time","t",0,6.3,.01,.79),plot+bars(["P(0)","P(1)"]),{omega:2,time:.79},h=>{
       const w=num(h,"omega"),time=num(h,"time"),r=evolve(w,time),x=v=>32+262*v/6.3,y=v=>130-115*v;
-      h.querySelector("[data-curve]").setAttribute("d",Array.from({length:127},(_,i)=>(i?"L":"M")+x(i*.05)+" "+y(evolve(w,i*.05).p)).join(" "));
+      h.querySelector("[data-curve]").setAttribute("d",Array.from({length:127},(_,i)=>(i?"L":"M")+x(i*.05)+" "+y(evolve(w,Math.min(6.3,i*.05)).p)).join(" "));
       h.querySelector("[data-dot]").setAttribute("cx",x(time));h.querySelector("[data-dot]").setAttribute("cy",y(r.p));show(h,[1-r.p,r.p]);
       return ["ωt = "+fmt(r.theta)+" rad\nψ = ("+fmt(r.c)+", −i·"+fmt(r.s)+")\nP(1) = "+fmt(r.p),t("This is exact constant-H unitary evolution; the time coordinate is in consistent arbitrary units.","تحول یکانی دقیق برای هامیلتونی ثابت است؛ زمان بر حسب واحد سازگار دلخواه است.")];
     });
