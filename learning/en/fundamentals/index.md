@@ -19,9 +19,9 @@ This is a curriculum map, not a claim that planned chapters already exist. Each 
 | 09 | [Quantum measurement](09.md) | Bases, projective/POVM, shots, expectation, intervals, tomography, coverage | Published |
 | 10 | [Quantum information theory](10.md) | Density matrices, partial trace, entropy, fidelity, trace distance, channels, CHSH, Holevo | Published |
 | 11 | [Quantum protocols](11.md) | Teleportation, dense coding, swapping, SWAP/Hadamard tests, BB84/E91 | Published |
-| 12 | [Quantum data encoding](12.md) | Basis, amplitude, angle, phase, feature maps, state preparation, loading and readout | Included in this edition |
-| 13 | [Fundamental quantum algorithms](13.md) | Deutsch-Jozsa, BV, Simon, Grover, QFT, QPE, Shor, QAE | Included in this edition |
-| 14 | Advanced and hybrid algorithms | VQE/QAOA, HHL, simulation, Trotter, walks, block encoding, QSP/QSVT | Planned |
+| 12 | [Quantum data encoding](12.md) | Basis, amplitude, angle, phase, feature maps, state preparation, loading and readout | Published |
+| 13 | [Fundamental quantum algorithms](13.md) | Deutsch-Jozsa, BV, Simon, Grover, QFT, QPE, Shor, QAE | Published |
+| 14 | [Advanced and hybrid algorithms](14.md) | VQE/QAOA, HHL, simulation, Trotter, walks, block encoding, QSP/QSVT | Included in this edition |
 | 15 | Hardware and architecture | Physical/logical qubits, modalities, connectivity, native gates, T1/T2, NISQ/FTQC | Planned |
 | 16 | Quantum noise | Pauli, damping, depolarization, relaxation, readout, SPAM, leakage, crosstalk | Planned |
 | 17 | Error mitigation and correction | Readout mitigation, ZNE, PEC, stabilizer/CSS/surface codes, syndrome, thresholds | Planned |

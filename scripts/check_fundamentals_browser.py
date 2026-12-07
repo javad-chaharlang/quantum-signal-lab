@@ -138,6 +138,14 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Classical reference P = 0.4375")
         page.locator("#gr-m").fill("4")
         expect(state).not_to_contain_text("Grover P =")
+    elif kind == "variational":
+        state = page.locator("#ve-state")
+        expect(state).to_contain_text("E = -1.0000")
+        expect(state).to_contain_text("E_ground = -1.1180")
+        page.locator("#ve-angle").press("Home")
+        expect(state).to_contain_text("E = 1.0000")
+        page.locator("#ve-angle").press("End")
+        expect(state).to_contain_text("E = 1.0000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -267,6 +275,7 @@ def main():
                             ("teleportation", "teleportation-explorer"),
                             ("encoding", "encoding-explorer"),
                             ("grover", "grover-explorer"),
+                            ("variational", "variational-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
