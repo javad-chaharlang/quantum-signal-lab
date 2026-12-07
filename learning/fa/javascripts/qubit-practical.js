@@ -25,7 +25,7 @@
   function intensity(value,max){
     if(![15,31,255].includes(max)||!Number.isInteger(value)||value<0||value>max)throw new RangeError("intensity");
     const a=Math.PI*value/(2*max),p=Math.sin(a)**2;
-    return {angle:2*a,p,reconstructed:2*max*Math.asin(Math.sqrt(p))/Math.PI};
+    return {angle:2*a,p,reconstructed:2*max*Math.atan2(Math.sin(a),Math.cos(a))/Math.PI};
   }
   if(typeof module!=="undefined"&&module.exports){module.exports={state,phase,measurement,qudit,intensity};return;}
   function start(){
