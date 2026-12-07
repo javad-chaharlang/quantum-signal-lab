@@ -72,7 +72,7 @@ def execution_panel(cell, index, language):
         result = f"<p>{escape(note)}</p>"
     return (
         f'<section class="lab-execution" data-example="{index}">'
-        f'<strong>{title} · {index}</strong>{result}</section>'
+        f"<strong>{title} · {index}</strong>{result}</section>"
     )
 
 
