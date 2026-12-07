@@ -126,6 +126,18 @@ def check_page(page, url, language, kind):
         expect(state).not_to_contain_text("Amplitude =")
         page.locator("#ee-x").press("End")
         expect(state).to_contain_text("Angle P(1) = 1.0000")
+    elif kind == "grover":
+        state = page.locator("#gr-state")
+        expect(state).to_contain_text("Grover P = 0.9453")
+        expect(state).to_contain_text("First peak candidate r = 2")
+        page.locator("#gr-n").select_option("2")
+        page.locator("#gr-r").press("Home")
+        expect(state).to_contain_text("Grover P = 0.2500")
+        page.locator("#gr-r").press("ArrowRight")
+        expect(state).to_contain_text("Grover P = 1.0000")
+        expect(state).to_contain_text("Classical reference P = 0.4375")
+        page.locator("#gr-m").fill("4")
+        expect(state).not_to_contain_text("Grover P =")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -254,6 +266,7 @@ def main():
                             ("information", "information-explorer"),
                             ("teleportation", "teleportation-explorer"),
                             ("encoding", "encoding-explorer"),
+                            ("grover", "grover-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"

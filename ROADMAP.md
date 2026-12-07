@@ -276,7 +276,8 @@ PR #21 validated the initial benchmark and operations with 291 tests and 90% cov
 - Chapter 10: published (8 additional examples, executed notebook and State Information Explorer).
 - Chapter 11: published (8 additional examples, executed notebook and Teleportation Explorer).
 - Chapter 12: included in this development package (9 additional examples and Data Encoding Explorer); deployment remains gated by CI and Pages.
-- Chapters 13–20: planned, with independent chapter PRs and bilingual validation.
+- Chapter 13: authored in a separate development branch (9 additional examples and Grover Search Explorer); requires independent CI and Pages validation after chapter 12 publication.
+- Chapters 14–20: planned, with independent chapter PRs and bilingual validation.
 - Automated notebook execution and browser interaction checks now gate each site build; full visual and scientific review remain separate final completion gates.
 
 ### Completion cycle — evidence gates
