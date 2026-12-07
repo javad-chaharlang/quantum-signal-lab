@@ -26,8 +26,8 @@ This is a curriculum map, not a claim that planned chapters already exist. Each 
 | 16 | [Quantum noise](16.md) | Pauli, damping, depolarization, relaxation, readout, SPAM, leakage, crosstalk | Published |
 | 17 | [Error mitigation and correction](17.md) | Readout mitigation, ZNE, PEC, stabilizer/CSS/surface codes, syndrome, thresholds | Published |
 | 18 | [Quantum programming](18.md) | Qiskit, Aer, Sampler/Estimator, transpilation, OpenQASM, simulation, reproducibility | Published |
-| 19 | [Complexity and resources](19.md) | P/BPP/BQP/QMA, query/circuit costs, qubits, depth, T count, state prep, sampling, baselines | Merged into main |
-| 20 | [Specialization bridge](20.md) | Audio, image, QML, AI for Quantum, multimedia security | Included in this edition |
+| 19 | [Complexity and resources](19.md) | P/BPP/BQP/QMA, query/circuit costs, qubits, depth, T count, state prep, sampling, baselines | Published |
+| 20 | [Specialization bridge](20.md) | Audio, image, QML, AI for Quantum, multimedia security | Published |
 
 ## How to study
 
