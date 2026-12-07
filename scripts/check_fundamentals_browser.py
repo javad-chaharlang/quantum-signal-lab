@@ -169,6 +169,12 @@ def check_page(page, url, language, kind):
     elif kind == "qec":
         state = page.locator("#qe-state")
         expect(state).to_contain_text("Logical p (n=3) = 0.0280")
+        expect(page.locator("#qe-logical-value")).to_have_text("2.80%")
+        expect(page.locator("#qe-syndrome")).to_have_text("00")
+        expect(page.locator("#qec-explorer .qec-panel")).to_have_count(2)
+        assert page.locator("#qec-explorer svg").last.evaluate(
+            "(el) => getComputedStyle(el).direction === 'ltr'"
+        )
         page.locator("#qe-error").select_option("1")
         expect(state).to_contain_text("Three-qubit syndrome = 11")
         expect(state).to_contain_text("Correction = X1")
@@ -176,6 +182,10 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Logical p (n=5) = 0.0086")
         page.locator("#qe-p").press("End")
         expect(state).to_contain_text("Logical p (n=5) = 0.5000")
+        expect(page.locator("#qe-reduction")).to_have_text("0.0%")
+        page.locator("#qe-reset").click()
+        expect(page.locator("#qe-logical-value")).to_have_text("2.80%")
+        expect(page.locator("#qe-syndrome")).to_have_text("00")
     elif kind == "simulation":
         state = page.locator("#si-state")
         expect(state).to_contain_text("n = 10")
@@ -274,6 +284,12 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
         notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
         expect(notebook_link.first).to_be_visible()
+        panels = page.locator("article .lab-execution")
+        assert panels.count() > 0, url
+        expect(panels.first).to_be_visible()
+        if number == 17:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Mitigated:")
         if width == 1280:
             href = notebook_link.first.evaluate("(el) => el.href")
             response = page.request.get(href)
@@ -281,6 +297,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             notebook = response.json()
             code = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
             assert code and all(cell["execution_count"] is not None for cell in code), href
+            expect(panels).to_have_count(len(code))
             assert not any(
                 output.get("output_type") == "error"
                 for cell in code
