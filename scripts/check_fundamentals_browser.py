@@ -169,6 +169,12 @@ def check_page(page, url, language, kind):
     elif kind == "qec":
         state = page.locator("#qe-state")
         expect(state).to_contain_text("Logical p (n=3) = 0.0280")
+        expect(page.locator("#qe-logical-value")).to_have_text("2.80%")
+        expect(page.locator("#qe-syndrome")).to_have_text("00")
+        expect(page.locator("#qec-explorer .qec-panel")).to_have_count(2)
+        assert page.locator("#qec-explorer svg").last.evaluate(
+            "(el) => getComputedStyle(el).direction === 'ltr'"
+        )
         page.locator("#qe-error").select_option("1")
         expect(state).to_contain_text("Three-qubit syndrome = 11")
         expect(state).to_contain_text("Correction = X1")
@@ -176,6 +182,10 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Logical p (n=5) = 0.0086")
         page.locator("#qe-p").press("End")
         expect(state).to_contain_text("Logical p (n=5) = 0.5000")
+        expect(page.locator("#qe-reduction")).to_have_text("0.0%")
+        page.locator("#qe-reset").click()
+        expect(page.locator("#qe-logical-value")).to_have_text("2.80%")
+        expect(page.locator("#qe-syndrome")).to_have_text("00")
     elif kind == "simulation":
         state = page.locator("#si-state")
         expect(state).to_contain_text("n = 10")
@@ -261,6 +271,70 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
     expect(sidebar.get_by_role("link", name=curriculum, exact=True)).to_be_visible()
 
 
+def check_all_chapter_pages(page, base, prefix, language, width, target):
+    """Check all chapter routes, directions, local notebook links and rendered layouts."""
+    for number in range(1, 21):
+        slug = f"{number:02d}"
+        url = f"{base}{prefix}/fundamentals/{slug}/"
+        response = page.goto(url, wait_until="domcontentloaded")
+        assert response is not None and response.ok, url
+        expect(page.locator("html")).to_have_attribute("lang", language)
+        expect(page.locator("article h1").first).to_be_visible()
+        direction = page.locator("article").evaluate("(el) => getComputedStyle(el).direction")
+        assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
+        notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
+        expect(notebook_link.first).to_be_visible()
+        panels = page.locator("article .lab-execution")
+        assert panels.count() > 0, url
+        expect(panels.first).to_be_visible()
+        if number == 17:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Mitigated:")
+        if width == 1280:
+            href = notebook_link.first.evaluate("(el) => el.href")
+            response = page.request.get(href)
+            assert response.ok, href
+            notebook = response.json()
+            code = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+            assert code and all(cell["execution_count"] is not None for cell in code), href
+            expect(panels).to_have_count(len(code))
+            assert not any(
+                output.get("output_type") == "error"
+                for cell in code
+                for output in cell.get("outputs", [])
+            ), href
+        overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
+        if overflow:
+            offenders = page.evaluate(
+                """() => {
+                  const nodes = [...document.querySelectorAll('article *')];
+                  const visibleBounds = el => {
+                    let {left, right} = el.getBoundingClientRect();
+                    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                      if (getComputedStyle(p).overflowX !== 'visible') {
+                        const bounds = p.getBoundingClientRect();
+                        left = Math.max(left, bounds.left);
+                        right = Math.min(right, bounds.right);
+                      }
+                    }
+                    return {left, right};
+                  };
+                  return nodes.map(el => {
+                    const {left, right} = visibleBounds(el);
+                    return {tag: el.tagName, cls: String(el.className).slice(0, 100),
+                      left: Math.round(left), right: Math.round(right),
+                      text: (el.textContent || '').slice(0, 100)};
+                  }).filter(el => el.right >= el.left &&
+                    (el.right > innerWidth + 2 || el.left < -2)).slice(0, 30);
+                }"""
+            )
+            page.screenshot(path=str(target / f"{language}-overflow-{slug}-{width}.png"))
+            raise AssertionError((url, width, offenders))
+        if number in (1, 10, 20):
+            page.screenshot(path=str(target / f"{language}-chapter-{slug}-{width}.png"))
+    print(f"All 20 chapter pages passed: {language} {width}px")
+
+
 def check_homepage(page, base, prefix, language, width, target):
     """Ensure the homepage only exposes category-level entry points."""
     page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")
@@ -324,6 +398,7 @@ def main():
                         page = browser.new_page(viewport={"width": width, "height": 900})
                         check_homepage(page, base, prefix, language, width, target)
                         check_fundamentals_navigation(page, base, prefix, language, width, target)
+                        check_all_chapter_pages(page, base, prefix, language, width, target)
                         page.close()
                         print(f"Navigation passed: {language} {width}px")
                         for kind, slug in (
