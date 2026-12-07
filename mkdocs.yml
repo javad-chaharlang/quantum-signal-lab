@@ -66,6 +66,7 @@ extra_javascript:
   - javascripts/variational-explorer.js
   - javascripts/routing-explorer.js
   - javascripts/noise-explorer.js
+  - javascripts/qec-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -98,6 +99,7 @@ nav:
       - "14 — Advanced and hybrid algorithms": fundamentals/14.md
       - "15 — Quantum hardware and architecture": fundamentals/15.md
       - "16 — Quantum noise and errors": fundamentals/16.md
+      - "17 — Error mitigation and correction": fundamentals/17.md
       - "Interactive fundamentals labs":
           - "Qubit Explorer": fundamentals/qubit-explorer.md
           - "Interference Explorer": fundamentals/interference-explorer.md
@@ -112,6 +114,7 @@ nav:
           - "Variational Energy Explorer": fundamentals/variational-explorer.md
           - "Topology and Routing Explorer": fundamentals/routing-explorer.md
           - "Quantum Noise Explorer": fundamentals/noise-explorer.md
+          - "Syndrome and Logical Error Explorer": fundamentals/qec-explorer.md
   - "Quantum audio":
       - "Overview and learning path": audio/index.md
       - "QRDA": audio/qrda.md

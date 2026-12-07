@@ -166,6 +166,16 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Purity = 0.5000")
         page.locator("#ne-p").press("Home")
         expect(state).to_contain_text("F = 1.0000")
+    elif kind == "qec":
+        state = page.locator("#qe-state")
+        expect(state).to_contain_text("Logical p (n=3) = 0.0280")
+        page.locator("#qe-error").select_option("1")
+        expect(state).to_contain_text("Three-qubit syndrome = 11")
+        expect(state).to_contain_text("Correction = X1")
+        page.locator("#qe-n").select_option("5")
+        expect(state).to_contain_text("Logical p (n=5) = 0.0086")
+        page.locator("#qe-p").press("End")
+        expect(state).to_contain_text("Logical p (n=5) = 0.5000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -298,6 +308,7 @@ def main():
                             ("variational", "variational-explorer"),
                             ("routing", "routing-explorer"),
                             ("noise", "noise-explorer"),
+                            ("qec", "qec-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
