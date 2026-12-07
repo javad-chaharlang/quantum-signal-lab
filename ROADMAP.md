@@ -281,9 +281,9 @@ PR #21 validated the initial benchmark and operations with 291 tests and 90% cov
 - Chapter 15: published (8 additional examples, executed notebook and Topology and Routing Explorer).
 - Chapter 16: published (8 additional examples, executed notebook and Quantum Noise Explorer).
 - Chapter 17: published (8 additional examples, executed notebook and Syndrome and Logical Error Explorer).
-- Chapter 18: merged into main (8 additional examples and Simulation and Sampling Explorer); public deployment pending.
-- Chapter 19: included in this development package (8 additional examples and Quantum Resource Explorer); deployment remains gated by CI and Pages.
-- Chapter 20: planned, with independent chapter PR and bilingual validation.
+- Chapter 18: published (8 additional examples, executed notebook and Simulation and Sampling Explorer).
+- Chapter 19: merged into main (8 additional examples and Quantum Resource Explorer); public deployment pending.
+- Chapter 20: included in this development package (8 additional examples and Reconstruction Quality Explorer); deployment remains gated by CI and Pages.
 - Automated notebook execution and browser interaction checks now gate each site build; full visual and scientific review remain separate final completion gates.
 
 ### Completion cycle — evidence gates

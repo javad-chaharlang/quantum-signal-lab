@@ -196,6 +196,18 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Conditional samples/address = 738")
         page.locator("#re-k").fill("257")
         expect(state).not_to_contain_text("Grover queries =")
+    elif kind == "capstone":
+        state = page.locator("#ce-state")
+        expect(state).to_contain_text("Coverage = 100%")
+        expect(state).to_contain_text("Observed MSE = 50.0000")
+        page.locator("#ce-mask").select_option("13")
+        expect(state).to_contain_text("Coverage = 75%")
+        expect(state).to_contain_text("Full reconstruction = unavailable")
+        page.locator("#ce-mask").select_option("0")
+        expect(state).to_contain_text("Observed MSE = N/A")
+        page.locator("#ce-mask").select_option("15")
+        page.locator("#ce-error").press("Home")
+        expect(state).to_contain_text("Observed PSNR = Infinity dB")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -331,6 +343,7 @@ def main():
                             ("qec", "qec-explorer"),
                             ("simulation", "simulation-explorer"),
                             ("resource", "resource-explorer"),
+                            ("capstone", "capstone-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"

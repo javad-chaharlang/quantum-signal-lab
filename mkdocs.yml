@@ -69,6 +69,7 @@ extra_javascript:
   - javascripts/qec-explorer.js
   - javascripts/simulation-explorer.js
   - javascripts/resource-explorer.js
+  - javascripts/capstone-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -104,6 +105,7 @@ nav:
       - "17 — Error mitigation and correction": fundamentals/17.md
       - "18 — Quantum programming": fundamentals/18.md
       - "19 — Complexity and resources": fundamentals/19.md
+      - "20 — Specialization bridge": fundamentals/20.md
       - "Interactive fundamentals labs":
           - "Qubit Explorer": fundamentals/qubit-explorer.md
           - "Interference Explorer": fundamentals/interference-explorer.md
@@ -121,6 +123,7 @@ nav:
           - "Syndrome and Logical Error Explorer": fundamentals/qec-explorer.md
           - "Simulation and Sampling Explorer": fundamentals/simulation-explorer.md
           - "Quantum Resource Explorer": fundamentals/resource-explorer.md
+          - "Reconstruction Quality Explorer": fundamentals/capstone-explorer.md
   - "Quantum audio":
       - "Overview and learning path": audio/index.md
       - "QRDA": audio/qrda.md
