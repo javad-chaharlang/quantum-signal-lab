@@ -21,7 +21,7 @@ This is a curriculum map, not a claim that planned chapters already exist. Each 
 | 11 | [Quantum protocols](11.md) | Teleportation, dense coding, swapping, SWAP/Hadamard tests, BB84/E91 | Published |
 | 12 | [Quantum data encoding](12.md) | Basis, amplitude, angle, phase, feature maps, state preparation, loading and readout | Published |
 | 13 | [Fundamental quantum algorithms](13.md) | Deutsch-Jozsa, BV, Simon, Grover, QFT, QPE, Shor, QAE | Published |
-| 14 | [Advanced and hybrid algorithms](14.md) | VQE/QAOA, HHL, simulation, Trotter, walks, block encoding, QSP/QSVT | Merged into main |
+| 14 | [Advanced and hybrid algorithms](14.md) | VQE/QAOA, HHL, simulation, Trotter, walks, block encoding, QSP/QSVT | Published |
 | 15 | [Hardware and architecture](15.md) | Physical/logical qubits, modalities, connectivity, native gates, T1/T2, NISQ/FTQC | Included in this edition |
 | 16 | Quantum noise | Pauli, damping, depolarization, relaxation, readout, SPAM, leakage, crosstalk | Planned |
 | 17 | Error mitigation and correction | Readout mitigation, ZNE, PEC, stabilizer/CSS/surface codes, syndrome, thresholds | Planned |
