@@ -378,7 +378,12 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             damping.locator('[data-field="gamma"]').press("End")
             expect(damping.locator('[data-value="0"]')).to_have_text("100.0%")
             for host in (born, obs, evolution, uncertainty, composite, damping):
-                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                if dimensions["scroll"] > dimensions["client"] + 2:
+                    page.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+                    raise AssertionError((url, width, dimensions))
             page.screenshot(path=str(target / f"{language}-mechanics-practical-{width}.png"))
         if number == 17:
             expect(panels).to_have_count(8)
