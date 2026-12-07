@@ -282,9 +282,9 @@ PR #21 validated the initial benchmark and operations with 291 tests and 90% cov
 - Chapter 16: published (8 additional examples, executed notebook and Quantum Noise Explorer).
 - Chapter 17: published (8 additional examples, executed notebook and Syndrome and Logical Error Explorer).
 - Chapter 18: published (8 additional examples, executed notebook and Simulation and Sampling Explorer).
-- Chapter 19: merged into main (8 additional examples and Quantum Resource Explorer); public deployment pending.
-- Chapter 20: included in this development package (8 additional examples and Reconstruction Quality Explorer); deployment remains gated by CI and Pages.
-- Automated notebook execution and browser interaction checks now gate each site build; full visual and scientific review remain separate final completion gates.
+- Chapter 19: published (8 additional examples, executed notebook and Quantum Resource Explorer).
+- Chapter 20: published (8 additional examples, executed notebook and Reconstruction Quality Explorer).
+- All 20 chapters have been published independently in both languages; the complete first edition contains 157 independent examples, 20 executed notebooks and 17 interactive explorers. See [publication audit](docs/fundamentals_publication_audit.md). Automated browser checks do not replace independent visual and scientific review.
 
 ### Completion cycle — evidence gates
 
