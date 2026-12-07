@@ -146,6 +146,15 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("E = 1.0000")
         page.locator("#ve-angle").press("End")
         expect(state).to_contain_text("E = 1.0000")
+    elif kind == "routing":
+        state = page.locator("#rt-state")
+        expect(state).to_contain_text("CX count = 13")
+        page.locator("#rt-restore").uncheck()
+        expect(state).to_contain_text("CX count = 7")
+        page.locator("#rt-top").select_option("complete")
+        expect(state).to_contain_text("CX count = 1")
+        page.locator("#rt-b").select_option("0")
+        expect(state).not_to_contain_text("CX count =")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -276,6 +285,7 @@ def main():
                             ("encoding", "encoding-explorer"),
                             ("grover", "grover-explorer"),
                             ("variational", "variational-explorer"),
+                            ("routing", "routing-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
