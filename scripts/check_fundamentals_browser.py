@@ -306,13 +306,27 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
         if overflow:
             offenders = page.evaluate(
-                """() => [...document.querySelectorAll('article *')]
-                  .map(el => ({tag: el.tagName, cls: String(el.className).slice(0, 100),
-                    right: Math.round(el.getBoundingClientRect().right),
-                    left: Math.round(el.getBoundingClientRect().left),
-                    text: (el.textContent || '').slice(0, 100)}))
-                  .filter(el => el.right > innerWidth + 2 || el.left < -2)
-                  .slice(0, 30)"""
+                """() => {
+                  const nodes = [...document.querySelectorAll('article *')];
+                  const visibleBounds = el => {
+                    let {left, right} = el.getBoundingClientRect();
+                    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                      if (getComputedStyle(p).overflowX !== 'visible') {
+                        const bounds = p.getBoundingClientRect();
+                        left = Math.max(left, bounds.left);
+                        right = Math.min(right, bounds.right);
+                      }
+                    }
+                    return {left, right};
+                  };
+                  return nodes.map(el => {
+                    const {left, right} = visibleBounds(el);
+                    return {tag: el.tagName, cls: String(el.className).slice(0, 100),
+                      left: Math.round(left), right: Math.round(right),
+                      text: (el.textContent || '').slice(0, 100)};
+                  }).filter(el => el.right >= el.left &&
+                    (el.right > innerWidth + 2 || el.left < -2)).slice(0, 30);
+                }"""
             )
             page.screenshot(path=str(target / f"{language}-overflow-{slug}-{width}.png"))
             raise AssertionError((url, width, offenders))
