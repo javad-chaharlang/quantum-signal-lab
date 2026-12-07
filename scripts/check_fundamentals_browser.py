@@ -349,6 +349,37 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             for host in (c, inner, spectral, tensor, rotation, stats, svd):
                 assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
             page.screenshot(path=str(target / f"{language}-math-practical-{width}.png"))
+        if number == 3:
+            expect(panels).to_have_count(6)
+            expect(panels.first).to_contain_text("Born probabilities:")
+            born = page.locator("#qm-born")
+            expect(born.locator('[data-value="1"]')).to_have_text("70.0%")
+            born.locator('[data-field="p"]').press("End")
+            expect(born.locator(".qip-result")).to_contain_text("undefined")
+            born.locator(".qip-reset").click()
+            obs = page.locator("#qm-observe")
+            expect(obs.locator(".qip-result")).to_contain_text("⟨Y⟩ = 1.0000")
+            obs.locator('[data-field="axis"]').select_option("X")
+            expect(obs.locator('[data-value="0"]')).to_have_text("50.0%")
+            evolution = page.locator("#qm-evolve")
+            expect(evolution.locator(".qip-result")).to_contain_text("ωt = 1.5800")
+            evolution.locator('[data-field="omega"]').press("Home")
+            expect(evolution.locator('[data-value="1"]')).to_have_text("0.0%")
+            uncertainty = page.locator("#qm-uncertainty")
+            expect(uncertainty.locator(".qip-result")).to_contain_text("ΔY ΔZ = 1.0000")
+            uncertainty.locator('[data-field="p"]').press("End")
+            expect(uncertainty.locator(".qip-result")).to_contain_text("|⟨X⟩| = 0.0000")
+            composite = page.locator("#qm-composite")
+            expect(composite.locator(".qip-result")).to_contain_text("Local purity = 0.5000")
+            composite.locator('[data-field="p"]').press("End")
+            expect(composite.locator(".qip-result")).to_contain_text("Local purity = 1.0000")
+            damping = page.locator("#qm-damping")
+            expect(damping.locator(".qip-result")).to_contain_text("Purity = 0.6250")
+            damping.locator('[data-field="gamma"]').press("End")
+            expect(damping.locator('[data-value="0"]')).to_have_text("100.0%")
+            for host in (born, obs, evolution, uncertainty, composite, damping):
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+            page.screenshot(path=str(target / f"{language}-mechanics-practical-{width}.png"))
         if number == 17:
             expect(panels).to_have_count(8)
             expect(panels.first).to_contain_text("Mitigated:")
