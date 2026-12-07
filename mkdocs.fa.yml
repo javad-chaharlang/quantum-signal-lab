@@ -55,6 +55,7 @@ extra_javascript:
   - javascripts/interactive-ui.js
   - javascripts/qubit-explorer.js
   - javascripts/interference-explorer.js
+  - javascripts/intro-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
