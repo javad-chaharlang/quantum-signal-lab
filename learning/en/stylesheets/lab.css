@@ -440,3 +440,9 @@ html[lang="fa"] .md-typeset .lab-home-category .lab-link::after { content: "←"
 .md-typeset .qip-result { background:var(--lab-soft); border-radius:.35rem; padding:.4rem; text-align:left; overflow-wrap:anywhere; font-size:.7rem; font-variant-numeric:tabular-nums; }
 .md-typeset .qip-insight { font-size:.73rem; margin:.45rem 0; }
 .md-typeset .qip-reset { font-size:.65rem; padding:.3rem .6rem; }
+
+/* Wrap multi-line numerical results without clipping scientific values. */
+.md-typeset .qip-panel { box-sizing:border-box; width:100%; overflow-wrap:anywhere; }
+.md-typeset .qip-panel pre.qip-math-result { box-sizing:border-box; min-width:0; max-width:100%; margin:.5rem 0; white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; }
+.md-typeset .qip-controls label > input,.md-typeset .qip-controls label > select { box-sizing:border-box; max-width:100%; }
+.md-typeset .qip-bar-row > span,.md-typeset .qip-bar-row > strong { min-width:0; overflow-wrap:anywhere; }

@@ -57,6 +57,7 @@ extra_javascript:
   - javascripts/interference-explorer.js
   - javascripts/intro-practical.js
   - javascripts/math-practical.js
+  - javascripts/mechanics-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
