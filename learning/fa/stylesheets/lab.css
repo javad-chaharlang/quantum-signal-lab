@@ -390,3 +390,9 @@ html[lang="fa"] .md-typeset .lab-home-category .lab-link::after { content: "←"
   .md-typeset .lab-home-category { transition: none; }
   .md-typeset .lab-home-category:hover { transform: none; }
 }
+
+/* Bound math locally, without suppressing document overflow diagnostics. */
+.md-typeset .arithmatex { max-width: 100%; }
+.md-typeset div.arithmatex { overflow-x: auto; overflow-y: hidden; }
+.md-typeset mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.md-content, .md-content__inner { min-width: 0; }
