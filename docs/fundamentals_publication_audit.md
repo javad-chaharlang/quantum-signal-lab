@@ -15,7 +15,7 @@ package remains v0.6.0; the learning site is a separate documentation deployment
 - Main commit `42042c0f39f29da301ae3a172a64f31d74e478e6`:
   [CI](https://github.com/javad-chaharlang/quantum-signal-lab/actions/runs/47778120609)
   recorded 544 passing tests on each of Python 3.10, 3.11 and 3.12; package coverage
-  was 84%. Its deployment workflow is
+  was 84%. Its successful bilingual build and deployment are
   [here](https://github.com/javad-chaharlang/quantum-signal-lab/actions/runs/47778120486).
 
 ## Regression checks
