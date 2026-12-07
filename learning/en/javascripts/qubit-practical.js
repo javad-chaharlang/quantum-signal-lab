@@ -54,13 +54,22 @@
       const s=phase(num(h,"relative"),num(h,"global"));show(h,[s.pX,s.pZ]);
       return ["a = "+fmt(s.amplitudes[0])+" + ("+fmt(s.amplitudes[1])+")i\nb = "+fmt(s.amplitudes[2])+" + ("+fmt(s.amplitudes[3])+")i",t("Global phase changes amplitudes together but not probabilities. Relative phase changes X statistics.","فاز کلی هر دو دامنه را تغییر می‌دهد ولی احتمال‌ها ثابت‌اند. فاز نسبی آمار X را تغییر می‌دهد.")];
     });
-    const sphere='<svg class="qip-plot" viewBox="0 0 280 240" role="img" aria-label="'+t("Orthographic Bloch sphere projection","تصویر قائم کره بلاخ")+'"><defs><radialGradient id="qb-glow"><stop stop-color="#168a98" stop-opacity=".05"/><stop offset="1" stop-color="#168a98" stop-opacity=".16"/></radialGradient></defs><circle cx="140" cy="120" r="87" fill="url(#qb-glow)" stroke="#168a98" stroke-width="1.5"/><ellipse cx="140" cy="120" rx="87" ry="33" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="4 3"/><ellipse cx="140" cy="120" rx="33" ry="87" fill="none" stroke="currentColor" opacity=".22"/><g stroke="currentColor" opacity=".6"><path d="M25 120H255 M140 225V15 M77 173L203 67"/></g><g font-size="12" fill="currentColor"><text x="146" y="18">Z</text><text x="146" y="232">−Z</text><text x="257" y="116">X</text><text x="205" y="65">Y</text></g><path data-vector stroke="#168a98" stroke-width="3"/><circle data-dot r="4.5" fill="#168a98" stroke="currentColor"/></svg>';
+    const sphere='<svg class="qip-plot" viewBox="0 0 280 240" role="img" aria-label="'+t("Orthographic Bloch sphere projection","تصویر قائم کره بلاخ")+'"><defs><radialGradient id="qb-glow"><stop stop-color="#168a98" stop-opacity=".05"/><stop offset="1" stop-color="#168a98" stop-opacity=".16"/></radialGradient></defs><circle cx="140" cy="120" r="87" fill="url(#qb-glow)" stroke="#168a98" stroke-width="1.5"/><path data-equator fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="4 3"/><path data-meridian fill="none" stroke="currentColor" opacity=".22"/><g stroke="currentColor" opacity=".6"><path data-axis-x/><path data-axis-y/><path data-axis-z/></g><g font-size="12" fill="currentColor"><text data-label-x>X</text><text data-label-y>Y</text><text data-label-z>Z</text></g><path data-vector stroke="#168a98" stroke-width="3"/><circle data-dot r="4.5" fill="#168a98" stroke="currentColor"/></svg>';
     setup("qb-bloch",angles(60,45),sphere+bars(["P(X+)","P(Y+)","P(Z+)"]),{theta:60,phi:45},h=>{
       const s=state(num(h,"theta"),num(h,"phi"));
       // Orthonormal screen basis for a view direction tilted toward y and z.
       const a=Math.PI/5,b=Math.PI/8;
-      const x=140+87*(Math.cos(a)*s.x+Math.sin(a)*s.y);
-      const y=120-87*(-Math.sin(b)*Math.sin(a)*s.x+Math.sin(b)*Math.cos(a)*s.y+Math.cos(b)*s.z);
+      const project=(x,y,z,scale=87)=>[140+scale*(Math.cos(a)*x+Math.sin(a)*y),120-scale*(-Math.sin(b)*Math.sin(a)*x+Math.sin(b)*Math.cos(a)*y+Math.cos(b)*z)];
+      const [x,y]=project(s.x,s.y,s.z);
+      for(const [name,v] of [["x",[1,0,0]],["y",[0,1,0]],["z",[0,0,1]]]){
+        const end=project(...v,103),start=project(...v.map(q=>-q),103),label=project(...v,114);
+        h.querySelector("[data-axis-"+name+"]").setAttribute("d","M"+start.join(" ")+"L"+end.join(" "));
+        const l=h.querySelector("[data-label-"+name+"]");
+        l.setAttribute("x",label[0]);l.setAttribute("y",label[1]);
+      }
+      for(const [key,vec] of [["equator",v=>[Math.cos(v),Math.sin(v),0]],["meridian",v=>[Math.cos(v),0,Math.sin(v)]]]){
+        h.querySelector("[data-"+key+"]").setAttribute("d",Array.from({length:73},(_,i)=>(i?"L":"M")+project(...vec(i*Math.PI/36)).join(" ")).join(" "));
+      }
       h.querySelector("[data-vector]").setAttribute("d","M140 120L"+x+" "+y);
       h.querySelector("[data-dot]").setAttribute("cx",x);h.querySelector("[data-dot]").setAttribute("cy",y);show(h,s.p);
       return ["r = ("+[s.x,s.y,s.z].map(fmt).join(", ")+")\n|r| = 1.0000",t("The diagram is a 2D projection; numeric coordinates give the exact 3D vector.","شکل تصویر دوبعدی است؛ مختصات عددی بردار دقیق سه‌بعدی را نشان می‌دهند.")];
