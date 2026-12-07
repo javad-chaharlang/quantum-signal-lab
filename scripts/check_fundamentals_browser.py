@@ -303,7 +303,19 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 for cell in code
                 for output in cell.get("outputs", [])
             ), href
-        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2"), url
+        overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
+        if overflow:
+            offenders = page.evaluate(
+                """() => [...document.querySelectorAll('article *')]
+                  .map(el => ({tag: el.tagName, cls: String(el.className).slice(0, 100),
+                    right: Math.round(el.getBoundingClientRect().right),
+                    left: Math.round(el.getBoundingClientRect().left),
+                    text: (el.textContent || '').slice(0, 100)}))
+                  .filter(el => el.right > innerWidth + 2 || el.left < -2)
+                  .slice(0, 30)"""
+            )
+            page.screenshot(path=str(target / f"{language}-overflow-{slug}-{width}.png"))
+            raise AssertionError((url, width, offenders))
         if number in (1, 10, 20):
             page.screenshot(path=str(target / f"{language}-chapter-{slug}-{width}.png"))
     print(f"All 20 chapter pages passed: {language} {width}px")
