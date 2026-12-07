@@ -23,10 +23,10 @@ This is a curriculum map, not a claim that planned chapters already exist. Each 
 | 13 | [Fundamental quantum algorithms](13.md) | Deutsch-Jozsa, BV, Simon, Grover, QFT, QPE, Shor, QAE | Published |
 | 14 | [Advanced and hybrid algorithms](14.md) | VQE/QAOA, HHL, simulation, Trotter, walks, block encoding, QSP/QSVT | Published |
 | 15 | [Hardware and architecture](15.md) | Physical/logical qubits, modalities, connectivity, native gates, T1/T2, NISQ/FTQC | Published |
-| 16 | [Quantum noise](16.md) | Pauli, damping, depolarization, relaxation, readout, SPAM, leakage, crosstalk | Merged into main |
-| 17 | [Error mitigation and correction](17.md) | Readout mitigation, ZNE, PEC, stabilizer/CSS/surface codes, syndrome, thresholds | Included in this edition |
-| 18 | Quantum programming | Qiskit, Aer, Sampler/Estimator, transpilation, OpenQASM, simulation, reproducibility | Planned |
-| 19 | Complexity and resources | P/BPP/BQP/QMA, query/circuit costs, qubits, depth, T count, state prep, sampling, baselines | Planned |
+| 16 | [Quantum noise](16.md) | Pauli, damping, depolarization, relaxation, readout, SPAM, leakage, crosstalk | Published |
+| 17 | [Error mitigation and correction](17.md) | Readout mitigation, ZNE, PEC, stabilizer/CSS/surface codes, syndrome, thresholds | Published |
+| 18 | [Quantum programming](18.md) | Qiskit, Aer, Sampler/Estimator, transpilation, OpenQASM, simulation, reproducibility | Merged into main |
+| 19 | [Complexity and resources](19.md) | P/BPP/BQP/QMA, query/circuit costs, qubits, depth, T count, state prep, sampling, baselines | Included in this edition |
 | 20 | Specialization bridge | Audio, image, QML, AI for Quantum, multimedia security | Planned |
 
 ## How to study

@@ -67,6 +67,8 @@ extra_javascript:
   - javascripts/routing-explorer.js
   - javascripts/noise-explorer.js
   - javascripts/qec-explorer.js
+  - javascripts/simulation-explorer.js
+  - javascripts/resource-explorer.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:
@@ -100,6 +102,8 @@ nav:
       - "فصل ۱۵ — سخت‌افزار و معماری": fundamentals/15.md
       - "فصل ۱۶ — نویز کوانتومی": fundamentals/16.md
       - "فصل ۱۷ — کاهش و تصحیح خطا": fundamentals/17.md
+      - "فصل ۱۸ — برنامه‌نویسی کوانتومی": fundamentals/18.md
+      - "فصل ۱۹ — تحلیل پیچیدگی و منابع": fundamentals/19.md
       - "آزمایشگاه‌های تعاملی":
           - "کاوشگر کیوبیت": fundamentals/qubit-explorer.md
           - "آزمایشگاه تداخل و همدوسی": fundamentals/interference-explorer.md
@@ -115,6 +119,8 @@ nav:
           - "کاوشگر توپولوژی و مسیریابی": fundamentals/routing-explorer.md
           - "کاوشگر نویز کوانتومی": fundamentals/noise-explorer.md
           - "کاوشگر سندرم و خطای منطقی": fundamentals/qec-explorer.md
+          - "کاوشگر شبیه‌سازی و نمونه‌برداری": fundamentals/simulation-explorer.md
+          - "کاوشگر منابع کوانتومی": fundamentals/resource-explorer.md
   - "صوت کوانتومی":
       - "معرفی و مسیر مطالعه": audio/index.md
       - "QRDA — بدون علامت": audio/qrda.md
