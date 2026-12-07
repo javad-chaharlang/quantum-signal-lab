@@ -58,6 +58,7 @@ extra_javascript:
   - javascripts/intro-practical.js
   - javascripts/math-practical.js
   - javascripts/mechanics-practical.js
+  - javascripts/qubit-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
