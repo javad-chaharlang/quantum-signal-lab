@@ -187,6 +187,15 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Hoeffding shots = 185")
         page.locator("#si-delta").select_option("0.01")
         expect(state).to_contain_text("Hoeffding shots = 265")
+    elif kind == "resource":
+        state = page.locator("#re-state")
+        expect(state).to_contain_text("Grover queries = 12")
+        expect(state).to_contain_text("Conditional samples/address = 1293")
+        expect(state).to_contain_text("Total valid conditional samples = 20688")
+        page.locator("#re-k").fill("1")
+        expect(state).to_contain_text("Conditional samples/address = 738")
+        page.locator("#re-k").fill("257")
+        expect(state).not_to_contain_text("Grover queries =")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -321,6 +330,7 @@ def main():
                             ("noise", "noise-explorer"),
                             ("qec", "qec-explorer"),
                             ("simulation", "simulation-explorer"),
+                            ("resource", "resource-explorer"),
                         ):
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
