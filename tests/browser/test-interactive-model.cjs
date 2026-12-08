@@ -124,3 +124,22 @@ assert.deepEqual(
   require("../../learning/fa/javascripts/resources-practical.js").cleanParity(5),
   resources.cleanParity(5)
 );
+
+// V2 chapter 01: intermediate amplitudes, normalization and basis comparison.
+const introV2 = require("../../learning/en/javascripts/intro-practical.js");
+const introV2FA = require("../../learning/fa/javascripts/intro-practical.js");
+for (const phi of [0, 60, 90, 180, 240, 360]) {
+  for (const stage of [0, 1, 2]) {
+    const amps = introV2.stageAmplitudes(phi, stage);
+    const probs = amps.map(([re, im]) => re*re+im*im);
+    close(probs[0]+probs[1], 1);
+    close(probs[0], stage===2 ? introV2.interference(phi)[0] : .5);
+    assert.deepEqual(amps, introV2FA.stageAmplitudes(phi, stage));
+  }
+}
+close(introV2.stageAmplitudes(90, 1)[1][1], Math.SQRT1_2);
+assert.throws(() => introV2.stageAmplitudes(60, 3));
+assert.deepEqual(introV2.comparison("Z").mixture, [.5,0,0,.5]);
+assert.deepEqual(introV2.comparison("X").mixture, [.25,.25,.25,.25]);
+assert.deepEqual(introV2.comparison("X"), introV2FA.comparison("X"));
+assert.throws(() => introV2.comparison("Y"));

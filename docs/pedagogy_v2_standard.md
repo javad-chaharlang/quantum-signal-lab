@@ -1,0 +1,24 @@
+# Pedagogical Excellence Edition — V2 acceptance standard
+
+Scope: all 20 fundamentals chapters in both English and Persian. Work in chapter order, beginning at 01. The existing public edition, scientific v0.6.0, notebook code, reproducible evidence, URLs, navigation and scientific caveats are preserved.
+
+For each topic, begin with a coherent conceptual explanation: what it is, why it is needed, prerequisites and intended output. Explain symbols and assumptions before or alongside equations; derive central equations at an appropriate level. Explain the mechanism step by step, with a small worked example before the runnable code. Give each named gate, protocol and algorithm its own introduction, not only a table entry. Explain significant code operations, distinguish the executed output from local analytical or pseudorandom models, and interpret the result.
+
+Develop visual and interactive learning simultaneously: show stages and intermediate state where useful, use readable compact diagrams with labels, provide meaningful controls, reset, invalid-input recovery, keyboard access, and explicit predictions and interpretation. Preserve the existing notebook/panel contracts unless an intentional change is supported by updated tests and bilingual evidence. Check English/Persian scientific parity and RTL, mobile, desktop, light/dark layouts. Avoid artificial word counts and repetitive filler.
+
+Per chapter: inspect current main and open PRs; branch from verified main (or synchronize without force); revise both languages and associated assets; validate equations and examples, run CI/strict MkDocs/notebooks/browser checks; inspect screenshots in both languages and viewports; merge only after evidence on the exact head; verify push CI, deploy, public audit and live routes. Record chapter, commit, evidence, remaining limitations. Do not equate passing tests with independent pedagogical or visual review. Proceed in order without repeated approval, until every chapter meets this standard and the public edition is verified. Complete outstanding compatible PR104 without regressing V2. Final cross-chapter audit: prerequisites, notation, duplicated/contradictory claims, bilingual parity, visual consistency and published evidence.
+
+## Chapter 01 initial candidate
+
+- Six numbered sections expanded in both languages; preserve original code and existing four interactive panel IDs.
+- Explain preparation/transform/measurement, phase, H, interference derivation, shots and Bell versus mixture, and code commands.
+- Interference stage selector with complex amplitude planes, separate ideal Bell/mixture basis comparison, shot uncertainty metric.
+- Candidate only: CI/browser screenshot/visual inspection/merge/deployment still required. Remaining chapters are not yet V2-reviewed.
+
+## Chapter 01 editorial refinement
+
+Consolidated duplicated introductory paragraphs, defined amplitudes and the Z/X bases before use, split the interference derivation into short aligned stages, clarified shot terminology and expanded the image-representation acronyms. Added the selected-stage circuit marker, labeled Re/Im axes, and textual equivalents of complex amplitudes. Extended browser assertions without changing the existing code examples or panel identities. This remains a candidate pending exact-head workflow, manual screenshot review, merge and public deployment.
+
+## Chapter 01 screenshot audit refinement
+
+Reviewed 40 isolated panel images from workflow 48134397732 artifact 16199684180 (before PR104 integration). The amplitude and probability displays match the expected ideal cases. Mobile interference was unnecessarily tall, fixed site chrome occluded some element screenshots, and pre-integration reset contrast was poor. PR104 is now integrated in the candidate. Grouped the phase curve and state evolution in responsive compact sections, strengthened vector/curve contrast in both schemes, and added chapter-specific reset contrast assertions and X-basis comparison captures. Isolated element screenshots hide only fixed chrome at capture time; the ordinary viewport and public audit remain unmodified. Exact-head tests and fresh screenshot review still required.

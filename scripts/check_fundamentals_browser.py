@@ -426,8 +426,15 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             h.locator(".qip-reset").click()
             phase = page.locator("#intro-interference")
             expect(phase.locator('[data-value="0"]')).to_have_text("75.0%")
+            phase.locator('[data-field="stage"]').select_option("1")
+            expect(phase.locator("[data-stage-view]")).to_contain_text("0.5000")
+            expect(phase.locator("[data-stage-view]")).to_contain_text("Re")
+            expect(phase.locator("[data-stage-marker]")).to_have_attribute("d", "M125 53h38")
+            expect(phase.locator('[data-value="0"]')).to_have_text("75.0%")
             phase.locator('[data-field="phase"]').press("Home")
             expect(phase.locator('[data-value="0"]')).to_have_text("100.0%")
+            phase.locator(".qip-reset").click()
+            expect(phase.locator('[data-field="stage"]')).to_have_value("2")
             shot = page.locator("#intro-shots")
             shot.locator('[data-field="shots"]').select_option("32")
             expect(shot.locator(".qip-result")).to_contain_text("N = 32")
@@ -437,11 +444,49 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(shot.locator(".qip-result")).to_contain_text("N = 1024")
             bell = page.locator("#intro-bell")
             expect(bell.locator('[data-value="3"]')).to_have_text("50.0%")
+            bell.locator('[data-field="basis"]').select_option("X")
+            expect(bell.locator("[data-compare] tbody tr").nth(1)).to_contain_text("25.0%")
+            bell.locator(".qip-reset").click()
+            expect(bell.locator('[data-field="basis"]')).to_have_value("Z")
             bell.locator('[data-field="cx"]').select_option("0")
             expect(bell.locator('[data-value="2"]')).to_have_text("50.0%")
             expect(bell.locator('[data-value="3"]')).to_have_text("0.0%")
             for host in (h, phase, shot, bell):
                 assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                host.locator(".qip-reset").click()
+            # Capture complete experiments, not just the final scrolled viewport.
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            # Hide only fixed site chrome during isolated element captures; the live
+            # page and public audit are unchanged. Keep a normal viewport capture too.
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                reset_fg = "rgb(186, 205, 221)" if scheme == "slate" else "rgb(70, 91, 112)"
+                for host in (h, phase, shot, bell):
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    expect(host.locator(".qip-reset")).to_have_css("color", reset_fg)
+                    host.screenshot(path=str(target / filename), style=capture_style)
+                # Capture a distinct intermediate state with a nontrivial complex phase.
+                phase.locator('[data-field="stage"]').select_option("1")
+                expect(phase.locator("[data-stage-view]")).to_contain_text("0.5000")
+                phase.scroll_into_view_if_needed()
+                page.mouse.move(0, 0)
+                phase.screenshot(
+                    path=str(target / f"{language}-intro-interference-stage1-{width}-{scheme}.png"),
+                    style=capture_style,
+                )
+                phase.locator(".qip-reset").click()
+                bell.locator('[data-field="basis"]').select_option("X")
+                expect(bell.locator("[data-compare] tbody tr").nth(1)).to_contain_text("25.0%")
+                filename = f"{language}-intro-bell-X-{width}-{scheme}.png"
+                bell.screenshot(path=str(target / filename), style=capture_style)
+                bell.locator(".qip-reset").click()
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             page.screenshot(path=str(target / f"{language}-intro-practical-{width}.png"))
         if number == 2:
             expect(panels).to_have_count(7)
