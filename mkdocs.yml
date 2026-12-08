@@ -72,6 +72,7 @@ extra_javascript:
   - javascripts/hardware-practical.js
   - javascripts/noise-practical.js
   - javascripts/qec-practical.js
+  - javascripts/programming-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
