@@ -7,6 +7,7 @@
     const rangeSelector = '.qip-controls label > input[type="range"], .qil-controls label > input[type="range"]';
     for (const input of document.querySelectorAll(rangeSelector)) {
       const label = input.parentElement;
+      if (label.querySelector("output")) continue;
       const header = document.createElement("span");
       header.className = "qip-range-header";
       const caption = document.createElement("span");

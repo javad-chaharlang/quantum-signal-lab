@@ -11,12 +11,14 @@
   function start(){
     const host=document.getElementById("routing-explorer");
     if(!host||host.dataset.ready)return;host.dataset.ready="1";
+    host.classList.add("qip-panel");
     const fa=document.documentElement.lang==="fa",t=(a,b)=>fa?b:a;
-    host.innerHTML='<div class="qil-controls"><label>n<select id="rt-n">'+[2,3,4,5,6,7,8].map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
+    host.innerHTML='<div class="qip-controls"><label>n<select id="rt-n">'+[2,3,4,5,6,7,8].map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
       '<label>'+t("Topology","توپولوژی")+'<select id="rt-top"><option value="line">'+t("Line","خطی")+'</option><option value="complete">'+t("Complete","کامل")+'</option></select></label>'+
       '<label>'+t("Control","کنترل")+'<select id="rt-a"></select></label><label>'+t("Target","هدف")+'<select id="rt-b"></select></label>'+
       '<label><input id="rt-restore" type="checkbox" checked>'+t("Restore layout","بازگردانی چیدمان")+'</label></div>'+
-      '<svg id="rt-diagram" viewBox="0 0 340 170" width="100%" role="img" aria-label="'+t("Routing topology","توپولوژی مسیریابی")+'"></svg><pre dir="ltr" id="rt-state" aria-live="polite"></pre>';
+      '<svg class="qip-plot" id="rt-diagram" viewBox="0 0 340 170" width="100%" role="img" aria-label="'+t("Routing topology","توپولوژی مسیریابی")+'"></svg><pre class="qip-result qip-math-result" dir="ltr" id="rt-state" aria-live="polite"></pre>'+ 
+      '<button class="md-button qip-reset" type="button" id="rt-reset">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';
     const el=id=>document.getElementById("rt-"+id);
     function options(){
       const n=Number(el("n").value);
@@ -35,7 +37,8 @@
         el("state").textContent="Path = "+q.path.join(" → ")+"\nDistance = "+q.distance+"\nSWAPs = "+q.swaps+"\nCX count = "+q.cx;
       }catch(e){el("diagram").innerHTML="";el("state").textContent=t("Choose distinct endpoints.","دو انتهای متفاوت انتخاب کنید.");}
     }
-    el("n").addEventListener("input",options);["top","a","b","restore"].forEach(id=>el(id).addEventListener("input",refresh));el("n").value="4";options();
+    el("n").addEventListener("input",options);["top","a","b","restore"].forEach(id=>el(id).addEventListener("input",refresh));function reset(){el("n").value="4";el("top").value="line";el("restore").checked=true;options();}
+    el("reset").addEventListener("click",reset);reset();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

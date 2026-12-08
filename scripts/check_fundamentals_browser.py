@@ -15,6 +15,10 @@ def check_page(page, url, language, kind):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(url, wait_until="domcontentloaded")
     expect(page.locator("html")).to_have_attribute("lang", language)
+    if kind in ("qubit", "noise", "simulation", "resource"):
+        label = page.locator(".qip-controls label").filter(has=page.locator("output")).first
+        expect(label).to_be_visible()
+        expect(label.locator(".qip-current-value")).to_have_count(0)
     if kind == "qubit":
         theta = page.locator("#qe-theta")
         phi = page.locator("#qe-phi")
@@ -29,6 +33,9 @@ def check_page(page, url, language, kind):
         page.locator("#qe-reset").click()
         expect(theta).to_have_value("60")
         expect(phi).to_have_value("45")
+        expect(page.locator("#qe-theta-value")).to_have_text("60")
+        expect(page.locator("#qe-phi-value")).to_have_text("45")
+        assert page.locator("#qe-state").evaluate("(el) => el.scrollWidth <= el.clientWidth + 2")
     elif kind == "interference":
         phase = page.locator("#ie-phi")
         eta = page.locator("#ie-eta")
@@ -179,6 +186,9 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("CX count = 1")
         page.locator("#rt-b").select_option("0")
         expect(state).not_to_contain_text("CX count =")
+        page.locator("#rt-reset").click()
+        expect(state).to_contain_text("CX count = 13")
+        expect(page.locator("#rt-diagram circle")).to_have_count(4)
     elif kind == "noise":
         state = page.locator("#ne-state")
         expect(state).to_contain_text("X = 0.8000, Z = 0.3600")
@@ -190,6 +200,9 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Purity = 0.5000")
         page.locator("#ne-p").press("Home")
         expect(state).to_contain_text("F = 1.0000")
+        page.locator("#ne-reset").click()
+        expect(state).to_contain_text("F = 0.9000")
+        expect(page.locator("#ne-p-value")).to_have_text("0.36")
     elif kind == "qec":
         state = page.locator("#qe-state")
         expect(state).to_contain_text("Logical p (n=3) = 0.0280")
@@ -221,6 +234,9 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Hoeffding shots = 185")
         page.locator("#si-delta").select_option("0.01")
         expect(state).to_contain_text("Hoeffding shots = 265")
+        page.locator("#si-reset").click()
+        expect(state).to_contain_text("Hoeffding shots = 738")
+        expect(page.locator("#si-n-value")).to_have_text("10")
     elif kind == "resource":
         state = page.locator("#re-state")
         expect(state).to_contain_text("Grover queries = 12")
@@ -230,6 +246,9 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Conditional samples/address = 738")
         page.locator("#re-k").fill("257")
         expect(state).not_to_contain_text("Grover queries =")
+        page.locator("#re-reset").click()
+        expect(state).to_contain_text("Total valid conditional samples = 20688")
+        expect(page.locator("#re-n-value")).to_have_text("8")
     elif kind == "capstone":
         state = page.locator("#ce-state")
         expect(state).to_contain_text("Coverage = 100%")
@@ -1277,7 +1296,50 @@ def main():
                             page = browser.new_page(viewport={"width": width, "height": 900})
                             url = f"{base}{prefix}/fundamentals/{slug}/"
                             check_page(page, url, language, kind)
+                            # Keep the tested-state image, and capture a fresh valid initial
+                            # article in both schemes for human visual review.
                             page.screenshot(path=str(target / f"{language}-{kind}-{width}.png"))
+                            page.goto(url, wait_until="load")
+                            article = page.locator("article").first
+                            expect(article.locator("h1").first).to_be_visible()
+                            expect(article.locator("[data-ready='1']").first).to_be_visible()
+                            for scheme in ("default", "slate"):
+                                page.locator("body").evaluate(
+                                    "(body, scheme) => "
+                                    "body.setAttribute('data-md-color-scheme', scheme)",
+                                    scheme,
+                                )
+                                assert page.evaluate(
+                                    "document.documentElement.scrollWidth <= innerWidth + 2"
+                                ), (url, width, scheme)
+                                # Reset buttons must remain legible on dark panel surfaces.
+                                page.mouse.move(0, 0)
+                                resets = article.locator(".qip-panel .md-button.qip-reset")
+                                reset_fg = (
+                                    "rgb(186, 205, 221)"
+                                    if scheme == "slate"
+                                    else "rgb(70, 91, 112)"
+                                )
+                                reset_bg = (
+                                    "rgb(19, 37, 60)" if scheme == "slate" else "rgb(255, 255, 255)"
+                                )
+                                for index in range(resets.count()):
+                                    reset = resets.nth(index)
+                                    expect(reset).to_have_css("color", reset_fg)
+                                    expect(reset).to_have_css("background-color", reset_bg)
+                                    expect(reset).to_have_css("border-top-color", reset_fg)
+                                accent = (
+                                    "rgb(115, 244, 238)"
+                                    if scheme == "slate"
+                                    else "rgb(8, 118, 129)"
+                                )
+                                for selector in ("#qe-vector", "#ne-vector"):
+                                    if article.locator(selector).count():
+                                        expect(article.locator(selector)).to_have_css(
+                                            "stroke", accent
+                                        )
+                                filename = f"{language}-{kind}-{width}-initial-{scheme}.png"
+                                article.screenshot(path=str(target / filename))
                             page.close()
                             print(f"Browser passed: {language} {kind} {width}px")
                 browser.close()
