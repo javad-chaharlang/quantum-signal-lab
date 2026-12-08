@@ -84,3 +84,23 @@ assert.deepEqual(steane(3, 3), ["011", "011"]);
 close(logical(0.1)[1], 0.028);
 assert.equal(logical(0.5)[1], 0.5);
 assert.deepEqual(require("../../learning/fa/javascripts/qec-practical.js").repetition(6), repetition(6));
+
+const programming = require("../../learning/en/javascripts/programming-practical.js");
+assert.deepEqual(programming.completeness(7, 4), [3, 1]);
+assert.deepEqual(programming.completeness(63, 6), [6, 0]);
+assert.throws(() => programming.completeness(64, 6));
+close(programming.bell(Math.PI / 3)[1], 0.25);
+assert.deepEqual(programming.storage(3), [128, 1024]);
+assert.deepEqual(programming.storage(4), [256, 4096]);
+assert.deepEqual(programming.simulator(1, 1), [0, 1, 1]);
+assert.deepEqual(programming.simulator(1, 2), [0, 0, 1]);
+close(programming.sampledZ(400, 100)[0], 0.5);
+close(programming.sampledZ(100, 25)[1] / programming.sampledZ(1600, 400)[1], 4);
+assert.throws(() => programming.sampledZ(10, 11));
+assert.deepEqual(programming.linePlan(3), [2, 4, 13]);
+assert.equal(programming.exchange(0).support, "00, 11");
+assert.equal(programming.exchange(1).support, "00, 01");
+assert.deepEqual(
+  require("../../learning/fa/javascripts/programming-practical.js").storage(8),
+  programming.storage(8)
+);

@@ -946,6 +946,28 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 expect(output).to_have_text(initial)
                 assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), (url, name)
                 host.screenshot(path=str(target / f"{language}-qecp-{name}-{width}.png"))
+        if number == 18:
+            expect(panels).to_have_count(8)
+            for name in (
+                "env",
+                "bind",
+                "storage",
+                "method",
+                "primitive",
+                "routing",
+                "qasm",
+                "manifest",
+            ):
+                host = page.locator("#qp-" + name)
+                output = host.locator(".qip-result")
+                expect(output).to_be_visible()
+                initial = output.inner_text()
+                host.locator("input").first.press("End" if name == "qasm" else "Home")
+                assert output.inner_text() != initial, (url, name)
+                host.locator(".qip-reset").click()
+                expect(output).to_have_text(initial)
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), (url, name)
+                host.screenshot(path=str(target / f"{language}-qp-{name}-{width}.png"))
         if width == 1280:
             href = notebook_link.first.evaluate("(el) => el.href")
             response = page.request.get(href)
