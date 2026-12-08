@@ -20,19 +20,72 @@ const fa=document.documentElement.lang==="fa",t=(e,f)=>fa?f:e,fmt=x=>x===null?"m
 const range=(n,label,min,max,step,v)=>'<label>'+label+'<input data-field="'+n+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>';
 const select=(n,label,opts,def)=>'<label>'+label+'<select data-field="'+n+'">'+opts.map(([v,s])=>'<option value="'+v+'"'+(v===def?' selected':'')+'>'+s+'</option>').join("")+'</select></label>';
 const get=(h,n)=>h.querySelector('[data-field="'+n+'"]'),num=(h,n)=>Number(get(h,n).value),binary=(x,b)=>x.toString(2).padStart(b,"0");
-const picture='<div data-picture dir="ltr" style="display:grid;grid-template-columns:repeat(4,2.2rem);gap:4px;justify-content:center;margin:.6rem auto"></div>';
-function draw(h,values,max){h.querySelector("[data-picture]").innerHTML=values.map(v=>{const g=v===null?0:Math.round(255*v/max);return '<span style="display:grid;place-items:center;aspect-ratio:1;border:1px solid currentColor;border-radius:4px;background:'+(v===null?'#3985d3':'rgb('+g+','+g+','+g+')')+';color:'+(g>140?'#102030':'white')+'">'+(v===null?'?':v)+'</span>';}).join("");}
+function picture(label, variant = "") {
+  return '<figure class="qip-pixel-figure"><figcaption>' + label +
+    '</figcaption><div data-picture="' + variant + '" class="qip-pixel-grid' +
+    (variant === "methods" ? ' qip-pixel-grid--methods"' : '" dir="ltr"') + '></div></figure>';
+}
+const addresses = ["00", "01", "10", "11"];
+const missing = t("Missing", "مفقود");
+function draw(grid, values, labels, max) {
+  grid.innerHTML = values.map((value, index) => {
+    const absent = value === null;
+    const gray = absent ? 0 : Math.round(255 * value / max);
+    const swatch = absent ? "" : ' style="background:rgb(' + [gray, gray, gray].join(",") + ')"';
+    return '<div class="qip-pixel' + (absent ? ' qip-pixel--missing' : '') +
+      '"><span>' + labels[index] + '</span><span class="qip-pixel-swatch" aria-hidden="true"' +
+      swatch + '></span><strong>' + (absent ? missing : value) + '</strong></div>';
+  }).join("");
+}
 function setup(id,controls,visual,defaults,compute){const h=document.getElementById(id);if(!h||h.dataset.ready)return;h.dataset.ready="1";h.classList.add("qip-panel");h.innerHTML='<div class="qip-controls">'+controls+'</div>'+visual+'<pre class="qip-result qip-math-result" dir="ltr" aria-live="polite"></pre><p class="qip-insight"></p><button type="button" class="md-button qip-reset">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';function refresh(){const r=compute(h);h.querySelector(".qip-result").textContent=r[0];h.querySelector(".qip-insight").textContent=r[1];}h.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",refresh));h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();}
 const ints=a=>a.map(v=>[v,String(v)]),bit=n=>select(n,n,ints([0,1]),1);
 setup("cap-audio",range("x",t("Signed sample","نمونه علامت‌دار"),-4,3,1,-3),"",{x:-3},h=>{const x=num(h,"x"),r=audio(x,3);return ["QRDA offset = "+binary(r.offset,3)+"\nFRQA two's complement = "+binary(r.twos,3)+"\nLogical width for 5 samples = "+r.width,t("Three amplitude bits and three address bits. The two words decode to the same signed value; padding is separate.","سه بیت دامنه و سه بیت آدرس. دو کلمه به یک مقدار علامت‌دار بازمی‌گردند؛ پدینگ جداست.")];});
-setup("cap-image",range("pixel",t("Intensity","شدت"),0,255,1,85)+select("n",t("Local shots","شات محلی"),ints([1,32,128,1024,8192]),128),picture,{pixel:85,n:128},h=>{const pixel=num(h,"pixel"),r=image(pixel,num(h,"n"),42);draw(h,[pixel,r.frqi===null?null:Math.round(r.frqi),r.neqr],255);return ["FRQI exact P(1|a) = "+fmt(r.p)+"\nAddress hits = "+r.hits+"\nFRQI ones = "+r.ones+"\nFRQI estimate = "+fmt(r.frqi)+"\nNEQR observed word = "+(r.neqr??"missing"),t("Reference / FRQI / NEQR. Matched local ideal draws, seed 42, one address of four. Not the Qiskit execution.","مرجع / FRQI / NEQR. نمونه‌گیری ایده‌آل محلی مشترک، بذر ۴۲، یک آدرس از چهار. مستقل از اجرای Qiskit.")];});
+setup("cap-image",
+  range("pixel", t("Intensity", "شدت"), 0, 255, 1, 85) +
+    select("n", t("Total shots across 4 addresses", "کل شات‌ها در ۴ آدرس"), ints([1, 32, 128, 1024, 8192]), 128) +
+    select("seed", t("Sampling seed", "بذر نمونه‌گیری"), ints([42, 4096]), 42),
+  picture(t("Readout at address 00", "خوانش آدرس 00"), "methods"), {pixel:85,n:128,seed:42}, h => {
+    const pixel = num(h, "pixel");
+    const r = image(pixel, num(h, "n"), num(h, "seed"));
+    draw(h.querySelector("[data-picture]"), [pixel, r.frqi === null ? null : Math.round(r.frqi), r.neqr],
+      [t("Reference", "مرجع"), "FRQI", "NEQR"], 255);
+    return [
+      "FRQI exact P(1|a) = " + fmt(r.p) + "\nAddress hits = " + r.hits +
+      "\nFRQI ones = " + r.ones + "\nFRQI estimate = " + fmt(r.frqi) +
+      "\nNEQR observed word = " + (r.neqr ?? "missing"),
+      t("The two methods use the same address draws from the selected seed. FRQI divides color-one hits by address hits. The display rounds the resulting intensity; the numerical output retains four decimal places.",
+        "هر دو روش از نمونه‌های آدرس یکسان با بذر انتخاب‌شده استفاده می‌کنند. FRQI تعداد رنگِ یک را بر تعداد مشاهدهٔ همان آدرس تقسیم می‌کند. کارت شدت گرد شده و خروجی عددی چهار رقم اعشار دارد."),
+    ];
+  }
+);
 setup("cap-toggle",range("k","Scaled integer",-3,3,1,-3)+select("bit","Fractional bit",ints([0,1]),0),"",{k:-3,bit:0},h=>{const k=num(h,"k"),b=num(h,"bit"),r=toggle(k,b),after=toggle(Math.round(r.decoded*4),b);return ["QRDS input = "+binary(r.word,3)+"\nOutput = "+binary(r.out,3)+"\nValue = "+fmt(r.decoded)+"\nBlocked = "+r.blocked+"\nSecond toggle restores = "+(after.out===r.word),t("m=0, f=2; word 100 is forbidden. Fix both members of the forbidden XOR pair.","m=0 و f=2؛ کلمه 100 ممنوع است. زوج XOR ممنوع ثابت نگه داشته می‌شود.")];});
-setup("cap-hiding",bit("a")+select("b","b",ints([0,1]),0),picture,{a:1,b:0},h=>{const r=hiding(num(h,"a"),num(h,"b"));draw(h,r.out,3);return ["Edited pixels = "+r.out.join(", ")+"\nRecorded masks = "+r.masks.join(", ")+"\nExtracted bits = "+r.extracted.join(", ")+"\nMSE = "+fmt(r.mse)+"\nRestored = "+r.restored.join(", "),t("Ideal LSB write and known-mask inverse. Not blind recovery, robustness or authentication.","نوشتن ایده‌آل LSB و وارون با ماسک معلوم؛ نه بازیابی کور، مقاومت یا احراز اصالت.")];});
+setup("cap-hiding",bit("a")+select("b","b",ints([0,1]),0),picture(t("Edited pixels by address","پیکسل‌های ویرایش‌شده بر حسب آدرس")),{a:1,b:0},h=>{const r=hiding(num(h,"a"),num(h,"b"));draw(h.querySelector("[data-picture]"),r.out,addresses,3);return ["Edited pixels = "+r.out.join(", ")+"\nRecorded masks = "+r.masks.join(", ")+"\nExtracted bits = "+r.extracted.join(", ")+"\nMSE = "+fmt(r.mse)+"\nRestored = "+r.restored.join(", "),t("Ideal LSB write and known-mask inverse. Not blind recovery, robustness or authentication.","نوشتن ایده‌آل LSB و وارون با ماسک معلوم؛ نه بازیابی کور، مقاومت یا احراز اصالت.")];});
 setup("cap-kernel",range("x","x (rad)",0,3.14,.01,.4)+range("y","y (rad)",0,3.14,.01,1.4),"",{x:.4,y:1.4},h=>{const k=kernel(num(h,"x"),num(h,"y"));return ["Exact fidelity kernel = "+fmt(k)+"\nMatched classical cosine = "+fmt(k)+"\nAnalytic difference = 0",t("One-qubit RY family has a closed-form classical kernel. This is a negative baseline, not a trained classifier.","خانواده RY تک‌کیوبیتی کرنل کلاسیک بسته دارد. خط مبنای منفی است، نه طبقه‌بند آموزش‌دیده.")];});
 setup("cap-selection",range("k",t("Candidate compilations","کامپایل‌های نامزد"),1,4,1,4),"",{k:4},h=>{const r=choose(num(h,"k"));return ["Synthetic (CX, depth, seed):\n"+r.rows.map(v=>[v.cx,v.depth,v.seed].join(", ")).join("\n")+"\nBest = "+[r.best.cx,r.best.depth,r.best.seed].join(", ")+"\nSelection cost = "+r.rows.length,t("Illustrative fixed candidate table, not measured transpiler results. Actual Qiskit counts appear above.","جدول نمونه مصنوعی نامزدها، نه نتیجه اندازه‌گیری ترنسپایلر؛ شمار واقعی Qiskit در بالا آمده است.")];});
 const outcomes=[[0,"0"],[1,"1"],[2,t("Missing","مفقود")]];
 setup("cap-security",select("a","r0",outcomes,0)+select("b","r1",outcomes,0)+select("c","r2",outcomes,2),"",{a:0,b:0,c:2},h=>{const r=assess(["a","b","c"].map(k=>num(h,k)));return ["Conditional BER = "+fmt(r.ber)+"\nErasure rate = "+fmt(r.erasure)+"\nFailure fraction = "+fmt(r.failure)+"\nDecision = "+r.decision,t("Hypothetical observations against 0,1,1; three-way teaching decision, not an authentication protocol.","مشاهده فرضی در برابر 0,1,1؛ تصمیم آموزشی سه‌حالته، نه پروتکل احراز اصالت.")];});
-setup("cap-quality",range("error",t("Intensity error","خطای شدت"),0,85,1,10)+select("mask",t("Observed addresses","آدرس‌های دیده‌شده"),[[15,t("All","همه")],[13,t("Missing 1","مفقود ۱")],[11,t("Missing 2","مفقود ۲")],[0,t("None","هیچ")]],15),picture,{error:10,mask:15},h=>{const r=quality(num(h,"error"),num(h,"mask"));draw(h,r.out.map((v,i)=>r.mask&(1<<i)?v:null),255);return ["Coverage = "+fmt(r.coverage)+"\nObserved MSE = "+fmt(r.mse)+"\nObserved PSNR = "+fmt(r.psnr)+" dB\nFull reconstruction = "+(r.coverage===1?"available":"unavailable"),t("Synthetic reconstruction, conditional metrics on observed pixels only. Missing is not zero.","بازسازی مصنوعی؛ معیار شرطی فقط روی پیکسل‌های دیده‌شده. مفقود صفر نیست.")];});
+setup("cap-quality",
+  range("error", t("Intensity error", "خطای شدت"), 0, 85, 1, 10) +
+    select("mask", t("Observed addresses", "آدرس‌های دیده‌شده"), [
+      [15,t("All","همه")], [13,t("Hide 01","پنهان‌کردن 01")],
+      [11,t("Hide 10","پنهان‌کردن 10")], [0,t("None","هیچ")],
+    ], 15),
+  '<div class="qip-pixel-comparison">' + picture(t("Reference", "مرجع"), "reference") +
+    picture(t("Reconstruction", "بازسازی"), "reconstruction") + '</div>',
+  {error:10,mask:15}, h => {
+    const r = quality(num(h, "error"), num(h, "mask"));
+    draw(h.querySelector('[data-picture="reference"]'), r.ref, addresses, 255);
+    draw(h.querySelector('[data-picture="reconstruction"]'),
+      r.out.map((v, i) => r.mask & (1 << i) ? v : null), addresses, 255);
+    return [
+      "Coverage = " + fmt(r.coverage) + "\nObserved MSE = " + fmt(r.mse) +
+      "\nObserved PSNR = " + fmt(r.psnr) + " dB\nFull reconstruction = " +
+      (r.coverage === 1 ? "available" : "unavailable"),
+      t("Remove an address and compare coverage with observed MSE. The complete reference remains visible so the intensity zero and an erasure have distinct labels.",
+        "یک آدرس را پنهان کنید و پوشش را با MSE پیکسل‌های مشاهده‌شده بسنجید. تصویر مرجع کامل است تا شدت صفر و پیکسل مفقود با برچسب جدا دیده شوند."),
+    ];
+  }
+);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

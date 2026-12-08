@@ -462,3 +462,29 @@ html[lang="fa"] .md-typeset .lab-home-category .lab-link::after { content: "←"
     vertical-align: middle;
   }
 }
+
+/* Live control values stay beside their labels while the plot is in view. */
+.md-typeset .qip-range-header { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem; justify-content:space-between; }
+.md-typeset .qip-range-header > span:first-child { min-width:0; }
+.md-typeset .qip-current-value { padding:0 .28rem; border:1px solid var(--lab-border); border-radius:.28rem; background:var(--lab-soft); color:var(--md-default-fg-color); font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.md-typeset .qip-controls input:focus-visible,
+.md-typeset .qip-controls select:focus-visible,
+.md-typeset .qip-reset:focus-visible,
+.md-typeset .lab-execution pre:focus-visible {
+  outline:2px solid var(--md-typeset-a-color);
+  outline-offset:3px;
+}
+.md-typeset .qip-controls input[type="range"] { min-height:1.55rem; }
+html[lang="fa"] .md-typeset ol { list-style-type:persian; }
+
+/* Pixel values and erasures are readable without interpreting a color swatch. */
+.md-typeset .qip-pixel-figure { display:block; margin:.75rem 0; min-width:0; }
+.md-typeset .qip-pixel-figure figcaption { margin:0 0 .35rem; max-width:none; font-style:normal; font-size:.73rem; font-weight:600; text-align:start; }
+.md-typeset .qip-pixel-comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr)); gap:.55rem; }
+.md-typeset .qip-pixel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
+.md-typeset .qip-pixel-grid--methods { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.md-typeset .qip-pixel { min-width:0; display:grid; justify-items:start; gap:.2rem; padding:.35rem; border:1px solid var(--lab-border); border-radius:.35rem; background:var(--lab-surface); font-size:.68rem; }
+.md-typeset .qip-pixel > span:first-child { overflow-wrap:anywhere; }
+.md-typeset .qip-pixel > strong { font-variant-numeric:tabular-nums; }
+.md-typeset .qip-pixel-swatch { display:block; width:100%; height:.6rem; border:1px solid var(--lab-border); border-radius:.15rem; }
+.md-typeset .qip-pixel--missing .qip-pixel-swatch { background:repeating-linear-gradient(135deg,var(--lab-soft) 0 4px,var(--lab-border) 4px 6px); border-style:dashed; }
