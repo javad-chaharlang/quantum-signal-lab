@@ -15,6 +15,10 @@ def check_page(page, url, language, kind):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(url, wait_until="domcontentloaded")
     expect(page.locator("html")).to_have_attribute("lang", language)
+    if kind in ("qubit", "noise", "simulation", "resource"):
+        label = page.locator(".qip-controls label").filter(has=page.locator("output")).first
+        expect(label).to_be_visible()
+        expect(label.locator(".qip-current-value")).to_have_count(0)
     if kind == "qubit":
         theta = page.locator("#qe-theta")
         phi = page.locator("#qe-phi")
