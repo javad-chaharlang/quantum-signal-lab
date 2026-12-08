@@ -60,6 +60,9 @@ def check_page(page, url, language, kind):
         expect(page.locator("#ge-state")).to_contain_text("P(0) = 0.7500")
         angle.press("Home")
         expect(page.locator("#ge-state")).to_contain_text("P(0) = 1.0000")
+        page.locator("#ge-reset").click()
+        expect(page.locator("#ge-n0")).to_have_text("50.0%")
+        expect(angle).to_be_disabled()
     elif kind == "circuit":
         state = page.locator("#cb-state")
         expect(state).to_contain_text("P(00) = 1.0000")
