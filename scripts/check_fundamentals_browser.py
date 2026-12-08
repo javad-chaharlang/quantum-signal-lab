@@ -158,6 +158,8 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("Classical reference P = 0.4375")
         page.locator("#gr-m").fill("4")
         expect(state).not_to_contain_text("Grover P =")
+        page.locator("#gr-reset").click()
+        expect(state).to_contain_text("Grover P = 0.9453")
     elif kind == "variational":
         state = page.locator("#ve-state")
         expect(state).to_contain_text("E = -1.0000")
