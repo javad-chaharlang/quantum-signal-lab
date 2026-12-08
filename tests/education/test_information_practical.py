@@ -29,7 +29,7 @@ close(m.mutual(0,true).mutual,0);
 close(m.entropies(1,90).vn,0);close(m.entropies(1,90).shannon,1);
 close(m.entropies(.5,0).vn,.8112781244591328);
 for(let theta=0;theta<=180;theta+=5){
-    const d=m.distance(theta);close(d.f+d.d*d,1);
+    const d=m.distance(theta);close(d.f+d.d*d.d,1);
     const opt=m.discriminate(theta,theta/2-90);
     close(opt.success,d.success);
     for(let b=-180;b<=180;b+=15){
