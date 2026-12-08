@@ -446,3 +446,7 @@ html[lang="fa"] .md-typeset .lab-home-category .lab-link::after { content: "←"
 .md-typeset .qip-panel pre.qip-math-result { box-sizing:border-box; min-width:0; max-width:100%; margin:.5rem 0; white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; }
 .md-typeset .qip-controls label > input,.md-typeset .qip-controls label > select { box-sizing:border-box; max-width:100%; }
 .md-typeset .qip-bar-row > span,.md-typeset .qip-bar-row > strong { min-width:0; overflow-wrap:anywhere; }
+
+/* Preserve circuit symbol size for long sequences; scroll only the diagram. */
+.md-typeset .qip-circuit-scroll { max-width:100%; min-width:0; overflow-x:auto; padding:.3rem 0; }
+.md-typeset .qip-circuit-scroll svg { width:auto; max-width:none; height:115px; margin:0; }
