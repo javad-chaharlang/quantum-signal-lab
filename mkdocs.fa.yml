@@ -61,6 +61,7 @@ extra_javascript:
   - javascripts/qubit-practical.js
   - javascripts/phenomena-practical.js
   - javascripts/register-practical.js
+  - javascripts/gates-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
