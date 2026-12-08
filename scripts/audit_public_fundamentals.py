@@ -95,17 +95,13 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
         rendered_outputs = await panels.evaluate_all(
             "(els) => els.map(el => el.querySelector('pre code')?.textContent || '')"
         )
-        if [text.strip() for text in rendered_outputs] != [
-            text.strip() for text in text_outputs
-        ]:
+        if [text.strip() for text in rendered_outputs] != [text.strip() for text in text_outputs]:
             result["errors"].append("inline results do not match actual notebook text output")
         interactive = article.locator(".qip-result")
         result["interactives"] = await interactive.count()
         if result["interactives"] != EXPECTED_EXAMPLES[chapter - 1]:
             result["errors"].append("missing or duplicate in-chapter interactive investigations")
-        if await interactive.evaluate_all(
-            "(els) => els.some(el => !el.textContent.trim())"
-        ):
+        if await interactive.evaluate_all("(els) => els.some(el => !el.textContent.trim())"):
             result["errors"].append("an interactive result is empty")
         await notebook.dispose()
     except Exception as exc:
