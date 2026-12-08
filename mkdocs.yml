@@ -73,6 +73,8 @@ extra_javascript:
   - javascripts/noise-practical.js
   - javascripts/qec-practical.js
   - javascripts/programming-practical.js
+  - javascripts/resources-practical.js
+  - javascripts/capstone-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js

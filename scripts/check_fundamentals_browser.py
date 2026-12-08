@@ -242,6 +242,8 @@ def check_page(page, url, language, kind):
         page.locator("#ce-mask").select_option("15")
         page.locator("#ce-error").press("Home")
         expect(state).to_contain_text("Observed PSNR = Infinity dB")
+        page.locator("#ce-reset").click()
+        expect(state).to_contain_text("Observed MSE = 50.0000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
@@ -989,6 +991,65 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 expect(output).to_have_text(initial)
                 assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), (url, name)
                 host.screenshot(path=str(target / f"{language}-qp-{name}-{width}.png"))
+        if number == 19:
+            expect(panels).to_have_count(8)
+            for name in (
+                "grover",
+                "decomp",
+                "schedule",
+                "cleanup",
+                "loading",
+                "readout",
+                "fault",
+                "paired",
+            ):
+                host = page.locator("#res-" + name)
+                output = host.locator(".qip-result")
+                expect(output).to_be_visible()
+                initial = output.inner_text()
+                host.locator("input").first.press("Home")
+                assert output.inner_text() != initial, (url, name)
+                host.locator(".qip-reset").click()
+                expect(output).to_have_text(initial)
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), (url, name)
+                host.screenshot(path=str(target / f"{language}-res-{name}-{width}.png"))
+        if number == 20:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("QRDA signed reconstruction:")
+            audio = page.locator("#cap-audio")
+            expect(audio.locator(".qip-result")).to_contain_text("QRDA offset = 001")
+            audio.locator('[data-field="x"]').press("End")
+            expect(audio.locator(".qip-result")).to_contain_text("QRDA offset = 111")
+            image = page.locator("#cap-image")
+            expect(image.locator(".qip-result")).to_contain_text("FRQI exact P(1|a) = 0.2500")
+            toggle = page.locator("#cap-toggle")
+            expect(toggle.locator(".qip-result")).to_contain_text("Blocked = true")
+            toggle.locator('[data-field="k"]').press("End")
+            expect(toggle.locator(".qip-result")).to_contain_text("Blocked = false")
+            hiding = page.locator("#cap-hiding")
+            expect(hiding.locator(".qip-result")).to_contain_text("MSE = 0.5000")
+            hiding.locator('[data-field="a"]').select_option("0")
+            expect(hiding.locator(".qip-result")).to_contain_text("MSE = 0.2500")
+            kernel = page.locator("#cap-kernel")
+            expect(kernel.locator(".qip-result")).to_contain_text("Analytic difference = 0")
+            selection = page.locator("#cap-selection")
+            expect(selection.locator(".qip-result")).to_contain_text("Best = 6, 9, 3")
+            selection.locator('[data-field="k"]').press("Home")
+            expect(selection.locator(".qip-result")).to_contain_text("Best = 9, 12, 1")
+            security = page.locator("#cap-security")
+            expect(security.locator(".qip-result")).to_contain_text("Conditional BER = 0.5000")
+            security.locator('[data-field="b"]').select_option("1")
+            expect(security.locator(".qip-result")).to_contain_text("Decision = inconclusive")
+            quality = page.locator("#cap-quality")
+            expect(quality.locator(".qip-result")).to_contain_text("Observed MSE = 50.0000")
+            quality.locator('[data-field="mask"]').select_option("0")
+            expect(quality.locator(".qip-result")).to_contain_text("Observed MSE = missing")
+            hosts = (audio, image, toggle, hiding, kernel, selection, security, quality)
+            for host in hosts:
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                name = host.get_attribute("id")
+                host.screenshot(path=str(target / f"{language}-{name}-{width}.png"))
+                host.locator(".qip-reset").click()
         if width == 1280:
             href = notebook_link.first.evaluate("(el) => el.href")
             response = page.request.get(href)
