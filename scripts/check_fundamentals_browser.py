@@ -353,7 +353,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 3, 4, 7):
+        if number in (1, 2, 3, 4, 7):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -564,9 +564,33 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 1.0000")
             svd.locator('[data-field="k"]').select_option("2")
             expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 0.0000")
-            for host in (c, inner, spectral, tensor, rotation, stats, svd):
-                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+            svd.locator(".qip-reset").click()
+            expect(svd.locator('[data-math-view="energy"]')).to_contain_text("90.0%")
+            svd.locator('[data-field="a"]').press("Home")
+            svd.locator('[data-field="b"]').press("Home")
+            expect(svd.locator(".qip-result")).to_contain_text("Retained energy = undefined")
+            svd.locator(".qip-reset").click()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in (c, inner, spectral, tensor, rotation, stats, svd):
+                    host.locator(".qip-reset").click()
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             page.screenshot(path=str(target / f"{language}-math-practical-{width}.png"))
+            # Keep pointer access during upward scroll; retain a native keyboard return link.
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-02-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-02-start")).to_be_focused()
         if number == 3:
             expect(panels).to_have_count(6)
             expect(panels.first).to_contain_text("Born probabilities:")

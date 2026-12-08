@@ -567,3 +567,17 @@ article.md-typeset > p > img[src^="../assets/"][src$=".svg"] {
 }
 article.md-typeset > p > img[src$="/interference.svg"] { max-inline-size:min(100%,28rem); }
 article.md-typeset > p > img[src$="/complex-plane.svg"] { max-inline-size:min(100%,23rem); }
+
+/* Chapter 02: compact numeric diagrams and matrix comparisons. */
+.md-typeset .qip-math-views { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:.45rem; margin:.45rem 0; }
+.md-typeset .qip-math-tile { min-width:0; border:1px solid var(--lab-border); border-radius:.4rem; padding:.4rem; }
+.md-typeset .qip-math-tile h4 { margin:0 0 .3rem; font-size:.72rem; text-align:start; }
+.md-typeset .qip-math-cells { display:grid; grid-template-columns:repeat(var(--math-cols),minmax(0,1fr)); gap:.2rem; font-variant-numeric:tabular-nums; font-size:.68rem; }
+.md-typeset .qip-math-cells span { padding:.28rem .15rem; text-align:center; background:var(--lab-soft); border:1px solid var(--lab-border); border-radius:.2rem; overflow-wrap:anywhere; }
+.md-typeset .qip-math-heat span { background:color-mix(in srgb,var(--lab-plot-accent) calc(var(--strength) * 55%),var(--lab-surface)); }
+.md-typeset #math-complex [data-vector] { stroke:var(--lab-plot-accent); }
+.md-typeset #math-complex [data-dot] { fill:var(--lab-plot-accent); }
+
+/* The floating theme control can intercept the Chapter 2 sliders on upward scroll. */
+body:has(#chapter-02-start) .md-top { display:none !important; }
+#chapter-02-start { scroll-margin-block-start:5rem; }
