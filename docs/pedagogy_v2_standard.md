@@ -1,0 +1,16 @@
+# Pedagogical Excellence Edition — V2 acceptance standard
+
+Scope: all 20 fundamentals chapters in both English and Persian. Work in chapter order, beginning at 01. The existing public edition, scientific v0.6.0, notebook code, reproducible evidence, URLs, navigation and scientific caveats are preserved.
+
+For each topic, begin with a coherent conceptual explanation: what it is, why it is needed, prerequisites and intended output. Explain symbols and assumptions before or alongside equations; derive central equations at an appropriate level. Explain the mechanism step by step, with a small worked example before the runnable code. Give each named gate, protocol and algorithm its own introduction, not only a table entry. Explain significant code operations, distinguish the executed output from local analytical or pseudorandom models, and interpret the result.
+
+Develop visual and interactive learning simultaneously: show stages and intermediate state where useful, use readable compact diagrams with labels, provide meaningful controls, reset, invalid-input recovery, keyboard access, and explicit predictions and interpretation. Preserve the existing notebook/panel contracts unless an intentional change is supported by updated tests and bilingual evidence. Check English/Persian scientific parity and RTL, mobile, desktop, light/dark layouts. Avoid artificial word counts and repetitive filler.
+
+Per chapter: inspect current main and open PRs; branch from verified main (or synchronize without force); revise both languages and associated assets; validate equations and examples, run CI/strict MkDocs/notebooks/browser checks; inspect screenshots in both languages and viewports; merge only after evidence on the exact head; verify push CI, deploy, public audit and live routes. Record chapter, commit, evidence, remaining limitations. Do not equate passing tests with independent pedagogical or visual review. Proceed in order without repeated approval, until every chapter meets this standard and the public edition is verified. Complete outstanding compatible PR104 without regressing V2. Final cross-chapter audit: prerequisites, notation, duplicated/contradictory claims, bilingual parity, visual consistency and published evidence.
+
+## Chapter 01 initial candidate
+
+- Six numbered sections expanded in both languages; preserve original code and existing four interactive panel IDs.
+- Explain preparation/transform/measurement, phase, H, interference derivation, shots and Bell versus mixture, and code commands.
+- Interference stage selector with complex amplitude planes, separate ideal Bell/mixture basis comparison, shot uncertainty metric.
+- Candidate only: CI/browser screenshot/visual inspection/merge/deployment still required. Remaining chapters are not yet V2-reviewed.
