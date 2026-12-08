@@ -328,6 +328,40 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         panels = page.locator("article .lab-execution")
         assert panels.count() > 0, url
         expect(panels.first).to_be_visible()
+        solution_label = "نمایش پاسخ‌ها" if language == "fa" else "Show solutions"
+        solutions = page.locator("article details.note").filter(has_text=solution_label)
+        expect(solutions).to_have_count(1)
+        assert solutions.get_attribute("open") is None
+        answers = solutions.locator("ol > li")
+        questions = page.locator("article ol:has(+ details.note) > li")
+        assert questions.count() == answers.count() > 0, url
+        assert solutions.evaluate("(el) => el.previousElementSibling?.tagName === 'OL'"), url
+        assert page.locator("article").evaluate("""
+            article => {
+                const controls = article.querySelectorAll(
+                    '.qip-controls label > input[type="range"], '
+                    + '.qil-controls label > input[type="range"]'
+                );
+                return [...controls].every(input => {
+                    const value = input.parentElement.querySelector('.qip-current-value');
+                    return value?.textContent === input.value;
+                });
+            }
+        """), url
+        if number in (1, 20):
+            summary = solutions.locator("summary")
+            summary.press("Enter")
+            expect(answers.first).to_be_visible()
+            summary.press("Enter")
+            expect(answers.first).to_be_hidden()
+            assert page.locator("article").evaluate("""
+                article => [...article.querySelectorAll(".lab-execution pre")].every(pre => {
+                    const fitsVertically = pre.scrollHeight <= pre.clientHeight + 1;
+                    const fitsHorizontally = pre.scrollWidth <= pre.clientWidth + 1;
+                    const label = document.getElementById(pre.getAttribute("aria-labelledby"));
+                    return (fitsVertically && fitsHorizontally) || (pre.tabIndex === 0 && !!label);
+                })
+            """), url
         if number == 15:
             expect(panels).to_have_count(8)
             expect(panels.first).to_contain_text("Transition frequencies")
@@ -1037,6 +1071,13 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(audio.locator(".qip-result")).to_contain_text("QRDA offset = 111")
             image = page.locator("#cap-image")
             expect(image.locator(".qip-result")).to_contain_text("FRQI exact P(1|a) = 0.2500")
+            expect(image.locator('[data-picture="methods"] .qip-pixel')).to_have_count(3)
+            image.locator('[data-field="n"]').select_option("1")
+            expect(image.locator(".qip-result")).to_contain_text("FRQI estimate = 0.0000")
+            expect(image.locator(".qip-pixel--missing")).to_have_count(0)
+            image.locator('[data-field="seed"]').select_option("4096")
+            expect(image.locator(".qip-result")).to_contain_text("Address hits = 0")
+            expect(image.locator(".qip-pixel--missing")).to_have_count(2)
             toggle = page.locator("#cap-toggle")
             expect(toggle.locator(".qip-result")).to_contain_text("Blocked = true")
             toggle.locator('[data-field="k"]').press("End")
@@ -1059,6 +1100,25 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(quality.locator(".qip-result")).to_contain_text("Observed MSE = 50.0000")
             quality.locator('[data-field="mask"]').select_option("0")
             expect(quality.locator(".qip-result")).to_contain_text("Observed MSE = missing")
+            expect(quality.locator('[data-picture="reference"] .qip-pixel--missing')).to_have_count(
+                0
+            )
+            expect(
+                quality.locator('[data-picture="reconstruction"] .qip-pixel--missing')
+            ).to_have_count(4)
+            comparison = quality.locator(".qip-pixel-comparison")
+            assert comparison.evaluate("""
+                (preview) => {
+                    const [reference, reconstruction] = preview.querySelectorAll("figure");
+                    const left = reference.getBoundingClientRect();
+                    const right = reconstruction.getBoundingClientRect();
+                    const aligned = Math.abs(left.top - right.top) < 2;
+                    return aligned && left.width > 100 && right.width > 100;
+                }
+            """), url
+            expect(audio.locator(".qip-current-value")).to_have_text("3")
+            audio.locator(".qip-reset").click()
+            expect(audio.locator(".qip-current-value")).to_have_text("-3")
             hosts = (audio, image, toggle, hiding, kernel, selection, security, quality)
             for host in hosts:
                 assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url

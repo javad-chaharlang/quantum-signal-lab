@@ -16,6 +16,11 @@ VIEWPORTS = (390, 1280)
 EXPECTED_EXAMPLES = (4, 7, 6, 7, 8, 7, 10, 9, 8, 8, 8, 9, 9, 9, 8, 8, 8, 8, 8, 8)
 
 
+def canonical_output(text):
+    """Ignore whitespace-only lines stripped by Markdown; preserve meaningful indentation."""
+    return "\n".join(line if line.strip() else "" for line in text.splitlines()).strip()
+
+
 async def chapter_check(page, base, language, chapter, width, candidate_css):
     prefix, direction = LANGUAGES[language]
     slug = f"{chapter:02d}"
@@ -95,7 +100,9 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
         rendered_outputs = await panels.evaluate_all(
             "(els) => els.map(el => el.querySelector('pre code')?.textContent || '')"
         )
-        if [text.strip() for text in rendered_outputs] != [text.strip() for text in text_outputs]:
+        if [canonical_output(text) for text in rendered_outputs] != [
+            canonical_output(text) for text in text_outputs
+        ]:
             result["errors"].append("inline results do not match actual notebook text output")
         interactive = article.locator(".qip-result")
         result["interactives"] = await interactive.count()

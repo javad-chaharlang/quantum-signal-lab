@@ -50,6 +50,7 @@ def execution_panel(cell, index, language):
     if cell.execution_count is None:
         raise RuntimeError(f"Example {index} was not executed")
     title = "Executed output" if language == "en" else "خروجی اجرای کد"
+    heading_id = f"lab-execution-title-{index}"
     chunks = []
     for output in cell.get("outputs", []):
         kind = output["output_type"]
@@ -62,7 +63,11 @@ def execution_panel(cell, index, language):
             if "text/plain" in data:
                 chunks.append(data["text/plain"])
     if chunks:
-        result = '<pre dir="ltr"><code>' + escape("\n".join(chunks)) + "</code></pre>"
+        result = (
+            f'<pre dir="ltr" role="group" aria-labelledby="{heading_id}"><code>'
+            + escape("\n".join(chunks))
+            + "</code></pre>"
+        )
     else:
         note = (
             "Executed successfully; this cell did not emit text. See the notebook for details."
@@ -72,7 +77,7 @@ def execution_panel(cell, index, language):
         result = f"<p>{escape(note)}</p>"
     return (
         f'<section class="lab-execution" data-example="{index}">'
-        f"<strong>{title} · {index}</strong>{result}</section>"
+        f'<strong id="{heading_id}">{title} · {index}</strong>{result}</section>'
     )
 
 

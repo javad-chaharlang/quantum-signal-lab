@@ -68,3 +68,90 @@ pages reduced each to 390 pixels; the Persian equivalents already fit and
 continued to fit. That injection is not a public deployment. The final gate is
 a successful Pages job followed by an unmodified live audit. Scientific and
 educational review should remain marked separately per chapter.
+
+## Explanatory coverage revision
+
+Baseline for the editorial review: `c3157d7` on `main`. All 20 chapters
+were read as paired Persian and English sources. The existing chapters had
+mathematical definitions, 157 executable examples, and exercises. A recurring
+gap was the step between a formula and what the learner should calculate or
+look for in a result. The revised pages supply that step for all 171 numbered
+sections in each language, including the numbered interactive labs. Six
+additional labs now have a concrete comparison or a predicted result. The
+introductory text in chapters 07, 13, and 14 now prepares readers for the
+sequence of calculations in those chapters.
+
+| Chapter | Numbered sections revised in each language | Coverage added |
+| --- | ---: | --- |
+| 01 · Introduction | 6 | Path interference, signed amplitudes, shot variation, Bell readout, and what an address register lets us observe |
+| 02 · Mathematics | 7 | Complex-plane quadrants, projection, matrix classification, index order, rotations, sampling uncertainty, and SVD energy |
+| 03 · Quantum mechanics | 7 | A circuit that links the postulates, normalized measurement branches, expectations, time evolution, uncertainty, and partial trace |
+| 04 · Qubits | 8 | Normalization, both kinds of phase, Pauli readout, the Bloch ball, qutrits, and decoding intensity |
+| 05 · Quantum phenomena | 8 | Recombining coherent amplitudes, Bell correlations, fringe visibility, cloning, no-signalling, and phase kickback |
+| 06 · Registers | 8 | Register indexing, Bell decoding, loss in GHZ and W, Schmidt coefficients, cleanup, and classical bit mapping |
+| 07 · Gates | 10 | Matrix columns, phases, rotation axes, controlled phases, exchange, Toffoli and Fredkin, open controls, and Clifford conjugation |
+| 08 · Circuits | 9 | Composing and undoing circuits, half-adders, clean oracles, multiplexing, parameter sweeps, feed-forward, and compiler costs |
+| 09 · Measurement | 9 | Basis choice, joint outcomes, measurement instruments, counts, shot budgets, address coverage, tomography, and shadows |
+| 10 · Information | 9 | Ensemble equivalence, entropy, distinguishability, noisy channels, accessible information, and CHSH |
+| 11 · Protocols | 9 | Teleportation branches, Bell encoding and swapping, overlap tests, BB84 sifting, E91 statistics, and network loss |
+| 12 · Encoding | 11 | Choosing a representation, signed data, invertible angles, conditional probabilities, feature maps, operator encoding, and padding |
+| 13 · Fundamental algorithms | 11 | Oracle interfaces, explicit interference patterns, Simon constraints, Grover iteration count, QFT and QPE, order finding, and QAE |
+| 14 · Advanced algorithms | 9 | Measured energy, MaxCut, parameter shift, adiabatic gaps, Trotter error, walks, HHL readout, and scalar-to-matrix transformations |
+| 15 · Hardware | 10 | Logical qubits, selectivity and leakage, ion and photon models, conditional interactions, routing, lifetimes, and calibration |
+| 16 · Noise | 8 | Basis-dependent errors, depolarizing parameters, damping, readout asymmetry, coherent accumulation, leakage, and readout bias |
+| 17 · Mitigation and correction | 8 | Readout correction, extrapolation bias, signed sampling, symmetry yield, code syndromes, and logical failure |
+| 18 · Programming | 8 | Reproducible runs, binding and mapping, simulation choices, primitive outputs, layout, interchange, and experiment records |
+| 19 · Resources | 8 | Input size, synthesis and scheduling, ancilla cost, structure of the data, simultaneous uncertainty, and paired comparisons |
+| 20 · Specializations | 8 | Audio and image contracts, coherent operations, hiding distortion, matched ML baselines, erasures, and reconstruction coverage |
+
+The teaching examples use the assumptions stated next to each result. The
+gate chapter explains what happens to amplitudes before predicting readout.
+The algorithm chapters follow the preparation, transformation, and measured
+output, with oracle cost treated separately from circuit construction.
+Application chapters connect their metrics to the unit of observation and
+the treatment of missing data.
+
+Verification references include [Qiskit bit ordering](https://quantum.cloud.ibm.com/docs/en/qiskit/bit-ordering),
+[IBM's Grover derivation](https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/grover-algorithm/grover-algorithm-description),
+and the [QSVT paper](https://arxiv.org/abs/1806.01838).
+
+The local candidate passed 574 Python tests and the JavaScript analytic model
+suite. All 157 original examples ran through the chapter notebook builder
+with an in-process IPython runner, producing both languages' notebook and
+output artifacts. Both MkDocs strict builds succeeded.
+
+### Coverage after the fundamentals
+
+The wider learning site was inventoried in both languages for subject coverage
+and the type of exercise it offers.
+
+| Learning track | Evidence in the current material |
+| --- | --- |
+| Quantum audio and imaging | Six method lessons have a mathematical model, a worked encoding, executable code, reconstruction and validation evidence, and an exercise. |
+| Interactive representation lab | A common mathematical model and three guided investigations cover bit words, intensity encodings, and address occupancy. |
+| Audio and image workshops | Two executable, matched reconstruction protocols compare conditional quality and coverage. |
+| Coherent processing | The operations lesson has one executable demonstration and concentrates on the reversible operation model. It has no separate graded exercise or interactive activity on that page. |
+| Research and benchmarks | The comparison pages explain metrics and point to benchmark protocols and evidence. They serve as research references. |
+
+The editorial changes in this revision cover the 20 fundamentals chapters and
+their study map. The specialization tracks were checked for coverage and
+chapter-to-lab continuity.
+
+## Final teaching and interaction review
+
+The independent baseline was the live bilingual site from commit `4ab27d6`.
+The review covered both chapter texts, formula layout, worked examples,
+exercise/solution pairs, executable notebooks and interactive results.
+
+| Finding across the curriculum | Resolution |
+| --- | --- |
+| Correctly rendered chapters could still lack a guided interactive investigation. Chapter 15 had three for eight examples. | Use all eight reviewed hardware investigations, including trapped-ion entanglement, dual-rail optics, conditional phase, spin precession and routing. Each states the ideal-model assumption. |
+| All 149 exercise answers per language were visible next to their questions. | Separate the questions from a keyboard-operable solution disclosure in every chapter. The capstone exercises ask for concrete encodings, reconstruction metrics and decisions. |
+| Range controls lacked a shared visible current value, and long code outputs had no explicit labeled keyboard focus. | Show slider values next to their labels, keep them synchronized with keyboard changes and resets, and give scrolling output a visible focus style and its localized output label. |
+| The capstone image panel described global samples as local shots. A fixed seed could not demonstrate a missing address at one shot. | Label the total shot budget across the four addresses. Seeds 42 and 4096 give observed-zero and unobserved cases at the same one-shot budget. |
+| The reconstruction panels used color to convey missing pixels and omitted a side-by-side reference in the quality experiment. | Give each value or erasure a visible label, display the reference beside the reconstruction, and preserve the address order in both languages. |
+| The amplitude-estimation example used radians in a section where phase-estimation output is expressed in turns. The resource estimate could be read as a necessary sample minimum. | State both units for QAE eigenphases and identify the per-address sample bound as sufficient. |
+
+The browser investigations are analytical or synthetic teaching models.
+Displayed execution panels are actual notebook text. The 157 investigations
+and 157 executed examples in each language are checked separately.
