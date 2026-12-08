@@ -104,3 +104,23 @@ assert.deepEqual(
   require("../../learning/fa/javascripts/programming-practical.js").storage(8),
   programming.storage(8)
 );
+
+const resources = require("../../learning/en/javascripts/resources-practical.js");
+assert.equal(resources.grover(8)[0], 256);
+assert.equal(resources.grover(8)[1], 12);
+assert.ok(resources.grover(12)[2] > 0.99);
+assert.deepEqual(resources.decomposition(2), [2, 14, 12]);
+assert.deepEqual(resources.tSchedule(0), [4, 4]);
+assert.deepEqual(resources.tSchedule(1), [4, 2]);
+assert.deepEqual(resources.cleanParity(5), [6, 5, 5, 10]);
+assert.deepEqual(resources.denseInput(10), [1024, 16384]);
+assert.deepEqual(resources.readoutBudget(16, 0.05, 0.05), [1293, 20688]);
+assert.throws(() => resources.readoutBudget(16, 0, 0.05));
+close(resources.anyFault(0.001, 1000)[0], 1 - 0.999 ** 1000);
+assert.deepEqual(resources.anyFault(0, 1000), [0, 0]);
+close(resources.paired(0)[1], 0.34);
+assert.equal(resources.paired(1)[0], 4);
+assert.deepEqual(
+  require("../../learning/fa/javascripts/resources-practical.js").cleanParity(5),
+  resources.cleanParity(5)
+);
