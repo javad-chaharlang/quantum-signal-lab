@@ -14,16 +14,17 @@
     const host = document.getElementById("interference-explorer");
     if (!host || host.dataset.ready) return;
     host.dataset.ready = "1";
+    host.classList.add("qip-panel");
     const fa = document.documentElement.lang === "fa";
     const t = (en, persian) => fa ? persian : en;
-    host.innerHTML = '<div class="qil-controls"><label>φ (°)<input id="ie-phi" type="range" min="0" max="360" value="60"></label>'+
+    host.innerHTML = '<div class="qil-controls qip-controls"><label>φ (°)<input id="ie-phi" type="range" min="0" max="360" value="60"></label>'+
       '<label>'+t("Remaining coherence η","همدوسی باقی‌مانده η")+'<input id="ie-eta" type="range" min="0" max="100" value="100"></label></div>'+
-      '<button class="md-button" type="button" id="ie-reset">'+t("Reset","بازنشانی")+'</button>'+
-      '<svg viewBox="0 0 360 225" width="100%" role="img" aria-label="'+t("Analytic probability fringe","منحنی احتمال تحلیلی")+'">'+
+      '<button class="md-button qip-reset" type="button" id="ie-reset">'+t("Reset","بازنشانی")+'</button>'+
+      '<svg class="qip-plot" dir="ltr" viewBox="0 0 360 225" role="img" aria-label="'+t("Analytic probability fringe","منحنی احتمال تحلیلی")+'">'+
       '<path d="M36 20V180H344 M36 100H336" stroke="currentColor" opacity=".5" fill="none"/>'+
       '<g fill="currentColor" font-size="11"><text x="9" y="24">1</text><text x="9" y="104">0.5</text><text x="19" y="184">0</text><text x="32" y="196">0</text><text x="176" y="196">180°</text><text x="308" y="196">360°</text><text x="151" y="215">φ</text><text x="41" y="13">P(0)</text></g>'+
       '<path id="ie-curve" fill="none" stroke="#147d82" stroke-width="2.5"/><path id="ie-marker" stroke="currentColor" stroke-dasharray="4 4"/><circle id="ie-dot" r="5" fill="#147d82"/></svg>'+
-      '<pre dir="ltr" id="ie-state" aria-live="polite"></pre>';
+      '<pre class="qip-result qip-math-result" dir="ltr" id="ie-state" aria-live="polite"></pre><p class="qip-insight" id="ie-insight" aria-live="polite"></p>';
     const el = id => document.getElementById("ie-"+id);
     function refresh() {
       const phi = Number(el("phi").value), eta = Number(el("eta").value)/100;
@@ -34,6 +35,7 @@
       el("dot").setAttribute("cx",x); el("dot").setAttribute("cy",y);
       const f = n => n.toFixed(4);
       el("state").textContent = "φ = "+phi+"°, η = "+f(eta)+"\nP(0) = "+f(r.p0)+", P(1) = "+f(r.p1)+"\n"+t("Purity","Tr(ρ²)")+" = "+f(r.purity)+"\n"+t("Visibility","V")+" = "+f(r.visibility);
+      el("insight").textContent = eta === 0 ? t("Flat fringe: phase cannot change the output statistics in this channel.","نوار تخت: فاز در این کانال آمار خروجی را تغییر نمی‌دهد.") : t("The difference between the maximum and minimum probabilities equals η; the curve is analytical, not sampled.","اختلاف بیشینه و کمینه احتمال برابر η است؛ منحنی تحلیلی است، نه نمونه‌برداری‌شده.");
     }
     ["phi","eta"].forEach(id=>el(id).addEventListener("input",refresh));
     el("reset").addEventListener("click",()=>{el("phi").value=60;el("eta").value=100;refresh();});
