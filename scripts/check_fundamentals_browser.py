@@ -409,6 +409,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(phase.locator('[data-value="0"]')).to_have_text("75.0%")
             phase.locator('[data-field="stage"]').select_option("1")
             expect(phase.locator("[data-stage-view]")).to_contain_text("0.5000")
+            expect(phase.locator("[data-stage-view]")).to_contain_text("Re")
+            expect(phase.locator("[data-stage-marker]")).to_have_attribute("d", "M125 53h38")
             expect(phase.locator('[data-value="0"]')).to_have_text("75.0%")
             phase.locator('[data-field="phase"]').press("Home")
             expect(phase.locator('[data-value="0"]')).to_have_text("100.0%")

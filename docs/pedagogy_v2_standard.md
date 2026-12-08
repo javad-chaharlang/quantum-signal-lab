@@ -14,3 +14,7 @@ Per chapter: inspect current main and open PRs; branch from verified main (or sy
 - Explain preparation/transform/measurement, phase, H, interference derivation, shots and Bell versus mixture, and code commands.
 - Interference stage selector with complex amplitude planes, separate ideal Bell/mixture basis comparison, shot uncertainty metric.
 - Candidate only: CI/browser screenshot/visual inspection/merge/deployment still required. Remaining chapters are not yet V2-reviewed.
+
+## Chapter 01 editorial refinement
+
+Consolidated duplicated introductory paragraphs, defined amplitudes and the Z/X bases before use, split the interference derivation into short aligned stages, clarified shot terminology and expanded the image-representation acronyms. Added the selected-stage circuit marker, labeled Re/Im axes, and textual equivalents of complex amplitudes. Extended browser assertions without changing the existing code examples or panel identities. This remains a candidate pending exact-head workflow, manual screenshot review, merge and public deployment.
