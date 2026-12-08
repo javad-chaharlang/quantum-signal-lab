@@ -97,6 +97,8 @@ def check_page(page, url, language, kind):
         expect(state).not_to_contain_text("p_hat =")
         page.locator("#me-k").fill("0")
         expect(state).to_contain_text("p_hat = 0.0000")
+        page.locator("#me-reset").click()
+        expect(state).to_contain_text("p = 0.2500, p_hat = 0.2500")
     elif kind == "information":
         state = page.locator("#in-state")
         angle = page.locator("#in-angle")
