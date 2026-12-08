@@ -1282,7 +1282,9 @@ def main():
                                 page.mouse.move(0, 0)
                                 resets = article.locator(".qip-panel .md-button.qip-reset")
                                 reset_fg = (
-                                    "rgb(186, 205, 221)" if scheme == "slate" else "rgb(70, 91, 112)"
+                                    "rgb(186, 205, 221)"
+                                    if scheme == "slate"
+                                    else "rgb(70, 91, 112)"
                                 )
                                 reset_bg = (
                                     "rgb(19, 37, 60)" if scheme == "slate" else "rgb(255, 255, 255)"
@@ -1293,11 +1295,15 @@ def main():
                                     expect(reset).to_have_css("background-color", reset_bg)
                                     expect(reset).to_have_css("border-top-color", reset_fg)
                                 accent = (
-                                    "rgb(115, 244, 238)" if scheme == "slate" else "rgb(8, 118, 129)"
+                                    "rgb(115, 244, 238)"
+                                    if scheme == "slate"
+                                    else "rgb(8, 118, 129)"
                                 )
                                 for selector in ("#qe-vector", "#ne-vector"):
                                     if article.locator(selector).count():
-                                        expect(article.locator(selector)).to_have_css("stroke", accent)
+                                        expect(article.locator(selector)).to_have_css(
+                                            "stroke", accent
+                                        )
                                 filename = f"{language}-{kind}-{width}-initial-{scheme}.png"
                                 article.screenshot(path=str(target / filename))
                             page.close()
