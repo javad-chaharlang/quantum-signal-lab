@@ -1091,6 +1091,16 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(
                 quality.locator('[data-picture="reconstruction"] .qip-pixel--missing')
             ).to_have_count(4)
+            comparison = quality.locator(".qip-pixel-comparison")
+            assert comparison.evaluate("""
+                (preview) => {
+                    const [reference, reconstruction] = preview.querySelectorAll("figure");
+                    const left = reference.getBoundingClientRect();
+                    const right = reconstruction.getBoundingClientRect();
+                    const aligned = Math.abs(left.top - right.top) < 2;
+                    return aligned && left.width > 100 && right.width > 100;
+                }
+            """), url
             expect(audio.locator(".qip-current-value")).to_have_text("3")
             audio.locator(".qip-reset").click()
             expect(audio.locator(".qip-current-value")).to_have_text("-3")

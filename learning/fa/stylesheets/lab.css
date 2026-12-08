@@ -478,9 +478,9 @@ html[lang="fa"] .md-typeset .lab-home-category .lab-link::after { content: "←"
 html[lang="fa"] .md-typeset ol { list-style-type:persian; }
 
 /* Pixel values and erasures are readable without interpreting a color swatch. */
-.md-typeset .qip-pixel-figure { display:block; margin:.75rem 0; min-width:0; }
+.md-typeset .qip-pixel-figure { display:block; inline-size:100%; min-width:0; margin:.45rem 0; }
 .md-typeset .qip-pixel-figure figcaption { margin:0 0 .35rem; max-width:none; font-style:normal; font-size:.73rem; font-weight:600; text-align:start; }
-.md-typeset .qip-pixel-comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr)); gap:.55rem; }
+.md-typeset .qip-pixel-comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); gap:.55rem; }
 .md-typeset .qip-pixel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
 .md-typeset .qip-pixel-grid--methods { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .md-typeset .qip-pixel { min-width:0; display:grid; justify-items:start; gap:.2rem; padding:.35rem; border:1px solid var(--lab-border); border-radius:.35rem; background:var(--lab-surface); font-size:.68rem; }
