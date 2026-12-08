@@ -512,3 +512,27 @@ html[lang="fa"] .md-typeset ol { list-style-type:persian; }
 .md-typeset #qe-vector,.md-typeset #ne-vector { stroke:var(--lab-plot-accent); }
 .md-typeset #qe-tip,.md-typeset #ne-point { fill:var(--lab-plot-accent); }
 .md-typeset #rt-diagram circle { stroke:currentColor; stroke-opacity:.7; stroke-width:1.5; }
+
+/* Chapter 01: compact phase investigation, with equivalent numerical readouts. */
+.md-typeset #intro-interference .qip-intro-views {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.55rem;
+}
+.md-typeset #intro-interference .qip-intro-views section {
+  min-width:0; border:1px solid var(--lab-border); border-radius:.4rem; padding:.45rem;
+}
+.md-typeset #intro-interference .qip-intro-views h4 {
+  margin:0 0 .25rem; font-size:.72rem; font-weight:650;
+}
+.md-typeset #intro-interference .qip-intro-views p { margin:.25rem 0; font-size:.68rem; }
+.md-typeset #intro-interference .qip-intro-key { color:var(--lab-muted); }
+.md-typeset #intro-interference .qip-intro-values { font-variant-numeric:tabular-nums; }
+.md-typeset #intro-interference .qip-intro-label { font-weight:650; margin:.45rem 0 .2rem; }
+.md-typeset #intro-interference [data-fringe],
+.md-typeset #intro-interference [data-stage-marker],
+.md-typeset #intro-interference [data-stage-view] svg path[stroke="#168a98"] {
+  stroke:var(--lab-plot-accent);
+}
+.md-typeset #intro-interference [data-point],
+.md-typeset #intro-interference [data-stage-view] svg circle[fill="#168a98"] {
+  fill:var(--lab-plot-accent);
+}

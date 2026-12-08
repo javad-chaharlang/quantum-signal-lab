@@ -18,3 +18,7 @@ Per chapter: inspect current main and open PRs; branch from verified main (or sy
 ## Chapter 01 editorial refinement
 
 Consolidated duplicated introductory paragraphs, defined amplitudes and the Z/X bases before use, split the interference derivation into short aligned stages, clarified shot terminology and expanded the image-representation acronyms. Added the selected-stage circuit marker, labeled Re/Im axes, and textual equivalents of complex amplitudes. Extended browser assertions without changing the existing code examples or panel identities. This remains a candidate pending exact-head workflow, manual screenshot review, merge and public deployment.
+
+## Chapter 01 screenshot audit refinement
+
+Reviewed 40 isolated panel images from workflow 48134397732 artifact 16199684180 (before PR104 integration). The amplitude and probability displays match the expected ideal cases. Mobile interference was unnecessarily tall, fixed site chrome occluded some element screenshots, and pre-integration reset contrast was poor. PR104 is now integrated in the candidate. Grouped the phase curve and state evolution in responsive compact sections, strengthened vector/curve contrast in both schemes, and added chapter-specific reset contrast assertions and X-basis comparison captures. Isolated element screenshots hide only fixed chrome at capture time; the ordinary viewport and public audit remain unmodified. Exact-head tests and fresh screenshot review still required.
