@@ -42,3 +42,26 @@ for (const p of [0, 0.4, 1]) {
   assert.deepEqual(hardware.readout(p, 0.03, 0.08), hardwareFA.readout(p, 0.03, 0.08));
 }
 assert.throws(() => hardware.readout(NaN, 0, 0));
+
+const noisePractical = require("../../learning/en/javascripts/noise-practical.js");
+const noisePracticalFA = require("../../learning/fa/javascripts/noise-practical.js");
+const {pauli, depolarize, damping, thermal, readout, coherent, leakage, fidelity} = noisePractical;
+assert.deepEqual(pauli(0.5), [0.5, 0]);
+assert.deepEqual(pauli(1), [1, -1]);
+assert.deepEqual(depolarize(1), [0, 0.75]);
+close(damping(0.3, 0.6)[1], 0.3 * Math.sqrt(0.7));
+assert.deepEqual(damping(1, 1), [0, 0]);
+assert.deepEqual(thermal(0, 100, 200), [1, 1]);
+assert.equal(thermal(1, 100, 201), null);
+close(thermal(20, 100, 80)[0], Math.exp(-0.2));
+close(readout(0.4, 0.03, 0.12)[1], 0.37);
+close(readout(0, 0.03, 0.12)[1], 0.03);
+const oneStepNoise = coherent(0.1, 1);
+close(oneStepNoise[0], oneStepNoise[1]);
+assert.ok(coherent(0.1, 10)[0] > coherent(0.1, 10)[1]);
+assert.deepEqual(coherent(0.1, 0), [0, 0]);
+close(leakage(Math.PI / 2)[0], 1);
+assert.deepEqual(fidelity(1), [0, 0.5]);
+assert.deepEqual(fidelity(0), [0.5, 1]);
+assert.throws(() => damping(1.1, 1));
+assert.deepEqual(noisePracticalFA.thermal(20, 100, 80), thermal(20, 100, 80));
