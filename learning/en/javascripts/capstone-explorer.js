@@ -14,10 +14,13 @@
   function start(){
     const host=document.getElementById("capstone-explorer");
     if(!host||host.dataset.ready)return;host.dataset.ready="1";
+    host.classList.add("qip-panel");
     const fa=document.documentElement.lang==="fa",t=(a,b)=>fa?b:a;
-    host.innerHTML='<div class="qil-controls"><label>'+t("Intensity error","خطای شدت")+'<input id="ce-error" type="range" min="0" max="85" value="10"></label>'+
+    host.innerHTML='<div class="qip-controls"><label>'+t("Intensity error","خطای شدت")+'<input id="ce-error" type="range" min="0" max="85" value="10"></label>'+
       '<label>'+t("Observed addresses","آدرس‌های مشاهده‌شده")+'<select id="ce-mask"><option value="15">'+t("All","همه")+'</option><option value="13">'+t("Missing 1","آدرس ۱ مفقود")+'</option><option value="11">'+t("Missing 2","آدرس ۲ مفقود")+'</option><option value="0">'+t("None","هیچ")+'</option></select></label></div>'+
-      '<svg id="ce-image" viewBox="0 0 340 190" width="100%" role="img" aria-label="'+t("Reference and synthetic reconstruction","مرجع و بازسازی مصنوعی")+'"></svg><pre dir="ltr" id="ce-state" aria-live="polite"></pre>';
+      '<svg class="qip-plot" id="ce-image" viewBox="0 0 340 190" width="100%" role="img" aria-label="'+t("Reference and synthetic reconstruction","مرجع و بازسازی مصنوعی")+'"></svg><pre class="qip-result qip-math-result" dir="ltr" id="ce-state" aria-live="polite"></pre>'+
+      '<p class="qip-insight">'+t("Blue cells marked ? are missing, not zero intensities. Metrics describe the observed subset.","خانه‌های آبی با علامت ؟ مفقودند، نه شدت صفر. معیارها مربوط به زیرمجموعه مشاهده‌شده‌اند.")+'</p>'+
+      '<button class="md-button qip-reset" id="ce-reset" type="button">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';
     const el=id=>document.getElementById("ce-"+id);
     function refresh(){
       const error=Number(el("error").value),q=calculate(error,Number(el("mask").value));
@@ -31,7 +34,7 @@
       const f=v=>v===null?"N/A":v===Infinity?"Infinity":v.toFixed(4);
       el("state").textContent="Coverage = "+(100*q.coverage).toFixed(0)+"%\nObserved MSE = "+f(q.mse)+"\nObserved PSNR = "+f(q.psnr)+" dB\nFull reconstruction = "+(q.coverage===1?"available":"unavailable");
     }
-    ["error","mask"].forEach(id=>el(id).addEventListener("input",refresh));refresh();
+    ["error","mask"].forEach(id=>el(id).addEventListener("input",refresh));el("reset").addEventListener("click",()=>{el("error").value="10";el("mask").value="15";refresh();});refresh();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
