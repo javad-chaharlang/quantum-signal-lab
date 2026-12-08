@@ -41,3 +41,30 @@ and pedagogical review.
 Public entry points:
 [English](https://javad-chaharlang.github.io/quantum-signal-lab/fundamentals/) ·
 [Persian](https://javad-chaharlang.github.io/quantum-signal-lab/fa/fundamentals/).
+
+## Repeating the public Practical Edition check
+
+Run the public-site check after a successful Pages deployment and compare results
+with the intended release SHA. The check requests every public chapter and its
+linked executed notebook in both languages at 390px and 1280px. It verifies
+language and reading direction, notebook execution, matching Python examples,
+numbered output panels, browser errors and document overflow. It reports
+mounted interactive experiment counts separately; their presence is not a
+substitute for interaction, scientific or instructional acceptance tests.
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/audit_public_fundamentals.py --report artifacts/public-audit.json
+```
+
+On 2026-12-08, the 20 English and 20 Persian pages and linked executed
+notebooks were publicly reachable. Each language had 157 executed code examples
+and all examples had inline output panels. An independent Chromium pass
+recorded 76/80 route-viewport checks. English chapters 05, 06, 07 and 12 had
+page widths of 393, 395, 410 and 401 pixels at a 390-pixel viewport, caused by
+long inline mathematics. Injecting the candidate stylesheet into those live
+pages reduced each to 390 pixels; the Persian equivalents already fit and
+continued to fit. That injection is not a public deployment. The final gate is
+a successful Pages job followed by an unmodified live audit. Scientific and
+educational review should remain marked separately per chapter.
