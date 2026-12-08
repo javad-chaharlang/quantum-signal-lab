@@ -495,3 +495,20 @@ html[lang="fa"] .md-typeset ol { list-style-type:persian; }
 .md-typeset .qip-pixel > strong { font-variant-numeric:tabular-nums; }
 .md-typeset .qip-pixel-swatch { display:block; width:100%; height:.6rem; border:1px solid var(--lab-border); border-radius:.15rem; }
 .md-typeset .qip-pixel--missing .qip-pixel-swatch { background:repeating-linear-gradient(135deg,var(--lab-soft) 0 4px,var(--lab-border) 4px 6px); border-style:dashed; }
+
+/* Visual audit: accessible reset controls and distinct plot marks in both schemes. */
+[data-md-color-scheme="default"] { --lab-plot-accent: #087681; }
+[data-md-color-scheme="slate"] { --lab-plot-accent: #73f4ee; }
+.md-typeset .qip-panel .md-button.qip-reset {
+  color:var(--lab-muted); border-color:var(--lab-muted); background:var(--lab-surface);
+  min-height:2rem;
+}
+.md-typeset .qip-panel .md-button.qip-reset:hover {
+  color:var(--lab-surface); background:var(--lab-muted); border-color:var(--lab-muted);
+}
+.md-typeset .qip-panel .md-button.qip-reset:focus-visible {
+  outline:2px solid var(--lab-plot-accent); outline-offset:3px;
+}
+.md-typeset #qe-vector,.md-typeset #ne-vector { stroke:var(--lab-plot-accent); }
+.md-typeset #qe-tip,.md-typeset #ne-point { fill:var(--lab-plot-accent); }
+.md-typeset #rt-diagram circle { stroke:currentColor; stroke-opacity:.7; stroke-width:1.5; }
