@@ -1,0 +1,159 @@
+"""Audit the deployed learning edition; never substitute preview/CI for publication."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+from pathlib import Path
+from urllib.parse import urljoin
+
+from playwright.async_api import async_playwright
+
+DEFAULT_BASE = "https://javad-chaharlang.github.io/quantum-signal-lab"
+LANGUAGES = {"en": ("", "ltr"), "fa": ("/fa", "rtl")}
+VIEWPORTS = (390, 1280)
+
+
+async def chapter_check(page, base, language, chapter, width, candidate_css):
+    prefix, direction = LANGUAGES[language]
+    slug = f"{chapter:02d}"
+    url = f"{base}{prefix}/fundamentals/{slug}/"
+    result = {"language": language, "chapter": chapter, "width": width, "url": url, "errors": []}
+    browser_errors = []
+
+    def handler(error):
+        browser_errors.append(str(error))
+
+    page.on("pageerror", handler)
+    try:
+        response = await page.goto(url, wait_until="load", timeout=25000)
+        if (
+            response is None
+            or response.status != 200
+            or response.url.rstrip("/") != url.rstrip("/")
+        ):
+            raise ValueError(f"chapter did not return HTTP 200 at its public route: {response}")
+        article = page.locator("article").first
+        heading = article.locator("h1").first
+        if (
+            await page.locator("html").get_attribute("lang") != language
+            or not await heading.is_visible()
+        ):
+            raise ValueError("language or article heading does not match")
+        if candidate_css:
+            await page.add_style_tag(content=candidate_css)
+        result["title"] = await heading.inner_text()
+        if await article.evaluate("(element) => getComputedStyle(element).direction") != direction:
+            result["errors"].append("article reading direction does not match")
+        if await page.evaluate("document.documentElement.scrollWidth > innerWidth + 2"):
+            result["errors"].append("page-level horizontal overflow")
+        links = article.locator(f'a[href$="assets/notebooks/{slug}.ipynb"]')
+        href = await links.first.get_attribute("href", timeout=2000)
+        notebook_url = urljoin(url, href)
+        expected = f"{base}{prefix}/fundamentals/assets/notebooks/{slug}.ipynb"
+        if notebook_url != expected:
+            raise ValueError("executed notebook link points to an unexpected route")
+        notebook = await page.request.get(notebook_url, timeout=10000)
+        if not notebook.ok or notebook.url != expected:
+            raise ValueError(f"executed notebook unavailable: HTTP {notebook.status}")
+        cells = [cell for cell in (await notebook.json())["cells"] if cell["cell_type"] == "code"]
+        result["executed_examples"] = len(cells)
+        if not cells or any(
+            cell["execution_count"] is None
+            or any(output["output_type"] == "error" for output in cell["outputs"])
+            for cell in cells
+        ):
+            result["errors"].append("notebook contains no examples, unexecuted cells or errors")
+        result["source"] = [cell["source"] for cell in cells]
+        panels = article.locator(".lab-execution")
+        panel_ids = await panels.evaluate_all("(els) => els.map(el => el.dataset.example)")
+        result["result_panels"] = len(panel_ids)
+        if panel_ids != [str(i) for i in range(1, len(cells) + 1)]:
+            result["errors"].append("missing or misordered inline result panels")
+        result["interactives"] = await article.locator(".qip-result").count()
+        await notebook.dispose()
+    except Exception as exc:
+        result["errors"].append(str(exc))
+    finally:
+        page.remove_listener("pageerror", handler)
+    result["errors"].extend(f"browser error: {error}" for error in browser_errors)
+    return result
+
+
+async def run(base, chromium, proxy=None, candidate_css=None):
+    async with async_playwright() as playwright:
+        options = {"executable_path": chromium} if chromium else {}
+        if proxy:
+            options["proxy"] = {"server": proxy}
+        browser = await playwright.chromium.launch(**options)
+
+        async def group(language, width):
+            page = await browser.new_page(viewport={"width": width, "height": 900})
+            try:
+                return [
+                    await chapter_check(page, base, language, n, width, candidate_css)
+                    for n in range(1, 21)
+                ]
+            finally:
+                await page.close()
+
+        groups = await asyncio.gather(
+            *(group(language, width) for language in LANGUAGES for width in VIEWPORTS)
+        )
+        await browser.close()
+    results = [result for rows in groups for result in rows]
+    by_route = {(r["language"], r["chapter"], r["width"]): r for r in results}
+    for width in VIEWPORTS:
+        for chapter in range(1, 21):
+            en = by_route["en", chapter, width]
+            fa = by_route["fa", chapter, width]
+            if "source" in en and "source" in fa and en["source"] != fa["source"]:
+                for result in (en, fa):
+                    result["errors"].append("English/Persian executable notebook examples differ")
+    for result in results:
+        result.pop("source", None)
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url", default=DEFAULT_BASE)
+    parser.add_argument(
+        "--chromium", help="Path to system Chromium if Playwright's browser is unavailable"
+    )
+    parser.add_argument("--proxy", help="Optional HTTP proxy URL trusted by your browser")
+    parser.add_argument(
+        "--candidate-css", type=Path, help="Test a local CSS patch on the public HTML"
+    )
+    parser.add_argument("--report", type=Path, help="Write an audit evidence JSON file")
+    args = parser.parse_args()
+    base = args.base_url.rstrip("/")
+    candidate = args.candidate_css.read_text(encoding="utf-8") if args.candidate_css else None
+    results = asyncio.run(run(base, args.chromium, args.proxy, candidate))
+    passed = sum(not r["errors"] for r in results)
+    print(f"{passed}/{len(results)} chapter/viewport checks passed.")
+    for row in results:
+        for error in row["errors"]:
+            print(f"{row['language']} {row['chapter']:02d} {row['width']} px: {error}")
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(
+            json.dumps(
+                {
+                    "base_url": base,
+                    "candidate_css": candidate is not None,
+                    "checks_passed": passed,
+                    "results": results,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    return int(passed != len(results))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

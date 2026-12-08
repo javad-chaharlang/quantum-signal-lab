@@ -450,3 +450,15 @@ html[lang="fa"] .md-typeset .lab-home-category .lab-link::after { content: "←"
 /* Preserve circuit symbol size for long sequences; scroll only the diagram. */
 .md-typeset .qip-circuit-scroll { max-width:100%; min-width:0; overflow-x:auto; padding:.3rem 0; }
 .md-typeset .qip-circuit-scroll svg { width:auto; max-width:none; height:115px; margin:0; }
+
+/* Keep long inline MathJax formulae within the mobile prose column.
+   Scroll only the equation when it exceeds a complete line. */
+@media (max-width: 40rem) {
+  .md-typeset span.arithmatex {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+}
