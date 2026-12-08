@@ -168,6 +168,8 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("E = 1.0000")
         page.locator("#ve-angle").press("End")
         expect(state).to_contain_text("E = 1.0000")
+        page.locator("#ve-reset").click()
+        expect(state).to_contain_text("E = -1.0000")
     elif kind == "routing":
         state = page.locator("#rt-state")
         expect(state).to_contain_text("CX count = 13")
