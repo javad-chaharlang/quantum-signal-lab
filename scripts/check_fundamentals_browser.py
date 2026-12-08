@@ -901,6 +901,28 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 )
                 assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
                 host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 16:
+            expect(panels).to_have_count(8)
+            for name, expected in (
+                ("pauli", "0.2000"),
+                ("depolarize", "0.7000"),
+                ("damping", "0.2510"),
+                ("thermal", "0.8187"),
+                ("readout", "0.3700"),
+                ("coherent", "0.2298"),
+                ("leakage", "0.0395"),
+                ("fidelity", "0.9330"),
+            ):
+                host = page.locator("#nc-" + name)
+                output = host.locator(".qip-result")
+                expect(output).to_contain_text(expected)
+                initial = output.inner_text()
+                host.locator("input").first.press("Home")
+                assert output.inner_text() != initial, (url, name)
+                host.locator(".qip-reset").click()
+                expect(output).to_have_text(initial)
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), (url, name)
+                host.screenshot(path=str(target / f"{language}-nc-{name}-{width}.png"))
         if number == 17:
             expect(panels).to_have_count(8)
             expect(panels.first).to_contain_text("Mitigated:")
