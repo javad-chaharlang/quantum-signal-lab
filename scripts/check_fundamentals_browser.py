@@ -456,9 +456,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     path=str(target / f"{language}-intro-interference-stage1-{width}-{scheme}.png")
                 )
                 phase.locator(".qip-reset").click()
-            body.evaluate(
-                "(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme
-            )
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             page.screenshot(path=str(target / f"{language}-intro-practical-{width}.png"))
         if number == 2:
             expect(panels).to_have_count(7)
