@@ -34,16 +34,19 @@
     const host=document.getElementById("circuit-builder");
     if(!host||host.dataset.ready)return;
     host.dataset.ready="1";
+    host.classList.add("qip-panel");
     const fa=document.documentElement.lang==="fa",t=(a,b)=>fa?b:a;
-    host.innerHTML='<div class="qil-controls"><label>'+t("Gate","گیت")+'<select id="cb-gate">'+
+    host.innerHTML='<div class="qip-controls"><label>'+t("Gate","گیت")+'<select id="cb-gate">'+
       ["H","X","Y","Z","S","T","CX"].map(g=>'<option>'+g+'</option>').join("")+
       '</select></label><label>'+t("Target (CX control is the other wire)","هدف (کنترل CX سیم دیگر است)")+
       '<select id="cb-target"><option value="0">q0</option><option value="1">q1</option></select></label></div>'+
-      '<div class="qil-controls"><button class="md-button" id="cb-add">'+t("Append gate","افزودن گیت")+
+      '<div class="qip-controls"><button class="md-button" id="cb-add">'+t("Append gate","افزودن گیت")+
       '</button><button class="md-button" id="cb-undo">'+t("Undo","برگشت")+'</button><button class="md-button" id="cb-reset">'+t("Clear","پاک کردن")+
       '</button><button class="md-button" id="cb-bell">'+t("Bell preset","نمونه بل")+'</button></div>'+
-      '<div dir="ltr" style="overflow-x:auto"><svg id="cb-diagram" role="img" aria-label="'+t("Circuit diagram","نمودار مدار")+'"></svg></div>'+
-      '<pre dir="ltr" id="cb-state" aria-live="polite"></pre>';
+      '<div dir="ltr" class="qip-circuit-scroll" tabindex="0" role="region" aria-label="'+t("Scrollable circuit","مدار قابل پیمایش")+'"><svg id="cb-diagram" role="img" aria-label="'+t("Circuit diagram","نمودار مدار")+'"></svg></div>'+
+      '<div class="qip-bars" id="cb-probabilities" dir="ltr"></div>'+
+      '<pre class="qip-result qip-math-result" dir="ltr" id="cb-state" aria-live="polite"></pre>'+
+      '<p class="qip-insight">'+t("Append gates in time order; undo removes the last operation. This is an exact local statevector, not sampled hardware data.","گیت‌ها را به ترتیب زمانی اضافه کنید؛ برگشت آخرین عمل را حذف می‌کند. این بردار حالت دقیق محلی است، نه داده نمونه‌برداری سخت‌افزار.")+'</p>';
     const el=id=>document.getElementById("cb-"+id);
     let ops=[];
     function render(){
@@ -60,6 +63,7 @@
       });
       el("diagram").innerHTML=markup;
       const result=calculate(ops),f=x=>(Math.abs(x)<1e-12?0:x).toFixed(4);
+      el("probabilities").innerHTML=result.p.map((p,i)=>'<div class="qip-bar-row"><span>'+i.toString(2).padStart(2,"0")+'</span><div class="qip-track"><div style="width:'+Math.min(100,100*p)+'%"></div></div><strong>'+(100*p).toFixed(1)+'%</strong></div>').join("");
       el("state").textContent=ops.length+" gates · |q1 q0⟩\n"+result.state.map((a,i)=>{
         const bits=i.toString(2).padStart(2,"0");
         return "|"+bits+"⟩: ("+a.map(f).join(", ")+")   P("+bits+") = "+f(result.p[i]);
