@@ -23,30 +23,35 @@
     const host=document.getElementById("gate-explorer");
     if(!host||host.dataset.ready)return;
     host.dataset.ready="1";
+    host.classList.add("qip-panel");
     const fa=document.documentElement.lang==="fa", t=(en,pr)=>fa?pr:en;
-    host.innerHTML='<div class="qil-controls"><label>'+t("Gate","گیت")+'<select id="ge-gate">'+
+    host.innerHTML='<div class="qip-controls"><label>'+t("Gate","گیت")+'<select id="ge-gate">'+
       ["I","X","Y","Z","H","S","T","P","RX","RY","RZ"].map(x=>'<option>'+x+'</option>').join("")+
       '</select></label><label>'+t("Input state","حالت ورودی")+'<select id="ge-input">'+
       ["0","1","+","-","+i"].map(x=>'<option value="'+x+'">|'+x+'⟩</option>').join("")+
       '</select></label><label>θ (°)<input id="ge-angle" type="range" min="-360" max="360" value="60"></label></div>'+
-      '<svg viewBox="0 0 320 115" width="100%" role="img" aria-label="'+t("Single-qubit circuit","مدار تک‌کیوبیتی")+'">'+
+      '<svg class="qip-plot" viewBox="0 0 320 115" width="100%" role="img" aria-label="'+t("Single-qubit circuit","مدار تک‌کیوبیتی")+'">'+
       '<path d="M54 38H280" stroke="currentColor" stroke-width="2"/><text id="ge-label" x="10" y="42" fill="currentColor" font-size="14">|0⟩</text>'+
       '<rect x="132" y="19" width="60" height="38" rx="5" fill="#147d82"/><text id="ge-symbol" x="162" y="43" fill="white" text-anchor="middle" font-size="15">H</text>'+
       '<g fill="currentColor" font-size="11"><text x="8" y="80">P(0)</text><text x="8" y="102">P(1)</text></g>'+
-      '<rect x="48" y="69" width="240" height="13" rx="3" fill="currentColor" opacity=".10"/><rect x="48" y="91" width="240" height="13" rx="3" fill="currentColor" opacity=".10"/>'+
-      '<rect id="ge-p0" x="48" y="69" height="13" rx="3" fill="#147d82"/><rect id="ge-p1" x="48" y="91" height="13" rx="3" fill="#3985d3"/></svg>'+
-      '<pre dir="ltr" id="ge-state" aria-live="polite"></pre>';
+      '<rect x="48" y="69" width="184" height="13" rx="3" fill="currentColor" opacity=".10"/><rect x="48" y="91" width="184" height="13" rx="3" fill="currentColor" opacity=".10"/>'+
+      '<rect id="ge-p0" x="48" y="69" height="13" rx="3" fill="#147d82"/><rect id="ge-p1" x="48" y="91" height="13" rx="3" fill="#3985d3"/><g fill="currentColor" font-size="11"><text id="ge-n0" x="306" y="80" text-anchor="end"/><text id="ge-n1" x="306" y="102" text-anchor="end"/></g></svg>'+
+      '<pre class="qip-result qip-math-result" dir="ltr" id="ge-state" aria-live="polite"></pre>'+
+      '<p class="qip-insight">'+t("Compare amplitudes and probabilities: different relative phases can yield identical Z counts.","دامنه‌ها و احتمال‌ها را مقایسه کنید: فازهای نسبی متفاوت می‌توانند شمارش Z یکسان بدهند.")+'</p>'+
+      '<button type="button" class="md-button qip-reset" id="ge-reset">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';
     const el=id=>document.getElementById("ge-"+id);
     function refresh(){
       const g=el("gate").value,i=el("input").value,a=Number(el("angle").value);
       const q=calculate(g,i,a),f=x=>(Math.abs(x)<1e-12?0:x).toFixed(4);
       el("angle").disabled=!["P","RX","RY","RZ"].includes(g);
       el("label").textContent="|"+i+"⟩";el("symbol").textContent=g;
-      el("p0").setAttribute("width",240*q.p[0]);el("p1").setAttribute("width",240*q.p[1]);
+      el("p0").setAttribute("width",184*q.p[0]);el("p1").setAttribute("width",184*q.p[1]);
+      el("n0").textContent=(100*q.p[0]).toFixed(1)+"%";el("n1").textContent=(100*q.p[1]).toFixed(1)+"%";
       el("state").textContent="θ = "+a+"°\n|ψ⟩ = ("+q.out[0].map(f).join(", ")+")|0⟩ + ("+q.out[1].map(f).join(", ")+")|1⟩\nP(0) = "+f(q.p[0])+", P(1) = "+f(q.p[1])+"\nr = ("+q.r.map(f).join(", ")+")";
     }
     ["gate","input","angle"].forEach(id=>el(id).addEventListener("input",refresh));
-    el("gate").value="H";refresh();
+    function reset(){el("gate").value="H";el("input").value="0";el("angle").value="60";refresh();}
+    el("reset").addEventListener("click",reset);reset();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
