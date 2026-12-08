@@ -97,6 +97,8 @@ def check_page(page, url, language, kind):
         expect(state).not_to_contain_text("p_hat =")
         page.locator("#me-k").fill("0")
         expect(state).to_contain_text("p_hat = 0.0000")
+        page.locator("#me-reset").click()
+        expect(state).to_contain_text("p = 0.2500, p_hat = 0.2500")
     elif kind == "information":
         state = page.locator("#in-state")
         angle = page.locator("#in-angle")
@@ -602,6 +604,49 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             resources.locator('[data-field="k"]').press("End")
             expect(resources.locator(".qip-result")).to_contain_text("73 U + 48 CX")
             hosts = (compose, adder, workspace, oracle, mux, binding, dynamic, reset, resources)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 9:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Y probabilities:")
+            basis = page.locator("#ms-basis")
+            expect(basis.locator(".qip-result")).to_contain_text("⟨Y⟩ = 1.0000")
+            basis.locator('[data-field="axis"]').select_option("X")
+            expect(basis.locator(".qip-result")).to_contain_text("⟨X⟩ = 0.0000")
+            partial = page.locator("#ms-partial")
+            partial.locator('[data-field="p"]').press("End")
+            partial.locator('[data-field="branch"]').select_option("1")
+            expect(partial.locator(".qip-result")).to_contain_text("undefined")
+            partial.locator(".qip-reset").click()
+            expect(partial.locator(".qip-result")).to_contain_text("0.5000")
+            trine = page.locator("#ms-trine")
+            expect(trine.locator(".qip-bar-row").first).to_contain_text("66.7%")
+            shots = page.locator("#ms-shots")
+            expect(shots.locator(".qip-result")).to_contain_text("p = 0.2500")
+            shots.locator('[data-field="theta"]').press("Home")
+            expect(shots.locator(".qip-result")).to_contain_text("p_hat = 0.0000")
+            confidence = page.locator("#ms-confidence")
+            expect(confidence.locator(".qip-result")).to_contain_text("Sufficient N = 738")
+            confidence.locator('[data-field="n"]').select_option("10000")
+            expect(confidence.locator(".qip-result")).to_contain_text("[0.2364, 0.2636]")
+            coverage = page.locator("#ms-coverage")
+            expect(coverage.locator(".qip-result")).to_contain_text("Sufficient N = 93")
+            coverage.locator('[data-field="n"]').press("Home")
+            expect(coverage.locator(".qip-result")).to_contain_text("P(all seen) = 0.0000")
+            tomography = page.locator("#ms-tomography")
+            expect(tomography.locator(".qip-result")).to_contain_text("-0.1928")
+            expect(tomography.locator(".qip-result")).to_contain_text(
+                "Projected min eigenvalue = 0.0000"
+            )
+            shadow = page.locator("#ms-shadow")
+            expect(shadow.locator(".qip-result")).to_contain_text("True ⟨Z⟩ = 1")
+            shadow.locator('[data-field="n"]').select_option("32")
+            expect(shadow.locator(".qip-result")).to_contain_text("SE = 0.2500")
+            hosts = (basis, partial, trine, shots, confidence, coverage, tomography, shadow)
             for host in hosts:
                 dimensions = host.evaluate(
                     "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
