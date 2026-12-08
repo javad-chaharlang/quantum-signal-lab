@@ -87,7 +87,7 @@
     setup("intro-interference",controls(label("φ (°)",'<input data-field="phase" type="range" min="0" max="360" value="60">')+
       label(t("Inspect stage","بررسی مرحله"),'<select data-field="stage"><option value="0">H</option><option value="1">H → P</option><option value="2" selected>H → P → H</option></select>'))+
       '<svg class="qip-plot" viewBox="0 0 330 155" role="img" aria-label="Ideal interference probability versus phase"><g fill="currentColor" font-size="11"><text x="4" y="20">1</text><text x="4" y="75">.5</text><text x="4" y="130">0</text><text x="30" y="143">0°</text><text x="160" y="143" text-anchor="middle">180°</text><text x="310" y="143" text-anchor="end">360°</text><text x="35" y="11">P(0)</text></g><path d="M30 15V125H310 M30 70H310" stroke="currentColor" opacity=".3" fill="none"/><path data-fringe fill="none" stroke="#168a98" stroke-width="2.5"/><circle data-point r="4.5" fill="#168a98" stroke="currentColor"/></svg>'+
-      '<div data-stage-view dir="ltr"></div>'+rows(["P(0)","P(1)"])+result,host=>{
+      '<div data-stage-view aria-live="polite"></div>'+'<p>'+t("Final readout probabilities","احتمال‌های خوانش نهایی")+'</p>'+rows(["P(0)","P(1)"])+result,host=>{
         const phi=read(host,"phase"),p=interference(phi),x=a=>30+280*a/360,y=v=>125-110*v;
         host.querySelector("[data-fringe]").setAttribute("d",Array.from({length:121},(_,i)=>(i?"L":"M")+x(3*i)+" "+y(interference(3*i)[0])).join(" "));
         host.querySelector("[data-point]").setAttribute("cx",x(phi));
@@ -97,7 +97,7 @@
         host.querySelector("[data-stage-view]").innerHTML='<p><strong>'+t("Stage amplitudes","دامنه‌های مرحله")+'</strong></p><svg class="qip-plot" viewBox="0 0 300 110" role="img" aria-label="'+t("Complex amplitude plane","صفحه دامنه مختلط")+'">'+amps.map(([re,im],i)=>{
           const x=75+150*i,y=50;
           return '<path d="M'+(x-37)+' '+y+'h74M'+x+' '+(y-37)+'v74" stroke="currentColor" opacity=".35"/><circle cx="'+x+'" cy="'+y+'" r="36" fill="none" stroke="currentColor" opacity=".2"/><path d="M'+x+' '+y+'L'+(x+36*re)+' '+(y-36*im)+'" stroke="#168a98" stroke-width="2.5"/><circle cx="'+(x+36*re)+'" cy="'+(y-36*im)+'" r="3" fill="#168a98"/><text x="'+x+'" y="101" fill="currentColor" text-anchor="middle" font-size="10">|'+i+'⟩ '+fmt(re)+(im<0?" − ":" + ")+fmt(Math.abs(im))+'i</text>';
-        }).join("")+'</svg>';
+        }).join("")+'</svg><p dir="ltr">P(0) = '+fmt(amps[0][0]**2+amps[0][1]**2)+' · P(1) = '+fmt(amps[1][0]**2+amps[1][1]**2)+'</p><p>'+[t('H prepares equal amplitudes.','H دامنه‌های برابر می‌سازد.'),t('P changes relative phase, not probabilities.','P فاز نسبی را تغییر می‌دهد، نه احتمال‌ها را.'),t('The last H recombines both amplitudes.','H نهایی هر دو دامنه را ترکیب می‌کند.')][stage]+'</p>';
         write(host,"φ = "+phi+"° · P(0) = "+fmt(p[0]),t("The final H converts relative phase into a measurable probability change.","هادامارد نهایی فاز نسبی را به تغییر احتمال قابل اندازه‌گیری تبدیل می‌کند."));
       },host=>{get(host,"phase").value="60";get(host,"stage").value="2";});
     setup("intro-shots",controls(label(t("Shots","تعداد شات"),'<select data-field="shots"><option>32</option><option>128</option><option selected>1024</option><option>8192</option></select>')+
@@ -115,10 +115,10 @@
       },host=>{get(host,"shots").value="1024";get(host,"seed").value="42";});
     setup("intro-bell",controls(label(t("CX after H on q1","CX پس از H روی q1"),'<select data-field="cx"><option value="1">CX</option><option value="0">I</option></select>')+
       label(t("Comparison basis","پایه مقایسه"),'<select data-field="basis"><option>Z</option><option>X</option></select>'))+
-      rows(["00","01","10","11"])+'<div data-compare></div>'+result,host=>{
+      rows(["00","01","10","11"])+'<div data-compare aria-live="polite"></div>'+result,host=>{
         const on=!!read(host,"cx"),p=bell(on);show(host,p);
         const comp=comparison(get(host,"basis").value);
-        host.querySelector("[data-compare]").innerHTML='<p><strong>'+t("Separate ideal Bell / classical mixture comparison","مقایسه مستقل بل ایده‌آل / مخلوط کلاسیک")+'</strong></p><table dir="ltr"><thead><tr><th>Outcome</th><th>Bell</th><th>Mixture</th></tr></thead><tbody>'+["00","01","10","11"].map((bits,i)=>'<tr><td>'+bits+'</td><td>'+pct(comp.bell[i])+'</td><td>'+pct(comp.mixture[i])+'</td></tr>').join("")+'</tbody></table>';
+        host.querySelector("[data-compare]").innerHTML='<p><strong>'+t("Separate ideal Bell / classical mixture comparison","مقایسه مستقل بل ایده‌آل / مخلوط کلاسیک")+'</strong></p><table dir="ltr"><thead><tr><th>'+t("Outcome","خروجی")+'</th><th>'+t("Bell","بل")+'</th><th>'+t("Mixture","مخلوط")+'</th></tr></thead><tbody>'+["00","01","10","11"].map((bits,i)=>'<tr><td>'+bits+'</td><td>'+pct(comp.bell[i])+'</td><td>'+pct(comp.mixture[i])+'</td></tr>').join("")+'</tbody></table>';
         write(host,on?"ψ = (|00⟩ + |11⟩)/√2":"ψ = (|00⟩ + |10⟩)/√2",
           on?t("The ideal Bell state has correlated Z outcomes; Z counts alone cannot certify entanglement.",
             "حالت بل ایده‌آل خروجی‌های Z همبسته دارد؛ شمارش Z به تنهایی درهم‌تنیدگی را اثبات نمی‌کند."):
