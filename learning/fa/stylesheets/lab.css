@@ -577,3 +577,7 @@ article.md-typeset > p > img[src$="/complex-plane.svg"] { max-inline-size:min(10
 .md-typeset .qip-math-heat span { background:color-mix(in srgb,var(--lab-plot-accent) calc(var(--strength) * 55%),var(--lab-surface)); }
 .md-typeset #math-complex [data-vector] { stroke:var(--lab-plot-accent); }
 .md-typeset #math-complex [data-dot] { fill:var(--lab-plot-accent); }
+
+/* The floating theme control can intercept the Chapter 2 sliders on upward scroll. */
+body:has(#chapter-02-start) .md-top { display:none !important; }
+#chapter-02-start { scroll-margin-block-start:5rem; }

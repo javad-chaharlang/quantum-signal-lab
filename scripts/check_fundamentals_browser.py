@@ -585,6 +585,12 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     host.screenshot(path=str(target / filename), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             page.screenshot(path=str(target / f"{language}-math-practical-{width}.png"))
+            # Keep pointer access during upward scroll; retain a native keyboard return link.
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-02-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-02-start")).to_be_focused()
         if number == 3:
             expect(panels).to_have_count(6)
             expect(panels.first).to_contain_text("Born probabilities:")
