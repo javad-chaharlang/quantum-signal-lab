@@ -462,3 +462,11 @@ html[lang="fa"] .md-typeset .lab-home-category .lab-link::after { content: "←"
     vertical-align: middle;
   }
 }
+
+/* Legacy explorer audit: compact controls, accessible reset contrast, bounded numeric output. */
+.md-typeset #qubit-explorer #qe-prob { max-width:100%; overflow-x:auto; }
+.md-typeset #qubit-explorer #qe-prob table { font-size:.72rem; }
+.md-typeset #qubit-explorer #qe-prob th,.md-typeset #qubit-explorer #qe-prob td { padding:.35rem .65rem; }
+.md-typeset .qip-controls output { font-variant-numeric:tabular-nums; color:var(--md-default-fg-color); }
+.md-typeset .qip-reset:hover,.md-typeset #qe-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); border-color:var(--md-default-fg-color); }
+.md-typeset .qip-panel input[type="checkbox"] { width:auto; accent-color:var(--md-accent-fg-color); }
