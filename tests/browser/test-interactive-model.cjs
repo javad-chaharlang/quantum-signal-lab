@@ -143,3 +143,22 @@ assert.deepEqual(introV2.comparison("Z").mixture, [.5,0,0,.5]);
 assert.deepEqual(introV2.comparison("X").mixture, [.25,.25,.25,.25]);
 assert.deepEqual(introV2.comparison("X"), introV2FA.comparison("X"));
 assert.throws(() => introV2.comparison("Y"));
+
+// Chapter 02 V2: exact analytic boundaries and bilingual parity.
+{
+  const m = require("../../learning/en/javascripts/math-practical.js");
+  const f = require("../../learning/fa/javascripts/math-practical.js");
+  assert.deepEqual(m.tensor(90,180),f.tensor(90,180));
+  close(m.tensor(90,180).factors[0][0],Math.SQRT1_2);
+  close(m.tensor(90,180).p[1],0.5);
+  close(m.inner(90).overlap,0.5);
+  close(m.inner(180).overlap,0);
+  assert.equal(m.complex(0,0).phi,null);
+  assert.deepEqual(m.svd(1,3,1).kept,[0,3]);
+  assert.deepEqual(m.svd(3,3,1).kept,[3,0]);
+  assert.equal(m.svd(0,0,1).energy,null);
+  close(m.svd(3,1,1).energy,0.9);
+  close(m.svd(3,1,0).error,Math.sqrt(10));
+  close(m.svd(3,1,2).error,0);
+  assert.throws(()=>m.svd(1,3,3));
+}
