@@ -1,12 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 330" role="img" aria-labelledby="t d">
-<title id="t">Complex number in the plane</title><desc id="d">The complex number 1+i has radius square root two and polar angle pi over four.</desc>
-<rect width="580" height="330" rx="14" fill="#f3f6f9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 260" role="img" aria-labelledby="t d">
+<title id="t">Cartesian and polar representations of 1+i</title>
+<desc id="d">Equal real and imaginary coordinates of one give magnitude square root two and phase pi over four.</desc>
+<rect x="1" y="1" width="458" height="258" rx="13" fill="#f3f8fa" stroke="#bfd3df"/>
 <g font-family="system-ui,sans-serif" fill="#17344a">
-<path d="M65 245H495 M145 292V40" stroke="#17344a" stroke-width="2"/>
-<path d="M486 240L495 245L486 250 M140 49L145 40L150 49" stroke="#17344a" fill="none" stroke-width="2"/>
-<path d="M145 145H245V245" stroke="#9baebd" stroke-dasharray="5 5" fill="none"/>
-<path d="M145 245L245 145" stroke="#147d82" stroke-width="4"/><circle cx="245" cy="145" r="5" fill="#147d82"/>
-<path d="M190 245A45 45 0 0 0 177 213" stroke="#147d82" stroke-width="2" fill="none"/>
-<g font-size="17"><text x="500" y="251">Re</text><text x="154" y="41">Im</text><text x="132" y="265">0</text><text x="239" y="265">1</text><text x="125" y="151">1</text><text x="255" y="140">z = 1 + i</text><text x="188" y="184">√2</text><text x="193" y="224">π/4</text></g>
-<text x="332" y="92" font-size="19" font-weight="600">z = reⁱᵠ</text><text x="332" y="120" font-size="16">r = √2, φ = π/4</text>
+<g stroke="#d3e1e9" stroke-width="1"><path d="M38 52H267 M38 127H267 M38 202H267 M72 30V231 M147 30V231 M222 30V231"/></g>
+<path d="M30 202H275 M147 232V25" stroke="#17344a" stroke-width="2"/>
+<path d="M265 197L275 202L265 207 M142 35L147 25L152 35" fill="none" stroke="#17344a" stroke-width="2"/>
+<path d="M147 127H222V202" fill="none" stroke="#6b899a" stroke-dasharray="4 4"/>
+<path d="M147 202L222 127" stroke="#087e83" stroke-width="3.5"/>
+<path d="M211 130L222 127L219 138" stroke="#087e83" stroke-width="2" fill="none"/>
+<circle cx="222" cy="127" r="4.5" fill="#087e83"/>
+<path d="M180 202A33 33 0 0 0 170.335 178.665" stroke="#087e83" stroke-width="2" fill="none"/>
+<g font-size="16"><text x="248" y="192">Re</text><text x="157" y="29">Im</text><text x="130" y="223">0</text><text x="217" y="223">1</text><text x="128" y="132">1</text><text x="173" y="149">√2</text><text x="181" y="193">π/4</text></g>
+<rect x="291" y="44" width="151" height="170" rx="9" fill="#fff" stroke="#bfd3df"/>
+<g text-anchor="middle"><text x="366" y="79" font-size="19" font-weight="650">z = 1 + i</text><path d="M305 93H428" stroke="#bfd3df"/><text x="366" y="119" font-size="17">r = √2</text><text x="366" y="148" font-size="17">φ = π/4</text><text x="366" y="185" font-size="17" font-weight="650">z = reⁱᵠ</text></g>
 </g></svg>

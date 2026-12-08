@@ -352,6 +352,32 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 });
             }
         """), url
+        # Verify the reported prose/equation defect in both languages and viewports.
+        if number in (1, 3, 4, 7):
+            article = page.locator("article").first
+            page.wait_for_function(
+                """() => {
+                    const items = [...document.querySelectorAll("article .arithmatex")];
+                    return items.length > 0 && items.every(el => el.querySelector("mjx-container"));
+                }""",
+                timeout=20000,
+            )
+            expect(article.locator("mjx-merror")).to_have_count(0)
+            equation = article.locator(".arithmatex").first
+            expect(equation.locator("mjx-container")).to_have_css("direction", "ltr")
+            prose = article.locator(":scope > p").first
+            expect(prose).to_have_css("text-align", "justify")
+            if number == 1:
+                # The four formerly raw display equations must exist as rendered blocks.
+                expect(article.locator("div.arithmatex mjx-container").first).to_be_visible()
+                for index in range(article.locator("div.arithmatex").count()):
+                    block = article.locator("div.arithmatex").nth(index)
+                    if block.is_visible():
+                        filename = f"{language}-equation-{index}-{width}.png"
+                        block.screenshot(
+                            path=str(target / filename),
+                            style=".md-header, .md-tabs { visibility: hidden !important; }",
+                        )
         if number in (1, 20):
             summary = solutions.locator("summary")
             summary.press("Enter")

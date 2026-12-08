@@ -52,6 +52,55 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
         result["title"] = await heading.inner_text()
         if await article.evaluate("(element) => getComputedStyle(element).direction") != direction:
             result["errors"].append("article reading direction does not match")
+        # Check actual typesetting, not merely the presence of the Markdown source.
+        await page.wait_for_function(
+            """() => {
+                const equations = [...document.querySelectorAll("article .arithmatex")];
+                return equations.length > 0 && equations.every(
+                    el => el.querySelector("mjx-container")
+                );
+            }""",
+            timeout=20000,
+        )
+        math = await article.evaluate("""
+            el => {
+                const errors = [...el.querySelectorAll("mjx-merror, [data-mjx-error]")];
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                const raw = [];
+                while (walker.nextNode()) {
+                    const node = walker.currentNode;
+                    if (node.parentElement.closest(
+                        "pre, code, .arithmatex, mjx-container, svg, script, style"
+                    )) continue;
+                    if (/[$]|\\\\(?:frac|rangle|langle|begin\\{)/.test(node.textContent)) {
+                        raw.push(node.textContent.trim().slice(0, 100));
+                    }
+                }
+                return {
+                    count: el.querySelectorAll(".arithmatex").length,
+                    errors: errors.length,
+                    raw: raw.slice(0, 5),
+                    rtl: [...el.querySelectorAll("mjx-container")].every(
+                        eq => getComputedStyle(eq).direction === "ltr"
+                    ),
+                };
+            }
+        """)
+        result["rendered_equations"] = math["count"]
+        if math["errors"] or math["raw"] or not math["rtl"]:
+            result["errors"].append(f"mathematical typesetting error: {math}")
+        if await article.evaluate("""
+            el => [...el.querySelectorAll(":scope > p:not(:has(> img:only-child))")]
+                .some(p => getComputedStyle(p).textAlign !== "justify")
+        """):
+            result["errors"].append("prose is not justified")
+        if await article.evaluate("""
+            el => [...el.querySelectorAll('p > img[src^="../assets/"][src$=".svg"]')]
+                .some(img => !img.complete || !img.naturalWidth ||
+                    img.getBoundingClientRect().width >
+                    img.parentElement.getBoundingClientRect().width + 2)
+        """):
+            result["errors"].append("instructional graphic missing or overflows prose")
         if await page.evaluate("document.documentElement.scrollWidth > innerWidth + 2"):
             result["errors"].append("page-level horizontal overflow")
         links = article.locator(f'a[href$="assets/notebooks/{slug}.ipynb"]')

@@ -6,6 +6,7 @@ on:
       - "learning/**"
       - "notebooks/learning/**"
       - "scripts/build_learning_assets.py"
+      - "scripts/prepare_mathjax.sh"
       - "scripts/check_fundamentals_browser.py"
       - "scripts/audit_public_fundamentals.py"
       - "scripts/build_workshop_assets.py"
@@ -19,6 +20,7 @@ on:
       - "learning/**"
       - "notebooks/learning/**"
       - "scripts/build_learning_assets.py"
+      - "scripts/prepare_mathjax.sh"
       - "scripts/check_fundamentals_browser.py"
       - "scripts/audit_public_fundamentals.py"
       - "scripts/build_workshop_assets.py"
@@ -60,6 +62,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Prepare pinned local MathJax renderer
+        run: bash scripts/prepare_mathjax.sh
       - name: Test analytic browser model and bilingual parity
         run: |
           cmp learning/en/javascripts/interactive-model.js learning/fa/javascripts/interactive-model.js

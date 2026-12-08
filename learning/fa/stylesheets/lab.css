@@ -536,3 +536,34 @@ html[lang="fa"] .md-typeset ol { list-style-type:persian; }
 .md-typeset #intro-interference [data-stage-view] svg circle[fill="#168a98"] {
   fill:var(--lab-plot-accent);
 }
+
+/* V2 editorial typography: isolate mathematical content, justify prose only,
+   and bound instructional graphics without stretching their intrinsic proportions. */
+article.md-typeset > p:not(:has(> img:only-child)),
+article.md-typeset > blockquote p {
+  text-align:justify; text-align-last:start; text-justify:inter-word;
+  overflow-wrap:break-word;
+}
+html[lang="en"] article.md-typeset > p { hyphens:auto; }
+.md-typeset span.arithmatex {
+  display:inline-block; direction:ltr; unicode-bidi:isolate;
+  max-inline-size:100%; overflow-x:auto; overflow-y:hidden;
+  vertical-align:middle; text-align:start; padding-block:.06em;
+}
+.md-typeset div.arithmatex {
+  direction:ltr; unicode-bidi:isolate; text-align:center;
+  max-inline-size:100%; overflow-x:auto; overflow-y:hidden;
+  padding:.25rem 0; margin:.65rem 0;
+}
+.md-typeset mjx-container { direction:ltr; unicode-bidi:isolate; }
+.md-typeset mjx-container[display="true"] { margin:.3em 0; }
+article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]) {
+  text-align:center; text-align-last:center; margin:1rem auto;
+}
+article.md-typeset > p > img[src^="../assets/"][src$=".svg"] {
+  display:block; inline-size:auto; max-inline-size:min(100%,32rem);
+  max-block-size:20rem; block-size:auto; object-fit:contain; margin-inline:auto;
+  border-radius:.5rem;
+}
+article.md-typeset > p > img[src$="/interference.svg"] { max-inline-size:min(100%,28rem); }
+article.md-typeset > p > img[src$="/complex-plane.svg"] { max-inline-size:min(100%,23rem); }
