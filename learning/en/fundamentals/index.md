@@ -4,7 +4,7 @@
 
 A university-oriented path from mathematics to circuit design and resource analysis, tailored to audio, imaging and machine learning. Prerequisites: introductory programming and high-school mathematics; Chapter 2 develops linear algebra.
 
-This is a curriculum map, not a claim that planned chapters already exist. Each chapter requires scientific review, executable examples, bilingual parity and strict site builds.
+The 20 chapters build from state vectors and measurement to algorithms, hardware, and signal-processing applications. Each row links to the chapter's explanations, examples, and exercises.
 
 | Chapter | Topic | Scope | Status |
 |---|---|---|---|
@@ -31,7 +31,7 @@ This is a curriculum map, not a claim that planned chapters already exist. Each 
 
 ## How to study
 
-Read the explanation and worked example, execute the independent code, then solve exercises before reading solutions. Analytical expectations, sampled simulator results and hardware results are distinct.
+Read the explanation and work through the example by hand before running the code. In an interactive lab, change one setting at a time and compare the result with your prediction. Identify whether the displayed number is an exact model result or a sampled estimate. After Chapter 20, use the audio or image workshop to compare complete reconstruction workflows.
 
 [Installation](../start/install.md) · [Original quick start](../start/fundamentals.md)
 
