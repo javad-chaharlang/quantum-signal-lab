@@ -311,6 +311,33 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         panels = page.locator("article .lab-execution")
         assert panels.count() > 0, url
         expect(panels.first).to_be_visible()
+        if number == 15:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Transition frequencies")
+            transmon = page.locator("#hw-transmon")
+            expect(transmon.locator(".qip-result")).to_contain_text("Spacing = 250.000 MHz")
+            transmon.locator('[data-field="alpha"]').press("End")
+            expect(transmon.locator(".qip-result")).to_contain_text("Spacing = 0.000 MHz")
+            transmon.locator(".qip-reset").click()
+            expect(transmon.locator(".qip-result")).to_contain_text("f₁₂ = 4.750 GHz")
+            lifetime = page.locator("#hw-lifetime")
+            expect(lifetime.locator(".qip-result")).to_contain_text("C/C₀ = 0.779")
+            lifetime.locator('[data-field="t2"]').press("End")
+            expect(lifetime.locator(".qip-result")).to_have_text("T₂ > 2T₁")
+            lifetime.locator(".qip-reset").click()
+            expect(lifetime.locator(".qip-result")).to_contain_text("Tφ = 133.333 µs")
+            readout = page.locator("#hw-readout")
+            expect(readout.locator(".qip-result")).to_contain_text("Q(1) = 0.386")
+            readout.locator('[data-field="e01"]').press("End")
+            readout.locator('[data-field="e10"]').press("Home")
+            expect(readout.locator(".qip-result")).to_contain_text("amplification = ∞")
+            readout.locator(".qip-reset").click()
+            for host in (transmon, lifetime, readout):
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
         if number == 1:
             expect(panels).to_have_count(4)
             expect(panels.first).to_contain_text("Amplitudes:")

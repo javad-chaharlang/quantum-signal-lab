@@ -69,6 +69,7 @@ extra_javascript:
   - javascripts/encoding-practical.js
   - javascripts/algorithms-practical.js
   - javascripts/advanced-practical.js
+  - javascripts/hardware-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js

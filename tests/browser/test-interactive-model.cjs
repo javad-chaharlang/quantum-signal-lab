@@ -20,3 +20,25 @@ for(const name of ["qrda","frqa","qrds","qrma","frqi","neqr"]){
 }
 assert.deepEqual(require("../../learning/fa/javascripts/interactive-model.js").calculate("frqi",8,85,1,128),r);
 console.log("Analytic model, boundaries, register ordering, seeded sampling and occupancy checks passed");
+
+const hardware = require("../../learning/en/javascripts/hardware-practical.js");
+const hardwareFA = require("../../learning/fa/javascripts/hardware-practical.js");
+close(hardware.transmon(5, -0.25).f12, 4.75);
+close(hardware.transmon(5, -0.25).separationMHz, 250);
+close(hardware.transmon(5, 0).separationMHz, 0);
+assert.throws(() => hardware.transmon(5, 0.5));
+const lifetime = hardware.lifetime(100, 80, 20);
+close(lifetime.excited, Math.exp(-0.2));
+close(lifetime.coherence, Math.exp(-0.25));
+close(lifetime.tphi, 400 / 3);
+assert.equal(hardware.lifetime(100, 200, 0).tphi, Infinity);
+assert.equal(hardware.lifetime(100, 205, 0), null);
+close(hardware.readout(0.4, 0.03, 0.08).q1, 0.386);
+close(hardware.readout(0.4, 0.03, 0.08).amplification, 1 / 0.89);
+for (const p of [0, 0.4, 1]) {
+  close(hardware.readout(p, 0.5, 0.5).q1, 0.5);
+  assert.equal(hardware.readout(p, 0.5, 0.5).amplification, Infinity);
+  close(hardware.readout(p, 1, 1).q1, 1-p);
+  assert.deepEqual(hardware.readout(p, 0.03, 0.08), hardwareFA.readout(p, 0.03, 0.08));
+}
+assert.throws(() => hardware.readout(NaN, 0, 0));
