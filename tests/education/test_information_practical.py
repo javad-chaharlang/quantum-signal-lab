@@ -22,14 +22,14 @@ def test_information_practical_model():
     script = """
 const assert=require("node:assert/strict");
 const m=require(process.argv[1]);
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12);
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`actual=${a}, expected=${b}`);
 close(m.purity(0).purity,.5);close(m.purity(1).purity,1);
 close(m.mutual(.5,true).mutual,2);close(m.mutual(.5,false).mutual,1);
 close(m.mutual(0,true).mutual,0);
 close(m.entropies(1,90).vn,0);close(m.entropies(1,90).shannon,1);
 close(m.entropies(.5,0).vn,.8112781244591328);
 for(let theta=0;theta<=180;theta+=5){
-    const d=m.distance(theta);close(d.f+d.d*d,1);
+    const d=m.distance(theta);close(d.f+d.d*d.d,1);
     const opt=m.discriminate(theta,theta/2-90);
     close(opt.success,d.success);
     for(let b=-180;b<=180;b+=15){
