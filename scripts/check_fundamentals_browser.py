@@ -1207,7 +1207,8 @@ def main():
                             expect(article.locator("[data-ready='1']").first).to_be_visible()
                             for scheme in ("default", "slate"):
                                 page.locator("body").evaluate(
-                                    "(body, scheme) => body.setAttribute('data-md-color-scheme', scheme)",
+                                    "(body, scheme) => "
+                                    "body.setAttribute('data-md-color-scheme', scheme)",
                                     scheme,
                                 )
                                 assert page.evaluate(
