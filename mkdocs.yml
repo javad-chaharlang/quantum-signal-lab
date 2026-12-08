@@ -90,6 +90,7 @@ extra_javascript:
   - javascripts/simulation-explorer.js
   - javascripts/resource-explorer.js
   - javascripts/capstone-explorer.js
+  - javascripts/learning-controls.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra:
   alternate:

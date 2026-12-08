@@ -25,8 +25,31 @@
     return {q1: e01 * (1 - p1) + (1 - e10) * p1,
       determinant, amplification: Math.abs(determinant) < 1e-12 ? Infinity : 1 / Math.abs(determinant)};
   }
+  function ion(deg) {
+    const t = bound(deg, 0, 360) * Math.PI / 180;
+    return {p00: Math.cos(t / 2) ** 2, p11: Math.sin(t / 2) ** 2, concurrence: Math.abs(Math.sin(t))};
+  }
+  function photon(deg) {
+    const t = bound(deg, 0, 90) * Math.PI / 180;
+    return {p0: Math.cos(t) ** 2, p1: Math.sin(t) ** 2};
+  }
+  function rydberg(v, duration) {
+    bound(v, 0, 4); bound(duration, 0, 4);
+    const phase = v * duration;
+    return {phase, real: Math.cos(phase), imag: -Math.sin(phase), concurrence: Math.abs(Math.sin(phase / 2))};
+  }
+  function spin(omega, duration) {
+    bound(omega, 0, 4); bound(duration, 0, 4);
+    const phase = omega * duration;
+    return {phase, p0: Math.cos(phase / 2) ** 2, p1: Math.sin(phase / 2) ** 2};
+  }
+  function route(distance, restore) {
+    if (!Number.isInteger(bound(distance, 1, 8)) || ![0, 1].includes(restore)) throw new RangeError("route");
+    const swaps = (distance - 1) * (1 + restore);
+    return {swaps, cx: 3 * swaps + 1, width: distance + 1};
+  }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = {transmon, lifetime, readout};
+    module.exports = {transmon, lifetime, readout, ion, photon, rydberg, spin, route};
     return;
   }
   function start() {
@@ -71,6 +94,53 @@
         " GHz\nSpacing = " + fmt(r.separationMHz) + " MHz",
       note: t("At α=0 the transitions coincide. This ladder is illustrative, not calibration data.",
         "در α=۰ دو گذار برهم منطبق‌اند. این نردبان آموزشی است و دادهٔ کالیبراسیون نیست.")};
+    });
+    experiment("hw-ion", [
+      ["theta", "XX angle (°)", 0, 360, 1, 90],
+    ], theta => {
+      const r = ion(theta);
+      return {bars: [["P(00)", r.p00], ["P(11)", r.p11]],
+        result: "P(00) = " + fmt(r.p00) + "\nP(11) = " + fmt(r.p11) + "\nConcurrence = " + fmt(r.concurrence),
+        note: t("Ideal RXX on |00⟩; not a laser or motional dynamics simulation.",
+          "RXX ایده‌آل روی حالت صفر دوکیوبیتی؛ نه شبیه‌سازی لیزر یا دینامیک حرکت.")};
+    });
+    experiment("hw-photon", [
+      ["theta", "Beam-splitter angle (°)", 0, 90, 1, 45],
+    ], theta => {
+      const r = photon(theta);
+      return {bars: [["Rail 0", r.p0], ["Rail 1", r.p1]],
+        result: "P(rail 0) = " + fmt(r.p0) + "\nP(rail 1) = " + fmt(r.p1),
+        note: t("One photon, lossless two-mode model; no deterministic two-qubit entangler.",
+          "یک فوتون و مدل دومدی بدون اتلاف؛ نه گیت درهم‌تنیده‌ساز قطعی دوکیوبیتی.")};
+    });
+    experiment("hw-rydberg", [
+      ["v", "V (rad / time unit)", 0, 4, .1, 2],
+      ["time", "t (time unit)", 0, 4, .01, 1.57],
+    ], (v, time) => {
+      const r = rydberg(v, time);
+      return {bars: [["C(|++⟩)", r.concurrence]],
+        result: "Vt = " + fmt(r.phase) + " rad\nU(11) = " + fmt(r.real) + " + (" + fmt(r.imag) + ")i\nConcurrence = " + fmt(r.concurrence),
+        note: t("Conditional phase model; concurrence assumes |++⟩ input. No blockade pulse dynamics.",
+          "مدل فاز شرطی؛ معیار درهم‌تنیدگی Concurrence برای ورودی plus-plus است. بدون دینامیک پالس بلاکید.")};
+    });
+    experiment("hw-spin", [
+      ["omega", "ω (rad / time unit)", 0, 4, .1, 2],
+      ["time", "t (time unit)", 0, 4, .01, .79],
+    ], (omega, time) => {
+      const r = spin(omega, time);
+      return {bars: [["P(0)", r.p0], ["P(1)", r.p1]],
+        result: "Phase = " + fmt(r.phase) + " rad\nP(0) = " + fmt(r.p0) + "\nP(1) = " + fmt(r.p1),
+        note: t("Ideal H–RZ–H Ramsey circuit, without dephasing or measurement noise.",
+          "مدار رمزی ایده‌آل H–RZ–H، بدون افت فاز یا نویز خوانش.")};
+    });
+    experiment("hw-route", [
+      ["distance", t("Line distance (edges)", "فاصله روی خط (یال)"), 1, 8, 1, 2],
+      ["restore", t("Restore layout (0/1)", "بازگردانی چیدمان (۰/۱)"), 0, 1, 1, 1],
+    ], (distance, restore) => {
+      const r = route(distance, restore);
+      return {bars: [], result: "Line width = " + r.width + "\nSWAPs = " + r.swaps + "\nCX count = " + r.cx,
+        note: t("Move one endpoint toward the other; optional reverse swaps. Three CX per SWAP on a bidirectional line. Not an optimal compiler bound.",
+          "یک انتها را نزدیک دیگری کنید؛ وارونگی اختیاری SWAPها. سه CX برای هر SWAP روی خط دوطرفه؛ نه کران کامپایلر بهینه.")};
     });
     experiment("hw-lifetime", [
       ["t1", "T₁ (µs)", 25, 300, 5, 100],

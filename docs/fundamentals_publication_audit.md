@@ -136,3 +136,22 @@ and the type of exercise it offers.
 The editorial changes in this revision cover the 20 fundamentals chapters and
 their study map. The specialization tracks were checked for coverage and
 chapter-to-lab continuity.
+
+## Final teaching and interaction review
+
+The independent baseline was the live bilingual site from commit `4ab27d6`.
+The review covered both chapter texts, formula layout, worked examples,
+exercise/solution pairs, executable notebooks and interactive results.
+
+| Finding across the curriculum | Resolution |
+| --- | --- |
+| Correctly rendered chapters could still lack a guided interactive investigation. Chapter 15 had three for eight examples. | Use all eight reviewed hardware investigations, including trapped-ion entanglement, dual-rail optics, conditional phase, spin precession and routing. Each states the ideal-model assumption. |
+| All 149 exercise answers per language were visible next to their questions. | Separate the questions from a keyboard-operable solution disclosure in every chapter. The capstone exercises ask for concrete encodings, reconstruction metrics and decisions. |
+| Range controls lacked a shared visible current value, and long code outputs had no explicit labeled keyboard focus. | Show slider values next to their labels, keep them synchronized with keyboard changes and resets, and give scrolling output a visible focus style and its localized output label. |
+| The capstone image panel described global samples as local shots. A fixed seed could not demonstrate a missing address at one shot. | Label the total shot budget across the four addresses. Seeds 42 and 4096 give observed-zero and unobserved cases at the same one-shot budget. |
+| The reconstruction panels used color to convey missing pixels and omitted a side-by-side reference in the quality experiment. | Give each value or erasure a visible label, display the reference beside the reconstruction, and preserve the address order in both languages. |
+| The amplitude-estimation example used radians in a section where phase-estimation output is expressed in turns. The resource estimate could be read as a necessary sample minimum. | State both units for QAE eigenphases and identify the per-address sample bound as sufficient. |
+
+The browser investigations are analytical or synthetic teaching models.
+Displayed execution panels are actual notebook text. The 157 investigations
+and 157 executed examples in each language are checked separately.
