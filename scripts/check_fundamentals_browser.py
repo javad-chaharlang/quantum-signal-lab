@@ -60,6 +60,9 @@ def check_page(page, url, language, kind):
         expect(page.locator("#ge-state")).to_contain_text("P(0) = 0.7500")
         angle.press("Home")
         expect(page.locator("#ge-state")).to_contain_text("P(0) = 1.0000")
+        page.locator("#ge-reset").click()
+        expect(page.locator("#ge-n0")).to_have_text("50.0%")
+        expect(angle).to_be_disabled()
     elif kind == "circuit":
         state = page.locator("#cb-state")
         expect(state).to_contain_text("P(00) = 1.0000")
@@ -501,6 +504,55 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             readout.locator('[data-field="swap"]').select_option("0")
             expect(readout.locator(".qip-result")).to_contain_text("c1c0 = 10")
             for host in (register, bell, tripartite, schmidt, ancilla, encoding, readout):
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 7:
+            expect(panels).to_have_count(10)
+            fixed = page.locator("#gt-fixed")
+            expect(fixed.locator(".qip-result")).to_contain_text("0.7071")
+            fixed.locator('[data-field="gate"]').select_option("Y")
+            expect(fixed.locator(".qip-result")).to_contain_text("|1⟩: 0.0000 + (1.0000)i")
+            rotation = page.locator("#gt-rotation")
+            expect(rotation.locator(".qip-result")).to_contain_text("|1⟩: 0.5000")
+            euler = page.locator("#gt-euler")
+            expect(euler.locator(".qip-result")).to_contain_text("Σ P = 1.0000")
+            controlled = page.locator("#gt-controlled")
+            expect(controlled.locator(".qip-result")).to_contain_text("|11⟩: 1.0000")
+            exchange = page.locator("#gt-exchange")
+            exchange.locator('[data-field="gate"]').select_option("iSWAP")
+            expect(exchange.locator(".qip-result")).to_contain_text("|10⟩: 0.0000 + (1.0000)i")
+            interaction = page.locator("#gt-interaction")
+            expect(interaction.locator(".qip-result")).to_contain_text("|11⟩: 0.0000 + (-0.7071)i")
+            triple = page.locator("#gt-triple")
+            expect(triple.locator(".qip-result")).to_contain_text("|111⟩: 1.0000")
+            multiple = page.locator("#gt-multiple")
+            expect(multiple.locator(".qip-result")).to_contain_text("|1111⟩: 1.0000")
+            multiple.locator('[data-field="gate"]').select_option("RY")
+            expect(multiple.locator(".qip-result")).to_contain_text("|1111⟩: 0.5000")
+            opened = page.locator("#gt-open")
+            expect(opened.locator(".qip-result")).to_contain_text("|110⟩: 1.0000")
+            opened.locator('[data-field="pattern"]').select_option("0")
+            expect(opened.locator(".qip-result")).to_contain_text("|010⟩: 1.0000")
+            clifford = page.locator("#gt-clifford")
+            expect(clifford.locator(".qip-result")).to_contain_text("0.7071 X + 0.7071 Y")
+            clifford.locator('[data-field="gate"]').select_option("H")
+            expect(clifford.locator(".qip-result")).to_contain_text("1.0000 Z")
+            hosts = (
+                fixed,
+                rotation,
+                euler,
+                controlled,
+                exchange,
+                interaction,
+                triple,
+                multiple,
+                opened,
+                clifford,
+            )
+            for host in hosts:
                 dimensions = host.evaluate(
                     "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
                 )
