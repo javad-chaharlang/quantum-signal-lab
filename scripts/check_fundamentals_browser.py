@@ -1,0 +1,1072 @@
+"""Exercise the published fundamentals controls in a real Chromium browser."""
+
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_page(page, url, language, kind):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(url, wait_until="domcontentloaded")
+    expect(page.locator("html")).to_have_attribute("lang", language)
+    if kind == "qubit":
+        theta = page.locator("#qe-theta")
+        phi = page.locator("#qe-phi")
+        expect(theta).to_be_visible()
+        theta.press("Home")
+        expect(page.locator("#qe-state")).to_contain_text("r = (0.0000, 0.0000, 1.0000)")
+        phi.press("End")
+        expect(page.locator("#qe-state")).to_contain_text("r = (0.0000, 0.0000, 1.0000)")
+        theta.press("End")
+        expect(page.locator("#qe-state")).to_contain_text("r = (0.0000, 0.0000, -1.0000)")
+        expect(page.locator("#qe-prob tbody tr")).to_have_count(3)
+        page.locator("#qe-reset").click()
+        expect(theta).to_have_value("60")
+        expect(phi).to_have_value("45")
+    elif kind == "interference":
+        phase = page.locator("#ie-phi")
+        eta = page.locator("#ie-eta")
+        expect(phase).to_be_visible()
+        phase.press("Home")
+        eta.press("End")
+        expect(page.locator("#ie-state")).to_contain_text("P(0) = 1.0000")
+        eta.press("Home")
+        expect(page.locator("#ie-state")).to_contain_text("P(0) = 0.5000")
+        phase.press("End")
+        expect(page.locator("#ie-state")).to_contain_text("P(0) = 0.5000")
+        page.locator("#ie-reset").click()
+        expect(phase).to_have_value("60")
+        expect(eta).to_have_value("100")
+        expect(page.locator("#ie-state")).to_contain_text("P(0) = 0.7500")
+    elif kind == "gate":
+        gate = page.locator("#ge-gate")
+        state = page.locator("#ge-input")
+        angle = page.locator("#ge-angle")
+        expect(gate).to_be_visible()
+        expect(angle).to_be_disabled()
+        expect(page.locator("#ge-state")).to_contain_text("P(0) = 0.5000")
+        gate.select_option("Z")
+        state.select_option("+")
+        expect(page.locator("#ge-state")).to_contain_text("r = (-1.0000, 0.0000, 0.0000)")
+        state.select_option("0")
+        gate.select_option("RY")
+        expect(angle).to_be_enabled()
+        expect(page.locator("#ge-state")).to_contain_text("P(0) = 0.7500")
+        angle.press("Home")
+        expect(page.locator("#ge-state")).to_contain_text("P(0) = 1.0000")
+        page.locator("#ge-reset").click()
+        expect(page.locator("#ge-n0")).to_have_text("50.0%")
+        expect(angle).to_be_disabled()
+    elif kind == "circuit":
+        state = page.locator("#cb-state")
+        expect(state).to_contain_text("P(00) = 1.0000")
+        expect(page.locator("#cb-undo")).to_be_disabled()
+        page.locator("#cb-bell").click()
+        expect(state).to_contain_text("P(00) = 0.5000")
+        expect(state).to_contain_text("P(11) = 0.5000")
+        page.locator("#cb-gate").select_option("Z")
+        page.locator("#cb-target").select_option("0")
+        page.locator("#cb-add").click()
+        expect(state).to_contain_text("|11⟩: (-0.7071, 0.0000)")
+        page.locator("#cb-undo").click()
+        expect(state).to_contain_text("|11⟩: (0.7071, 0.0000)")
+        page.locator("#cb-reset").click()
+        expect(state).to_contain_text("P(00) = 1.0000")
+        expect(page.locator("#cb-probabilities .qip-bar-row").first).to_contain_text("100.0%")
+        for _ in range(12):
+            page.locator("#cb-add").click()
+        scroll = page.locator(".qip-circuit-scroll")
+        assert scroll.evaluate("(el) => el.scrollWidth >= el.clientWidth")
+        page.locator("#cb-reset").click()
+    elif kind == "measurement":
+        state = page.locator("#me-state")
+        expect(state).to_contain_text("p = 0.2500, p_hat = 0.2500")
+        expect(state).to_contain_text("N_coverage ≥ 93")
+        page.locator("#me-n").fill("10000")
+        page.locator("#me-k").fill("2500")
+        expect(state).to_contain_text("CI = [0.2364, 0.2636]")
+        page.locator("#me-addresses").select_option("4")
+        expect(state).to_contain_text("N_coverage ≥ 18")
+        page.locator("#me-k").fill("10001")
+        expect(state).not_to_contain_text("p_hat =")
+        page.locator("#me-k").fill("0")
+        expect(state).to_contain_text("p_hat = 0.0000")
+        page.locator("#me-reset").click()
+        expect(state).to_contain_text("p = 0.2500, p_hat = 0.2500")
+    elif kind == "information":
+        state = page.locator("#in-state")
+        angle = page.locator("#in-angle")
+        expect(state).to_contain_text("F = 0.5000")
+        expect(state).to_contain_text("P(success) = 0.8536")
+        expect(state).to_contain_text("χ = 0.6009 bit")
+        angle.press("Home")
+        expect(state).to_contain_text("F = 1.0000")
+        expect(state).to_contain_text("P(success) = 0.5000")
+        angle.press("End")
+        expect(state).to_contain_text("D = 1.0000")
+        expect(state).to_contain_text("χ = 1.0000 bit")
+        page.locator("#in-reset").click()
+        expect(state).to_contain_text("χ = 0.6009 bit")
+        expect(page.locator("#in-value3")).to_have_text("0.6009")
+    elif kind == "teleportation":
+        state = page.locator("#te-state")
+        expect(state).to_contain_text("Branch probability = 0.2500")
+        for m0 in ("0", "1"):
+            for m1 in ("0", "1"):
+                page.locator("#te-m0").select_option(m0)
+                page.locator("#te-m1").select_option(m1)
+                page.locator("#te-correct").click()
+                expect(state).to_contain_text("F = 1.0000")
+        page.locator("#te-theta").press("Home")
+        expect(state).not_to_contain_text("Bob recovered:")
+        page.locator("#te-correct").click()
+        expect(state).to_contain_text("F = 1.0000")
+        page.locator("#te-reset").click()
+        expect(state).not_to_contain_text("Bob recovered:")
+        expect(page.locator("#te-probabilities .qip-bar-row").first).to_contain_text("75.0%")
+    elif kind == "encoding":
+        state = page.locator("#ee-state")
+        expect(state).to_contain_text("Norm = 5.0000")
+        expect(state).to_contain_text("P = (0.3600, 0.6400)")
+        expect(state).to_contain_text("<X> = 0.9600")
+        page.locator("#ee-b").fill("-4")
+        expect(state).to_contain_text("P = (0.3600, 0.6400)")
+        expect(state).to_contain_text("<X> = -0.9600")
+        page.locator("#ee-a").fill("0")
+        page.locator("#ee-b").fill("0")
+        expect(state).not_to_contain_text("Amplitude =")
+        page.locator("#ee-x").press("End")
+        expect(state).to_contain_text("Angle P(1) = 1.0000")
+        page.locator("#ee-reset").click()
+        expect(state).to_contain_text("Norm = 5.0000")
+        expect(page.locator("#ee-value0")).to_have_text("0.3600")
+    elif kind == "grover":
+        state = page.locator("#gr-state")
+        expect(state).to_contain_text("Grover P = 0.9453")
+        expect(state).to_contain_text("First peak candidate r = 2")
+        page.locator("#gr-n").select_option("2")
+        page.locator("#gr-r").press("Home")
+        expect(state).to_contain_text("Grover P = 0.2500")
+        page.locator("#gr-r").press("ArrowRight")
+        expect(state).to_contain_text("Grover P = 1.0000")
+        expect(state).to_contain_text("Classical reference P = 0.4375")
+        page.locator("#gr-m").fill("4")
+        expect(state).not_to_contain_text("Grover P =")
+        page.locator("#gr-reset").click()
+        expect(state).to_contain_text("Grover P = 0.9453")
+    elif kind == "variational":
+        state = page.locator("#ve-state")
+        expect(state).to_contain_text("E = -1.0000")
+        expect(state).to_contain_text("E_ground = -1.1180")
+        page.locator("#ve-angle").press("Home")
+        expect(state).to_contain_text("E = 1.0000")
+        page.locator("#ve-angle").press("End")
+        expect(state).to_contain_text("E = 1.0000")
+        page.locator("#ve-reset").click()
+        expect(state).to_contain_text("E = -1.0000")
+    elif kind == "routing":
+        state = page.locator("#rt-state")
+        expect(state).to_contain_text("CX count = 13")
+        page.locator("#rt-restore").uncheck()
+        expect(state).to_contain_text("CX count = 7")
+        page.locator("#rt-top").select_option("complete")
+        expect(state).to_contain_text("CX count = 1")
+        page.locator("#rt-b").select_option("0")
+        expect(state).not_to_contain_text("CX count =")
+    elif kind == "noise":
+        state = page.locator("#ne-state")
+        expect(state).to_contain_text("X = 0.8000, Z = 0.3600")
+        expect(state).to_contain_text("F = 0.9000")
+        page.locator("#ne-p").press("End")
+        expect(state).to_contain_text("P(1) = 0.0000")
+        expect(state).to_contain_text("Purity = 1.0000")
+        page.locator("#ne-kind").select_option("phase")
+        expect(state).to_contain_text("Purity = 0.5000")
+        page.locator("#ne-p").press("Home")
+        expect(state).to_contain_text("F = 1.0000")
+    elif kind == "qec":
+        state = page.locator("#qe-state")
+        expect(state).to_contain_text("Logical p (n=3) = 0.0280")
+        expect(page.locator("#qe-logical-value")).to_have_text("2.80%")
+        expect(page.locator("#qe-syndrome")).to_have_text("00")
+        expect(page.locator("#qec-explorer .qec-panel")).to_have_count(2)
+        assert page.locator("#qec-explorer svg").last.evaluate(
+            "(el) => getComputedStyle(el).direction === 'ltr'"
+        )
+        page.locator("#qe-error").select_option("1")
+        expect(state).to_contain_text("Three-qubit syndrome = 11")
+        expect(state).to_contain_text("Correction = X1")
+        page.locator("#qe-n").select_option("5")
+        expect(state).to_contain_text("Logical p (n=5) = 0.0086")
+        page.locator("#qe-p").press("End")
+        expect(state).to_contain_text("Logical p (n=5) = 0.5000")
+        expect(page.locator("#qe-reduction")).to_have_text("0.0%")
+        page.locator("#qe-reset").click()
+        expect(page.locator("#qe-logical-value")).to_have_text("2.80%")
+        expect(page.locator("#qe-syndrome")).to_have_text("00")
+    elif kind == "simulation":
+        state = page.locator("#si-state")
+        expect(state).to_contain_text("n = 10")
+        expect(state).to_contain_text("Hoeffding shots = 738")
+        page.locator("#si-n").press("ArrowRight")
+        expect(state).to_contain_text("n = 11")
+        expect(state).to_contain_text("Hoeffding shots = 738")
+        page.locator("#si-epsilon").select_option("0.1")
+        expect(state).to_contain_text("Hoeffding shots = 185")
+        page.locator("#si-delta").select_option("0.01")
+        expect(state).to_contain_text("Hoeffding shots = 265")
+    elif kind == "resource":
+        state = page.locator("#re-state")
+        expect(state).to_contain_text("Grover queries = 12")
+        expect(state).to_contain_text("Conditional samples/address = 1293")
+        expect(state).to_contain_text("Total valid conditional samples = 20688")
+        page.locator("#re-k").fill("1")
+        expect(state).to_contain_text("Conditional samples/address = 738")
+        page.locator("#re-k").fill("257")
+        expect(state).not_to_contain_text("Grover queries =")
+    elif kind == "capstone":
+        state = page.locator("#ce-state")
+        expect(state).to_contain_text("Coverage = 100%")
+        expect(state).to_contain_text("Observed MSE = 50.0000")
+        page.locator("#ce-mask").select_option("13")
+        expect(state).to_contain_text("Coverage = 75%")
+        expect(state).to_contain_text("Full reconstruction = unavailable")
+        page.locator("#ce-mask").select_option("0")
+        expect(state).to_contain_text("Observed MSE = N/A")
+        page.locator("#ce-mask").select_option("15")
+        page.locator("#ce-error").press("Home")
+        expect(state).to_contain_text("Observed PSNR = Infinity dB")
+    else:
+        theta = page.locator("#se-theta")
+        phi = page.locator("#se-phi")
+        expect(theta).to_be_visible()
+        expect(page.locator("#se-state")).to_contain_text("S = 1.0000 bits")
+        expect(page.locator("#se-state")).to_contain_text("⟨XX⟩ = 1.0000")
+        theta.press("Home")
+        expect(page.locator("#se-state")).to_contain_text("S = 0.0000 bits")
+        expect(page.locator("#se-state")).to_contain_text("P(00) = 1.0000")
+        theta.press("End")
+        expect(page.locator("#se-state")).to_contain_text("P(11) = 1.0000")
+        page.locator("#se-reset").click()
+        expect(theta).to_have_value("45")
+        expect(phi).to_have_value("0")
+        expect(page.locator("#se-state")).to_contain_text("S = 1.0000 bits")
+        phi.press("Home")
+        phi.press("ArrowRight")
+        expect(page.locator("#se-state")).to_contain_text("S = 1.0000 bits")
+    assert not errors, errors
+
+
+def check_fundamentals_navigation(page, base, prefix, language, width, target):
+    """The legacy quick review and chapter pages must share the course sidebar."""
+    sidebar = page.locator(".md-sidebar--primary")
+    curriculum = "مسیر جامع و فهرست ۲۰ فصل" if language == "fa" else "Curriculum and 20-chapter map"
+    chapters = sorted((ROOT / "learning" / language / "fundamentals").glob("[0-9][0-9].md"))
+
+    def open_drawer():
+        if width < 1000:
+            page.locator('header label[for="__drawer"]').click()
+
+    def check_chapters():
+        for chapter in chapters:
+            suffix = chapter.stem + "/"
+            link = sidebar.locator(f'a[href$="/{suffix}"], a[href="{suffix}"]')
+            expect(link.first).to_be_visible()
+
+    page.goto(f"{base}{prefix}/start/fundamentals/", wait_until="domcontentloaded")
+    open_drawer()
+    course = sidebar.get_by_role("link", name=curriculum, exact=True)
+    expect(course).to_be_visible()
+    check_chapters()
+    page.screenshot(path=str(target / f"{language}-fundamentals-navigation-{width}.png"))
+    course.click()
+    expect(page).to_have_url(f"{base}{prefix}/fundamentals/")
+    open_drawer()
+    check_chapters()
+    sidebar.locator('a[href$="/01/"], a[href="01/"]').first.click()
+    expect(page).to_have_url(f"{base}{prefix}/fundamentals/01/")
+    open_drawer()
+    expect(sidebar.get_by_role("link", name=curriculum, exact=True)).to_be_visible()
+
+
+def check_all_chapter_pages(page, base, prefix, language, width, target):
+    """Check all chapter routes, directions, local notebook links and rendered layouts."""
+    for number in range(1, 21):
+        slug = f"{number:02d}"
+        url = f"{base}{prefix}/fundamentals/{slug}/"
+        response = page.goto(url, wait_until="domcontentloaded")
+        assert response is not None and response.ok, url
+        expect(page.locator("html")).to_have_attribute("lang", language)
+        expect(page.locator("article h1").first).to_be_visible()
+        direction = page.locator("article").evaluate("(el) => getComputedStyle(el).direction")
+        assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
+        notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
+        expect(notebook_link.first).to_be_visible()
+        panels = page.locator("article .lab-execution")
+        assert panels.count() > 0, url
+        expect(panels.first).to_be_visible()
+        if number == 15:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Transition frequencies")
+            transmon = page.locator("#hw-transmon")
+            expect(transmon.locator(".qip-result")).to_contain_text("Spacing = 250.000 MHz")
+            transmon.locator('[data-field="alpha"]').press("End")
+            expect(transmon.locator(".qip-result")).to_contain_text("Spacing = 0.000 MHz")
+            transmon.locator(".qip-reset").click()
+            expect(transmon.locator(".qip-result")).to_contain_text("f₁₂ = 4.750 GHz")
+            lifetime = page.locator("#hw-lifetime")
+            expect(lifetime.locator(".qip-result")).to_contain_text("C/C₀ = 0.779")
+            lifetime.locator('[data-field="t2"]').press("End")
+            expect(lifetime.locator(".qip-result")).to_have_text("T₂ > 2T₁")
+            lifetime.locator(".qip-reset").click()
+            expect(lifetime.locator(".qip-result")).to_contain_text("Tφ = 133.333 µs")
+            readout = page.locator("#hw-readout")
+            expect(readout.locator(".qip-result")).to_contain_text("Q(1) = 0.386")
+            readout.locator('[data-field="e01"]').press("End")
+            readout.locator('[data-field="e10"]').press("Home")
+            expect(readout.locator(".qip-result")).to_contain_text("amplification = ∞")
+            readout.locator(".qip-reset").click()
+            for host in (transmon, lifetime, readout):
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 1:
+            expect(panels).to_have_count(4)
+            expect(panels.first).to_contain_text("Amplitudes:")
+            h = page.locator("#intro-hadamard")
+            expect(h.locator(".qip-result")).to_contain_text("1.0000")
+            h.locator('[data-field="bit"]').select_option("1")
+            expect(h.locator(".qip-result")).to_contain_text("-1.0000")
+            h.locator('[data-field="gate"]').select_option("0")
+            expect(h.locator('[data-value="1"]')).to_have_text("100.0%")
+            h.locator(".qip-reset").click()
+            phase = page.locator("#intro-interference")
+            expect(phase.locator('[data-value="0"]')).to_have_text("75.0%")
+            phase.locator('[data-field="phase"]').press("Home")
+            expect(phase.locator('[data-value="0"]')).to_have_text("100.0%")
+            shot = page.locator("#intro-shots")
+            shot.locator('[data-field="shots"]').select_option("32")
+            expect(shot.locator(".qip-result")).to_contain_text("N = 32")
+            shot.locator('[data-field="seed"]').fill("0")
+            expect(shot.locator(".qip-result")).to_have_text("—")
+            shot.locator(".qip-reset").click()
+            expect(shot.locator(".qip-result")).to_contain_text("N = 1024")
+            bell = page.locator("#intro-bell")
+            expect(bell.locator('[data-value="3"]')).to_have_text("50.0%")
+            bell.locator('[data-field="cx"]').select_option("0")
+            expect(bell.locator('[data-value="2"]')).to_have_text("50.0%")
+            expect(bell.locator('[data-value="3"]')).to_have_text("0.0%")
+            for host in (h, phase, shot, bell):
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+            page.screenshot(path=str(target / f"{language}-intro-practical-{width}.png"))
+        if number == 2:
+            expect(panels).to_have_count(7)
+            expect(panels.first).to_contain_text("Modulus:")
+            c = page.locator("#math-complex")
+            expect(c.locator(".qip-result")).to_contain_text("45.0000°")
+            c.locator('[data-field="a"]').press("Home")
+            expect(c.locator(".qip-result")).to_contain_text("-4.0000")
+            c.locator(".qip-reset").click()
+            inner = page.locator("#math-inner")
+            expect(inner.locator('[data-value="0"]')).to_have_text("0.0%")
+            inner.locator('[data-field="phi"]').press("Home")
+            expect(inner.locator('[data-value="0"]')).to_have_text("100.0%")
+            spectral = page.locator("#math-spectral")
+            spectral.locator('[data-field="gate"]').select_option("S")
+            expect(spectral.locator(".qip-result")).to_contain_text("Hermitian: false")
+            tensor = page.locator("#math-tensor")
+            expect(tensor.locator('[data-value="1"]')).to_have_text("50.0%")
+            expect(tensor.locator('[data-value="3"]')).to_have_text("50.0%")
+            rotation = page.locator("#math-rotation")
+            expect(rotation.locator('[data-value="1"]')).to_have_text("25.0%")
+            rotation.locator('[data-field="theta"]').press("End")
+            expect(rotation.locator('[data-value="1"]')).to_have_text("0.0%")
+            stats = page.locator("#math-statistics")
+            expect(stats.locator(".qip-result")).to_contain_text("Var(X) = 0.7500")
+            stats.locator('[data-field="n"]').select_option("256")
+            expect(stats.locator(".qip-result")).to_contain_text("SE(mean) = 0.0541")
+            svd = page.locator("#math-svd")
+            expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 1.0000")
+            svd.locator('[data-field="k"]').select_option("2")
+            expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 0.0000")
+            for host in (c, inner, spectral, tensor, rotation, stats, svd):
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+            page.screenshot(path=str(target / f"{language}-math-practical-{width}.png"))
+        if number == 3:
+            expect(panels).to_have_count(6)
+            expect(panels.first).to_contain_text("Born probabilities:")
+            born = page.locator("#qm-born")
+            expect(born.locator('[data-value="1"]')).to_have_text("70.0%")
+            born.locator('[data-field="p"]').press("End")
+            expect(born.locator(".qip-result")).to_contain_text("undefined")
+            born.locator(".qip-reset").click()
+            obs = page.locator("#qm-observe")
+            expect(obs.locator(".qip-result")).to_contain_text("⟨Y⟩ = 1.0000")
+            obs.locator('[data-field="axis"]').select_option("X")
+            expect(obs.locator('[data-value="0"]')).to_have_text("50.0%")
+            evolution = page.locator("#qm-evolve")
+            expect(evolution.locator(".qip-result")).to_contain_text("ωt = 1.5800")
+            evolution.locator('[data-field="omega"]').press("Home")
+            expect(evolution.locator('[data-value="1"]')).to_have_text("0.0%")
+            uncertainty = page.locator("#qm-uncertainty")
+            expect(uncertainty.locator(".qip-result")).to_contain_text("ΔY ΔZ = 1.0000")
+            uncertainty.locator('[data-field="p"]').press("End")
+            expect(uncertainty.locator(".qip-result")).to_contain_text("|⟨X⟩| = 0.0000")
+            composite = page.locator("#qm-composite")
+            expect(composite.locator(".qip-result")).to_contain_text("Local purity = 0.5000")
+            composite.locator('[data-field="p"]').press("End")
+            expect(composite.locator(".qip-result")).to_contain_text("Local purity = 1.0000")
+            damping = page.locator("#qm-damping")
+            expect(damping.locator(".qip-result")).to_contain_text("Purity = 0.6250")
+            damping.locator('[data-field="gamma"]').press("End")
+            expect(damping.locator('[data-value="0"]')).to_have_text("100.0%")
+            for host in (born, obs, evolution, uncertainty, composite, damping):
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                if dimensions["scroll"] > dimensions["client"] + 2:
+                    page.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+                    raise AssertionError((url, width, dimensions))
+            page.screenshot(path=str(target / f"{language}-mechanics-practical-{width}.png"))
+        if number == 4:
+            expect(panels).to_have_count(7)
+            expect(panels.first).to_contain_text("State amplitudes:")
+            state = page.locator("#qb-state")
+            expect(state.locator('[data-value="0"]')).to_have_text("75.0%")
+            state.locator('[data-field="theta"]').press("End")
+            expect(state.locator('[data-value="1"]')).to_have_text("100.0%")
+            state.locator(".qip-reset").click()
+            phase = page.locator("#qb-phase")
+            phase.locator('[data-field="global"]').press("End")
+            expect(phase.locator('[data-value="0"]')).to_have_text("100.0%")
+            phase.locator('[data-field="relative"]').press("Home")
+            phase.locator('[data-field="relative"]').press("ArrowRight")
+            expect(phase.locator('[data-value="1"]')).to_have_text("50.0%")
+            bloch = page.locator("#qb-bloch")
+            expect(bloch.locator(".qip-result")).to_contain_text("0.6124")
+            bloch.locator('[data-field="theta"]').press("Home")
+            expect(bloch.locator('[data-value="2"]')).to_have_text("100.0%")
+            basis = page.locator("#qb-basis")
+            expect(basis.locator('[data-value="0"]')).to_have_text("100.0%")
+            basis.locator('[data-field="axis"]').select_option("Z")
+            expect(basis.locator('[data-value="0"]')).to_have_text("50.0%")
+            mixed = page.locator("#qb-mixed")
+            mixed.locator('[data-field="r"]').press("Home")
+            expect(mixed.locator(".qip-result")).to_contain_text("Purity = 0.5000")
+            qudit = page.locator("#qb-qudit")
+            expect(qudit.locator(".qip-bar-row")).to_have_count(3)
+            qudit.locator('[data-field="d"]').select_option("5")
+            expect(qudit.locator(".qip-bar-row")).to_have_count(5)
+            expect(qudit.locator('[data-value="4"]')).to_have_text("20.0%")
+            intensity = page.locator("#qb-intensity")
+            expect(intensity.locator(".qip-result")).to_contain_text("P(1) = 0.2500")
+            intensity.locator('[data-field="max"]').select_option("255")
+            intensity.locator('[data-field="value"]').press("End")
+            expect(intensity.locator(".qip-result")).to_contain_text("Reconstructed I = 255.0000")
+            for host in (state, phase, bloch, basis, mixed, qudit, intensity):
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 5:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Uniform amplitudes:")
+            uniform = page.locator("#ph-uniform")
+            expect(uniform.locator('[data-value="0"]')).to_have_text("12.5%")
+            uniform.locator('[data-field="n"]').select_option("4")
+            expect(uniform.locator(".qip-bar-row")).to_have_count(16)
+            uniform.locator(".qip-reset").click()
+            expect(uniform.locator(".qip-bar-row")).to_have_count(8)
+            phase = page.locator("#ph-interference")
+            expect(phase.locator('[data-value="0"]')).to_have_text("75.0%")
+            phase.locator('[data-field="phi"]').press("Home")
+            expect(phase.locator('[data-value="0"]')).to_have_text("100.0%")
+            correlation = page.locator("#ph-correlation")
+            correlation.locator('[data-field="lambda"]').press("Home")
+            expect(correlation.locator(".qip-result")).to_contain_text("⟨XX⟩ = 0.0000")
+            expect(correlation.locator('[data-value="3"]')).to_have_text("50.0%")
+            coherence = page.locator("#ph-coherence")
+            expect(coherence.locator(".qip-result")).to_contain_text("Purity = 0.5800")
+            coherence.locator('[data-field="eta"]').press("Home")
+            expect(coherence.locator('[data-value="0"]')).to_have_text("50.0%")
+            clone = page.locator("#ph-clone")
+            expect(clone.locator(".qip-result")).to_contain_text("Fidelity = 0.5000")
+            clone.locator('[data-field="theta"]').press("End")
+            expect(clone.locator(".qip-result")).to_contain_text("Fidelity = 1.0000")
+            signal = page.locator("#ph-signal")
+            signal.locator('[data-field="theta"]').press("End")
+            expect(signal.locator('[data-value="0"]')).to_have_text("50.0%")
+            expect(signal.locator('[data-value="2"]')).to_have_text("0.0%")
+            transfer = page.locator("#ph-transfer")
+            expect(transfer.locator('[data-value="1"]')).to_have_text("100.0%")
+            transfer.locator('[data-field="theta"]').press("Home")
+            expect(transfer.locator('[data-value="0"]')).to_have_text("100.0%")
+            kickback = page.locator("#ph-kickback")
+            kickback.locator('[data-field="mask"]').select_option("1")
+            expect(kickback.locator('[data-value="1"]')).to_have_text("100.0%")
+            for host in (uniform, phase, correlation, coherence, clone, signal, transfer, kickback):
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 6:
+            expect(panels).to_have_count(7)
+            expect(panels.first).to_contain_text("Basis index:")
+            register = page.locator("#mq-register")
+            expect(register.locator(".qip-result")).to_contain_text("j = 9")
+            register.locator('[data-field="q"]').select_option("3")
+            expect(register.locator(".qip-result")).to_contain_text("j = 17")
+            register.locator(".qip-reset").click()
+            expect(register.locator(".qip-result")).to_contain_text("j = 9")
+            bell = page.locator("#mq-bell")
+            bell.locator('[data-field="k"]').select_option("3")
+            expect(bell.locator(".qip-result")).to_contain_text("⟨XX⟩ = -1")
+            expect(bell.locator('[data-value="1"]')).to_have_text("50.0%")
+            tripartite = page.locator("#mq-tripartite")
+            tripartite.locator('[data-field="kind"]').select_option("1")
+            expect(tripartite.locator(".qip-result")).to_contain_text("Negativity = 0.2060")
+            schmidt = page.locator("#mq-schmidt")
+            expect(schmidt.locator(".qip-result")).to_contain_text("Entropy = 0.8113")
+            schmidt.locator('[data-field="theta"]').press("Home")
+            expect(schmidt.locator(".qip-result")).to_contain_text("Entropy = 0.0000")
+            ancilla = page.locator("#mq-ancilla")
+            expect(ancilla.locator(".qip-result")).to_contain_text("⟨X on q1⟩ = 0")
+            ancilla.locator('[data-field="stage"]').select_option("2")
+            expect(ancilla.locator(".qip-result")).to_contain_text("⟨X on q1⟩ = 1")
+            encoding = page.locator("#mq-encoding")
+            expect(encoding.locator(".qip-result")).to_contain_text("Indices = [0, 3, 5, 6]")
+            encoding.locator('[data-field="mask"]').press("End")
+            expect(encoding.locator(".qip-result")).to_contain_text("Indices = [1, 3, 5, 7]")
+            readout = page.locator("#mq-readout")
+            expect(readout.locator(".qip-result")).to_contain_text("c1c0 = 01")
+            readout.locator('[data-field="swap"]').select_option("0")
+            expect(readout.locator(".qip-result")).to_contain_text("c1c0 = 10")
+            for host in (register, bell, tripartite, schmidt, ancilla, encoding, readout):
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 7:
+            expect(panels).to_have_count(10)
+            fixed = page.locator("#gt-fixed")
+            expect(fixed.locator(".qip-result")).to_contain_text("0.7071")
+            fixed.locator('[data-field="gate"]').select_option("Y")
+            expect(fixed.locator(".qip-result")).to_contain_text("|1⟩: 0.0000 + (1.0000)i")
+            rotation = page.locator("#gt-rotation")
+            expect(rotation.locator(".qip-result")).to_contain_text("|1⟩: 0.5000")
+            euler = page.locator("#gt-euler")
+            expect(euler.locator(".qip-result")).to_contain_text("Σ P = 1.0000")
+            controlled = page.locator("#gt-controlled")
+            expect(controlled.locator(".qip-result")).to_contain_text("|11⟩: 1.0000")
+            exchange = page.locator("#gt-exchange")
+            exchange.locator('[data-field="gate"]').select_option("iSWAP")
+            expect(exchange.locator(".qip-result")).to_contain_text("|10⟩: 0.0000 + (1.0000)i")
+            interaction = page.locator("#gt-interaction")
+            expect(interaction.locator(".qip-result")).to_contain_text("|11⟩: 0.0000 + (-0.7071)i")
+            triple = page.locator("#gt-triple")
+            expect(triple.locator(".qip-result")).to_contain_text("|111⟩: 1.0000")
+            multiple = page.locator("#gt-multiple")
+            expect(multiple.locator(".qip-result")).to_contain_text("|1111⟩: 1.0000")
+            multiple.locator('[data-field="gate"]').select_option("RY")
+            expect(multiple.locator(".qip-result")).to_contain_text("|1111⟩: 0.5000")
+            opened = page.locator("#gt-open")
+            expect(opened.locator(".qip-result")).to_contain_text("|110⟩: 1.0000")
+            opened.locator('[data-field="pattern"]').select_option("0")
+            expect(opened.locator(".qip-result")).to_contain_text("|010⟩: 1.0000")
+            clifford = page.locator("#gt-clifford")
+            expect(clifford.locator(".qip-result")).to_contain_text("0.7071 X + 0.7071 Y")
+            clifford.locator('[data-field="gate"]').select_option("H")
+            expect(clifford.locator(".qip-result")).to_contain_text("1.0000 Z")
+            hosts = (
+                fixed,
+                rotation,
+                euler,
+                controlled,
+                exchange,
+                interaction,
+                triple,
+                multiple,
+                opened,
+                clifford,
+            )
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 8:
+            expect(panels).to_have_count(9)
+            expect(panels.first).to_contain_text("Combined operator:")
+            compose = page.locator("#cd-compose")
+            expect(compose.locator(".qip-result")).to_contain_text("[0.0000, 1.0000]")
+            compose.locator('[data-field="inverse"]').select_option("1")
+            expect(compose.locator(".qip-result")).to_contain_text("[1.0000, 0.0000]")
+            adder = page.locator("#cd-adder")
+            expect(adder.locator(".qip-result")).to_contain_text("Index = 11")
+            adder.locator('[data-field="undo"]').select_option("1")
+            expect(adder.locator(".qip-result")).to_contain_text("Index = 3")
+            workspace = page.locator("#cd-workspace")
+            expect(workspace.locator(".qip-result")).to_contain_text("P(q2=1) = 0.0000")
+            workspace.locator('[data-field="stage"]').select_option("2")
+            expect(workspace.locator(".qip-result")).to_contain_text("P(q2=1) = 0.5000")
+            oracle = page.locator("#cd-oracle")
+            expect(oracle.locator(".qip-result")).to_contain_text("0.5000, 0.5000, -0.5000")
+            mux = page.locator("#cd-mux")
+            expect(mux.locator(".qip-result")).to_contain_text("P(target=1 | address) = 0.2500")
+            mux.locator('[data-field="angle"]').press("End")
+            expect(mux.locator(".qip-result")).to_contain_text("P(target=1 | address) = 1.0000")
+            binding = page.locator("#cd-binding")
+            expect(binding.locator(".qip-result")).to_contain_text("P(1) = 0.2500")
+            binding.locator('[data-field="angle"]').press("Home")
+            expect(binding.locator(".qip-result")).to_contain_text("P(1) = 0.0000")
+            dynamic = page.locator("#cd-dynamic")
+            expect(dynamic.locator(".qip-result")).to_contain_text("⟨XX⟩ = 0.0000")
+            dynamic.locator('[data-field="coherent"]').select_option("1")
+            expect(dynamic.locator(".qip-result")).to_contain_text("⟨XX⟩ = 1.0000")
+            reset = page.locator("#cd-reset")
+            expect(reset.locator(".qip-result")).to_contain_text("Purity = 0.5000")
+            reset.locator('[data-field="reset"]').select_option("0")
+            expect(reset.locator(".qip-result")).to_contain_text("Purity = 1.0000")
+            resources = page.locator("#cd-resources")
+            expect(resources.locator(".qip-result")).to_contain_text("10 U + 6 CX")
+            resources.locator('[data-field="k"]').press("End")
+            expect(resources.locator(".qip-result")).to_contain_text("73 U + 48 CX")
+            hosts = (compose, adder, workspace, oracle, mux, binding, dynamic, reset, resources)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 9:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Y probabilities:")
+            basis = page.locator("#ms-basis")
+            expect(basis.locator(".qip-result")).to_contain_text("⟨Y⟩ = 1.0000")
+            basis.locator('[data-field="axis"]').select_option("X")
+            expect(basis.locator(".qip-result")).to_contain_text("⟨X⟩ = 0.0000")
+            partial = page.locator("#ms-partial")
+            partial.locator('[data-field="p"]').press("End")
+            partial.locator('[data-field="branch"]').select_option("1")
+            expect(partial.locator(".qip-result")).to_contain_text("undefined")
+            partial.locator(".qip-reset").click()
+            expect(partial.locator(".qip-result")).to_contain_text("0.5000")
+            trine = page.locator("#ms-trine")
+            expect(trine.locator(".qip-bar-row").first).to_contain_text("66.7%")
+            shots = page.locator("#ms-shots")
+            expect(shots.locator(".qip-result")).to_contain_text("p = 0.2500")
+            shots.locator('[data-field="theta"]').press("Home")
+            expect(shots.locator(".qip-result")).to_contain_text("p_hat = 0.0000")
+            confidence = page.locator("#ms-confidence")
+            expect(confidence.locator(".qip-result")).to_contain_text("Sufficient N = 738")
+            confidence.locator('[data-field="n"]').select_option("10000")
+            expect(confidence.locator(".qip-result")).to_contain_text("[0.2364, 0.2636]")
+            coverage = page.locator("#ms-coverage")
+            expect(coverage.locator(".qip-result")).to_contain_text("Sufficient N = 93")
+            coverage.locator('[data-field="n"]').press("Home")
+            expect(coverage.locator(".qip-result")).to_contain_text("P(all seen) = 0.0000")
+            tomography = page.locator("#ms-tomography")
+            expect(tomography.locator(".qip-result")).to_contain_text("-0.1928")
+            expect(tomography.locator(".qip-result")).to_contain_text(
+                "Projected min eigenvalue = 0.0000"
+            )
+            shadow = page.locator("#ms-shadow")
+            expect(shadow.locator(".qip-result")).to_contain_text("True ⟨Z⟩ = 1")
+            shadow.locator('[data-field="n"]').select_option("32")
+            expect(shadow.locator(".qip-result")).to_contain_text("SE = 0.2500")
+            hosts = (basis, partial, trine, shots, confidence, coverage, tomography, shadow)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 10:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Pure density:")
+            purity = page.locator("#qi-purity")
+            expect(purity.locator(".qip-result")).to_contain_text("Purity = 1.0000")
+            purity.locator('[data-field="r"]').press("Home")
+            expect(purity.locator(".qip-result")).to_contain_text("Purity = 0.5000")
+            mutual = page.locator("#qi-mutual")
+            expect(mutual.locator(".qip-result")).to_contain_text("I(A:B) = 2.0000")
+            mutual.locator('[data-field="mode"]').select_option("0")
+            expect(mutual.locator(".qip-result")).to_contain_text("I(A:B) = 1.0000")
+            entropy = page.locator("#qi-entropy")
+            expect(entropy.locator(".qip-result")).to_contain_text("von Neumann S = 0.0000")
+            expect(entropy.locator(".qip-result")).to_contain_text("Z outcome H = 1.0000")
+            distance = page.locator("#qi-distance")
+            expect(distance.locator(".qip-result")).to_contain_text("Squared F = 0.5000")
+            distance.locator('[data-field="theta"]').press("End")
+            expect(distance.locator(".qip-result")).to_contain_text("Trace D = 1.0000")
+            helstrom = page.locator("#qi-helstrom")
+            expect(helstrom.locator(".qip-result")).to_contain_text("P(success) = 0.8536")
+            helstrom.locator('[data-field="theta"]').press("Home")
+            expect(helstrom.locator(".qip-result")).to_contain_text("P(success) = 0.5000")
+            channel = page.locator("#qi-channel")
+            expect(channel.locator(".qip-result")).to_contain_text("Choi eigenvalues = 1.7000")
+            channel.locator('[data-field="gamma"]').press("End")
+            expect(channel.locator(".qip-result")).to_contain_text("Purity = 1.0000")
+            holevo = page.locator("#qi-holevo")
+            expect(holevo.locator(".qip-result")).to_contain_text("χ = 0.6009")
+            holevo.locator('[data-field="theta"]').press("End")
+            expect(holevo.locator(".qip-result")).to_contain_text("χ = 1.0000")
+            chsh = page.locator("#qi-chsh")
+            expect(chsh.locator(".qip-result")).to_contain_text("CHSH = 2.8284")
+            chsh.locator('[data-field="v"]').press("Home")
+            expect(chsh.locator(".qip-result")).to_contain_text("CHSH = 1.4142")
+            hosts = (purity, mutual, entropy, distance, helstrom, channel, holevo, chsh)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 11:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Recovered density:")
+            average = page.locator("#qp-average")
+            expect(average.locator(".qip-result")).to_contain_text("F = 0.5000")
+            average.locator('[data-field="received"]').select_option("1")
+            expect(average.locator(".qip-result")).to_contain_text("F = 1.0000")
+            branch = page.locator("#qp-branch")
+            expect(branch.locator(".qip-result")).to_contain_text("Branch probability = 0.2500")
+            branch.locator('[data-field="correct"]').select_option("1")
+            expect(branch.locator(".qip-result")).to_contain_text("F = 1.0000")
+            dense = page.locator("#qp-dense")
+            expect(dense.locator(".qip-result")).to_contain_text("Decoded index = 3")
+            dense.locator('[data-field="a"]').select_option("0")
+            expect(dense.locator(".qip-result")).to_contain_text("Decoded index = 2")
+            swapping = page.locator("#qp-swapping")
+            expect(swapping.locator(".qip-result")).to_contain_text("Correction: XZ")
+            swapping.locator('[data-field="correct"]').select_option("1")
+            expect(swapping.locator(".qip-bar-row").first).to_contain_text("50.0%")
+            swap = page.locator("#qp-swap")
+            expect(swap.locator(".qip-result")).to_contain_text("Ancilla P(0) = 0.7500")
+            swap.locator('[data-field="theta"]').press("End")
+            expect(swap.locator(".qip-result")).to_contain_text("Ancilla P(0) = 0.5000")
+            hadamard = page.locator("#qp-hadamard")
+            expect(hadamard.locator(".qip-result")).to_contain_text("2P(0) − 1 = 1.0000")
+            hadamard.locator('[data-field="imag"]').select_option("0")
+            expect(hadamard.locator(".qip-result")).to_contain_text("2P(0) − 1 = 0.0000")
+            bb84 = page.locator("#qp-bb84")
+            expect(bb84.locator(".qip-result")).to_contain_text("QBER = 0.2500")
+            bb84.locator('[data-field="f"]').press("Home")
+            expect(bb84.locator(".qip-result")).to_contain_text("QBER = 0.0000")
+            e91 = page.locator("#qp-e91")
+            expect(e91.locator(".qip-result")).to_contain_text("CHSH = 2.8284")
+            e91.locator('[data-field="v"]').press("Home")
+            expect(e91.locator(".qip-result")).to_contain_text("CHSH = 1.4142")
+            hosts = (average, branch, dense, swapping, swap, hadamard, bb84, e91)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 12:
+            expect(panels).to_have_count(9)
+            expect(panels.first).to_contain_text("Basis probabilities:")
+            word = page.locator("#enc-word")
+            expect(word.locator(".qip-result")).to_contain_text("|101⟩")
+            word.locator('[data-field="n"]').select_option("1")
+            expect(word.locator(".qip-result")).to_contain_text("|1⟩")
+            word.locator(".qip-reset").click()
+            expect(word.locator(".qip-result")).to_contain_text("|101⟩")
+            amplitude = page.locator("#enc-amplitude")
+            expect(amplitude.locator(".qip-result")).to_contain_text("Norm = 5.3852")
+            angle = page.locator("#enc-angle")
+            expect(angle.locator(".qip-result")).to_contain_text("Decoded x = 0.5000")
+            angle.locator('[data-field="x"]').press("End")
+            expect(angle.locator(".qip-result")).to_contain_text("Decoded x = 1.0000")
+            phase = page.locator("#enc-phase")
+            expect(phase.locator(".qip-bar-row").first).to_contain_text("25.0%")
+            phase.locator('[data-field="read"]').select_option("H⊗H")
+            expect(phase.locator(".qip-bar-row").first).to_contain_text("0.0%")
+            probability = page.locator("#enc-probability")
+            expect(probability.locator(".qip-result")).to_contain_text("0.1000, 0.2000")
+            for name in ("v0", "v1"):
+                probability.locator(f'[data-field="{name}"]').press("Home")
+            expect(probability.locator(".qip-result")).to_contain_text("skip (unreachable)")
+            frqi = page.locator("#enc-frqi")
+            expect(frqi.locator(".qip-result")).to_contain_text("Decoded intensity = 85.0000")
+            frqi.locator('[data-field="shots"]').select_option("1")
+            frqi.locator('[data-field="address"]').select_option("3")
+            expect(frqi.locator(".qip-result")).to_contain_text("Sampled intensity = missing")
+            neqr = page.locator("#enc-neqr")
+            expect(neqr.locator(".qip-result")).to_contain_text("[0, 5, 11, 14]")
+            kernel = page.locator("#enc-kernel")
+            expect(kernel.locator(".qip-result")).to_contain_text("CX count = 2")
+            hamiltonian = page.locator("#enc-hamiltonian")
+            expect(hamiltonian.locator(".qip-result")).to_contain_text("RZ angle = 0.5600")
+            hosts = (word, amplitude, angle, phase, probability, frqi, neqr, kernel, hamiltonian)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 13:
+            expect(panels).to_have_count(9)
+            expect(panels.first).to_contain_text("f(0)=0, f(1)=0")
+            deutsch = page.locator("#alg-deutsch")
+            expect(deutsch.locator(".qip-result")).to_contain_text("Output = 1")
+            deutsch.locator('[data-field="f1"]').select_option("0")
+            expect(deutsch.locator(".qip-result")).to_contain_text("Output = 0")
+            dj = page.locator("#alg-dj")
+            expect(dj.locator(".qip-result")).to_contain_text("Output = 101")
+            dj.locator('[data-field="mask"]').select_option("0")
+            expect(dj.locator(".qip-result")).to_contain_text("P(000) = 1.0000")
+            bv = page.locator("#alg-bv")
+            expect(bv.locator(".qip-result")).to_contain_text("Recovered = 1101")
+            simon = page.locator("#alg-simon")
+            simon.locator('[data-field="rows"]').select_option("2")
+            expect(simon.locator(".qip-result")).to_contain_text("Candidates = 101")
+            grover = page.locator("#alg-grover")
+            expect(grover.locator(".qip-result")).to_contain_text("P(good) = 0.9453")
+            grover.locator('[data-field="r"]').press("Home")
+            expect(grover.locator(".qip-result")).to_contain_text("P(good) = 0.1250")
+            qft = page.locator("#alg-qft")
+            expect(qft.locator(".qip-bar-row")).to_have_count(8)
+            qft.locator('[data-field="inverse"]').select_option("1")
+            expect(qft.locator(".qip-result")).to_contain_text("010: 0.0000 + (-0.3536)i")
+            qpe = page.locator("#alg-qpe")
+            expect(qpe.locator(".qip-result")).to_contain_text("Peak y = 3")
+            expect(qpe.locator(".qip-result")).to_contain_text("Peak probability = 1.0000")
+            shor = page.locator("#alg-shor")
+            expect(shor.locator(".qip-result")).to_contain_text("Classical order = 4")
+            shor.locator('[data-field="a"]').select_option("14")
+            expect(shor.locator(".qip-result")).to_contain_text("Case = minus-one")
+            qae = page.locator("#alg-qae")
+            expect(qae.locator(".qip-result")).to_contain_text("Mapped estimate = 0.1464")
+            qae.locator('[data-field="a"]').press("Home")
+            expect(qae.locator(".qip-result")).to_contain_text("Mapped estimate = 0.0000")
+            hosts = (deutsch, dj, bv, simon, grover, qft, qpe, shor, qae)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 14:
+            expect(panels).to_have_count(9)
+            expect(panels.first).to_contain_text("Optimized energy:")
+            vqe = page.locator("#adv-vqe")
+            expect(vqe.locator(".qip-result")).to_contain_text("E = -1.0000")
+            vqe.locator('[data-field="theta"]').press("Home")
+            expect(vqe.locator(".qip-result")).to_contain_text("E = 1.0000")
+            qaoa = page.locator("#adv-qaoa")
+            expect(qaoa.locator(".qip-result")).to_contain_text("Expected cut = 1.0000")
+            qaoa.locator('[data-field="gamma"]').press("Home")
+            expect(qaoa.locator(".qip-result")).to_contain_text("Expected cut = 0.5000")
+            vqc = page.locator("#adv-vqc")
+            expect(vqc.locator(".qip-result")).to_contain_text("Gradient = -0.8912")
+            adiabatic = page.locator("#adv-adiabatic")
+            expect(adiabatic.locator(".qip-result")).to_contain_text("Gap = 1.4142")
+            adiabatic.locator('[data-field="s"]').press("Home")
+            expect(adiabatic.locator(".qip-result")).to_contain_text("Gap = 2.0000")
+            trotter = page.locator("#adv-trotter")
+            expect(trotter.locator(".qip-result")).to_contain_text("RX/RZ gates = 8")
+            trotter.locator('[data-field="time"]').press("Home")
+            expect(trotter.locator(".qip-result")).to_contain_text("Operator norm error = 0.0000")
+            walk = page.locator("#adv-walk")
+            walk.locator('[data-field="steps"]').press("Home")
+            expect(walk.locator(".qip-result")).to_contain_text("Quantum = 1.0000, 0.0000")
+            hhl = page.locator("#adv-hhl")
+            expect(hhl.locator(".qip-result")).to_contain_text("Success probability = 0.6250")
+            hhl.locator('[data-field="k"]').press("Home")
+            expect(hhl.locator(".qip-result")).to_contain_text("Success probability = 1.0000")
+            block = page.locator("#adv-block")
+            expect(block.locator(".qip-result")).to_contain_text("||A|| = 0.7000")
+            qsp = page.locator("#adv-qsp")
+            expect(qsp.locator(".qip-result")).to_contain_text("T_3(x) = -1.0000")
+            qsp.locator('[data-field="x"]').press("End")
+            expect(qsp.locator(".qip-result")).to_contain_text("T_3(x) = 1.0000")
+            hosts = (vqe, qaoa, vqc, adiabatic, trotter, walk, hhl, block, qsp)
+            for host in hosts:
+                dimensions = host.evaluate(
+                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
+                )
+                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
+                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+        if number == 16:
+            expect(panels).to_have_count(8)
+            for name, expected in (
+                ("pauli", "0.2000"),
+                ("depolarize", "0.7000"),
+                ("damping", "0.2510"),
+                ("thermal", "0.8187"),
+                ("readout", "0.3700"),
+                ("coherent", "0.2298"),
+                ("leakage", "0.0395"),
+                ("fidelity", "0.9330"),
+            ):
+                host = page.locator("#nc-" + name)
+                output = host.locator(".qip-result")
+                expect(output).to_contain_text(expected)
+                initial = output.inner_text()
+                host.locator("input").first.press("Home")
+                assert output.inner_text() != initial, (url, name)
+                host.locator(".qip-reset").click()
+                expect(output).to_have_text(initial)
+                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), (url, name)
+                host.screenshot(path=str(target / f"{language}-nc-{name}-{width}.png"))
+        if number == 17:
+            expect(panels).to_have_count(8)
+            expect(panels.first).to_contain_text("Mitigated:")
+        if width == 1280:
+            href = notebook_link.first.evaluate("(el) => el.href")
+            response = page.request.get(href)
+            assert response.ok, href
+            notebook = response.json()
+            code = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+            assert code and all(cell["execution_count"] is not None for cell in code), href
+            expect(panels).to_have_count(len(code))
+            assert not any(
+                output.get("output_type") == "error"
+                for cell in code
+                for output in cell.get("outputs", [])
+            ), href
+        overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
+        if overflow:
+            offenders = page.evaluate(
+                """() => {
+                  const nodes = [...document.querySelectorAll('article *')];
+                  const visibleBounds = el => {
+                    let {left, right} = el.getBoundingClientRect();
+                    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                      if (getComputedStyle(p).overflowX !== 'visible') {
+                        const bounds = p.getBoundingClientRect();
+                        left = Math.max(left, bounds.left);
+                        right = Math.min(right, bounds.right);
+                      }
+                    }
+                    return {left, right};
+                  };
+                  return nodes.map(el => {
+                    const {left, right} = visibleBounds(el);
+                    return {tag: el.tagName, cls: String(el.className).slice(0, 100),
+                      left: Math.round(left), right: Math.round(right),
+                      text: (el.textContent || '').slice(0, 100)};
+                  }).filter(el => el.right >= el.left &&
+                    (el.right > innerWidth + 2 || el.left < -2)).slice(0, 30);
+                }"""
+            )
+            page.screenshot(path=str(target / f"{language}-overflow-{slug}-{width}.png"))
+            raise AssertionError((url, width, offenders))
+        if number in (1, 10, 20):
+            page.screenshot(path=str(target / f"{language}-chapter-{slug}-{width}.png"))
+    print(f"All 20 chapter pages passed: {language} {width}px")
+
+
+def check_homepage(page, base, prefix, language, width, target):
+    """Ensure the homepage only exposes category-level entry points."""
+    page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")
+    expect(page.locator("html")).to_have_attribute("lang", language)
+    cards = page.locator(".lab-home-categories .lab-home-category")
+    expect(cards).to_have_count(6)
+    expect(page.locator(".lab-home-hero .lab-home-art img")).to_be_visible()
+    columns = page.locator(".lab-home-categories").evaluate(
+        "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+    )
+    assert columns == (1 if width == 390 else 3), columns
+    slugs = ("fundamentals", "audio", "image", "processing", "workshops", "research")
+    for index, slug in enumerate(slugs):
+        card = cards.nth(index)
+        link = card.locator("a.lab-link")
+        icon = card.locator(".lab-category-art img")
+        expect(icon).to_be_visible()
+        expect(icon).to_have_js_property("complete", True)
+        assert icon.evaluate("(image) => image.naturalWidth > 0")
+        assert icon.get_attribute("src").endswith(f"category-{slug}.svg")
+        expect(link).to_be_visible()
+        assert link.evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{slug}/"
+    assert page.locator(".lab-home-categories .lab-card").count() == 0
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
+    original_scheme = page.locator("body").get_attribute("data-md-color-scheme")
+    for scheme in ("default", "slate"):
+        page.locator("body").evaluate(
+            "(body, scheme) => body.setAttribute('data-md-color-scheme', scheme)", scheme
+        )
+        expect(page.locator(".md-main")).to_have_css("background-color", "rgb(11, 30, 52)")
+        expect(page.locator(".lab-home-hero")).to_have_css("background-color", "rgb(11, 30, 52)")
+        expect(cards.first).to_have_css("background-color", "rgb(19, 44, 70)")
+        expect(cards.first.locator("h3")).to_have_css("color", "rgb(238, 247, 255)")
+        expect(cards.first.locator("a.lab-link")).to_have_css("color", "rgb(7, 22, 41)")
+        filename = f"{language}-homepage-{width}-{scheme}.png"
+        page.screenshot(path=str(target / filename), full_page=True)
+    if original_scheme:
+        page.locator("body").evaluate(
+            "(body, scheme) => body.setAttribute('data-md-color-scheme', scheme)", original_scheme
+        )
+    for index, slug in enumerate(slugs):
+        cards.nth(index).locator("a.lab-link").click()
+        expect(page).to_have_url(f"{base}{prefix}/{slug}/")
+        expect(page.locator("article h1").first).to_be_visible()
+        page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")
+
+
+def main():
+    handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT / "site"))
+    target = ROOT / "artifacts" / "fundamentals-browser"
+    target.mkdir(parents=True, exist_ok=True)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        base = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                for language, prefix in (("en", ""), ("fa", "/fa")):
+                    for width in (390, 1280):
+                        page = browser.new_page(viewport={"width": width, "height": 900})
+                        check_homepage(page, base, prefix, language, width, target)
+                        check_fundamentals_navigation(page, base, prefix, language, width, target)
+                        check_all_chapter_pages(page, base, prefix, language, width, target)
+                        page.close()
+                        print(f"Navigation passed: {language} {width}px")
+                        for kind, slug in (
+                            ("qubit", "qubit-explorer"),
+                            ("interference", "interference-explorer"),
+                            ("schmidt", "schmidt-explorer"),
+                            ("gate", "gate-explorer"),
+                            ("circuit", "circuit-builder"),
+                            ("measurement", "measurement-explorer"),
+                            ("information", "information-explorer"),
+                            ("teleportation", "teleportation-explorer"),
+                            ("encoding", "encoding-explorer"),
+                            ("grover", "grover-explorer"),
+                            ("variational", "variational-explorer"),
+                            ("routing", "routing-explorer"),
+                            ("noise", "noise-explorer"),
+                            ("qec", "qec-explorer"),
+                            ("simulation", "simulation-explorer"),
+                            ("resource", "resource-explorer"),
+                            ("capstone", "capstone-explorer"),
+                        ):
+                            page = browser.new_page(viewport={"width": width, "height": 900})
+                            url = f"{base}{prefix}/fundamentals/{slug}/"
+                            check_page(page, url, language, kind)
+                            page.screenshot(path=str(target / f"{language}-{kind}-{width}.png"))
+                            page.close()
+                            print(f"Browser passed: {language} {kind} {width}px")
+                browser.close()
+        finally:
+            server.shutdown()
+            worker.join()
+
+
+if __name__ == "__main__":
+    main()

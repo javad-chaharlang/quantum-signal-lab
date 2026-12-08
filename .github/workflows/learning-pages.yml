@@ -1,0 +1,171 @@
+name: Bilingual learning site
+
+on:
+  pull_request:
+    paths:
+      - "learning/**"
+      - "notebooks/learning/**"
+      - "scripts/build_learning_assets.py"
+      - "scripts/check_fundamentals_browser.py"
+      - "scripts/build_workshop_assets.py"
+      - "tests/browser/**"
+      - "mkdocs*.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/learning-pages.yml"
+  push:
+    branches: [main]
+    paths:
+      - "learning/**"
+      - "notebooks/learning/**"
+      - "scripts/build_learning_assets.py"
+      - "scripts/check_fundamentals_browser.py"
+      - "scripts/build_workshop_assets.py"
+      - "tests/browser/**"
+      - "mkdocs*.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/learning-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learning-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Pin the browser build OS; ubuntu-latest moved to 26.04 with missing font packages.
+    runs-on: ubuntu-24.04
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install published teaching release and site tools
+        run: |
+          python -m pip install "https://github.com/javad-chaharlang/quantum-signal-lab/releases/download/v0.6.0/quantum_signal_encoding_benchmarks-0.6.0-py3-none-any.whl"
+          python -m pip install -r requirements-docs.txt matplotlib pylatexenc
+      - name: Fetch pinned open-source Persian typeface
+        run: |
+          mkdir -p learning/fa/assets/fonts learning/en/assets/fonts
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/rastikerdar/vazirmatn/83629f877e8f084cc07b47030b5d3a0ff06c76ec/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2' -o learning/fa/assets/fonts/vazirmatn.woff2
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/rastikerdar/vazirmatn/83629f877e8f084cc07b47030b5d3a0ff06c76ec/OFL.txt' -o learning/fa/assets/fonts/OFL.txt
+          python -c "from pathlib import Path; p=Path('learning/fa/assets/fonts/vazirmatn.woff2'); assert p.read_bytes()[:4] == b'wOF2'"
+          cp learning/fa/assets/fonts/* learning/en/assets/fonts/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test analytic browser model and bilingual parity
+        run: |
+          cmp learning/en/javascripts/interactive-model.js learning/fa/javascripts/interactive-model.js
+          cmp learning/en/javascripts/interactive-ui.js learning/fa/javascripts/interactive-ui.js
+          node --check learning/en/javascripts/interactive-ui.js
+          node tests/browser/test-interactive-model.cjs
+      - name: Execute notebooks and validate shared examples
+        run: python scripts/build_learning_assets.py
+      - name: Execute practical workshops
+        run: python scripts/build_workshop_assets.py
+      - name: Build English and Persian sites
+        run: |
+          mkdocs build --strict -f mkdocs.yml
+          mkdocs build --strict -f mkdocs.fa.yml
+          test -f site/index.html
+          test -f site/fa/index.html
+          for chapter in audio/qrda audio/frqa audio/qrds audio/qrma image/frqi image/neqr; do
+            test -f "site/$chapter/index.html"
+            test -f "site/fa/$chapter/index.html"
+          done
+      - name: Verify executed fundamentals notebooks
+        run: |
+          for lang in site site/fa; do
+            for chapter in learning/en/fundamentals/[0-9][0-9].md; do
+              slug="$(basename "$chapter" .md)"
+              test -s "$lang/fundamentals/$slug/index.html"
+              test -s "$lang/fundamentals/assets/notebooks/$slug.ipynb"
+            done
+          done
+      - name: Install Chromium browser test dependencies
+        run: |
+          python -m pip install "playwright>=1.50,<2"
+          python -m playwright install --with-deps chromium
+      - name: Exercise fundamentals browser controls
+        run: python scripts/check_fundamentals_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fundamentals-browser-screenshots
+          path: artifacts/fundamentals-browser
+          if-no-files-found: warn
+      - name: Verify interactive and benchmark pages
+        run: |
+          for lang in site site/fa; do
+            test -s "$lang/javascripts/interactive-model.js"
+            test -s "$lang/javascripts/interactive-ui.js"
+            grep -q 'id="quantum-interactive"' "$lang/interactive/index.html"
+            grep -q 'FRQA' "$lang/research/center/index.html"
+            grep -q 'NEQR' "$lang/research/center/index.html"
+            ! grep -q 'BENCHMARK_CENTER' "$lang/research/center/index.html"
+          done
+      - name: Verify published design assets
+        run: |
+          test -s site/fa/assets/fonts/vazirmatn.woff2
+          test -s site/fa/assets/fonts/OFL.txt
+          test -s site/assets/brand/signal-pipeline.svg
+          grep -q 'lab-hero' site/index.html
+          grep -q 'lab-hero' site/fa/index.html
+          grep -q 'lab-chapter' site/fa/audio/qrda/index.html
+      - name: Validate bilingual generated learning evidence
+        run: |
+          for lang in site site/fa; do
+            for slug in qrda frqa qrds qrma frqi neqr; do
+              test -s "$lang/assets/lessons/$slug/validation.json"
+              test -s "$lang/assets/lessons/$slug/probabilities.png"
+              test -s "$lang/assets/lessons/$slug/transpiled_circuit.txt"
+            done
+            for slug in qrda frqa qrds qrma; do
+              test -s "$lang/assets/lessons/$slug/original.wav"
+              test -s "$lang/assets/lessons/$slug/reconstructed.wav"
+            done
+          done
+          grep -q 'Independent state fidelity' site/audio/qrda/index.html
+          grep -q 'وفاداری حالت مستقل' site/fa/audio/qrda/index.html
+      - name: Verify workshop evidence
+        run: |
+          for lang in site site/fa; do
+            for slug in audio image; do
+              test -s "$lang/workshops/$slug/index.html"
+              test -s "$lang/assets/workshops/$slug/report.json"
+              test -s "$lang/assets/workshops/$slug/executed.ipynb"
+              test -s "$lang/assets/workshops/$slug/comparison.png"
+              test -s "$lang/assets/workshops/$slug/sweep.png"
+              grep -q 'workshop-results' "$lang/workshops/$slug/index.html"
+            done
+            for label in reference quantized reconstructed; do
+              test -s "$lang/assets/workshops/audio/$label.wav"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bilingual-learning-site
+          path: site
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment

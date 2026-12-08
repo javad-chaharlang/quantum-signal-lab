@@ -139,3 +139,10 @@ data/*
 *.key
 credentials.json
 qiskit-ibm.json
+
+# Generated educational assets and static website
+/site/
+/learning/en/assets/lessons/
+/learning/fa/assets/lessons/
+/learning/en/assets/fonts/
+/learning/fa/assets/fonts/

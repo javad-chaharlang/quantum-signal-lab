@@ -5,9 +5,9 @@ type: software
 authors:
   - family-names: "Chaharlang"
     given-names: "Javad"
-repository-code: "https://github.com/javad-chaharlang/quantum-signal-encoding-benchmarks"
-url: "https://github.com/javad-chaharlang/quantum-signal-encoding-benchmarks"
-version: 0.4.0
+repository-code: "https://github.com/javad-chaharlang/quantum-signal-lab"
+url: "https://github.com/javad-chaharlang/quantum-signal-lab"
+version: 0.6.0
 license: Apache-2.0
 keywords:
   - quantum signal processing

@@ -1,0 +1,166 @@
+site_name: "آزمایشگاه سیگنال کوانتومی"
+site_description: "Open education and reproducible quantum signal research"
+site_url: https://javad-chaharlang.github.io/quantum-signal-lab/fa/
+repo_url: https://github.com/javad-chaharlang/quantum-signal-lab
+repo_name: Quantum Signal Lab
+docs_dir: learning/fa
+site_dir: site/fa
+strict: true
+theme:
+  name: material
+  language: fa
+  direction: rtl
+  font: false
+  logo: assets/brand/lab-mark.svg
+  favicon: assets/brand/lab-mark.svg
+  palette:
+    - scheme: default
+      primary: custom
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - scheme: slate
+      primary: custom
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.annotate
+    - search.suggest
+    - content.code.copy
+plugins:
+  - search:
+      lang: fa
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+extra_css:
+  - stylesheets/lab.css
+extra_javascript:
+  - javascripts/mathjax.js
+  - javascripts/interactive-model.js
+  - javascripts/interactive-ui.js
+  - javascripts/qubit-explorer.js
+  - javascripts/interference-explorer.js
+  - javascripts/intro-practical.js
+  - javascripts/math-practical.js
+  - javascripts/mechanics-practical.js
+  - javascripts/qubit-practical.js
+  - javascripts/phenomena-practical.js
+  - javascripts/register-practical.js
+  - javascripts/gates-practical.js
+  - javascripts/circuit-practical.js
+  - javascripts/measurement-practical.js
+  - javascripts/information-practical.js
+  - javascripts/protocols-practical.js
+  - javascripts/encoding-practical.js
+  - javascripts/algorithms-practical.js
+  - javascripts/advanced-practical.js
+  - javascripts/hardware-practical.js
+  - javascripts/noise-practical.js
+  - javascripts/schmidt-explorer.js
+  - javascripts/gate-explorer.js
+  - javascripts/circuit-builder.js
+  - javascripts/measurement-explorer.js
+  - javascripts/information-explorer.js
+  - javascripts/teleportation-explorer.js
+  - javascripts/encoding-explorer.js
+  - javascripts/grover-explorer.js
+  - javascripts/variational-explorer.js
+  - javascripts/routing-explorer.js
+  - javascripts/noise-explorer.js
+  - javascripts/qec-explorer.js
+  - javascripts/simulation-explorer.js
+  - javascripts/resource-explorer.js
+  - javascripts/capstone-explorer.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+extra:
+  alternate:
+    - name: English
+      link: https://javad-chaharlang.github.io/quantum-signal-lab/
+      lang: en
+    - name: فارسی
+      link: https://javad-chaharlang.github.io/quantum-signal-lab/fa/
+      lang: fa
+nav:
+  - "خانه": index.md
+  - "شروع یادگیری":
+      - "نصب و اجرا": start/install.md
+  - "مبانی کوانتوم":
+      - "مسیر جامع و فهرست ۲۰ فصل": fundamentals/index.md
+      - "مرور سریع برای نمایش سیگنال": start/fundamentals.md
+      - "فصل ۱ — آشنایی با کوانتوم": fundamentals/01.md
+      - "فصل ۲ — مبانی ریاضی": fundamentals/02.md
+      - "فصل ۳ — مکانیک کوانتومی": fundamentals/03.md
+      - "فصل ۴ — کیوبیت": fundamentals/04.md
+      - "فصل ۵ — پدیده‌های کوانتومی": fundamentals/05.md
+      - "فصل ۶ — سیستم‌های چندکیوبیتی": fundamentals/06.md
+      - "فصل ۷ — گیت‌های کوانتومی": fundamentals/07.md
+      - "فصل ۸ — طراحی مدار کوانتومی": fundamentals/08.md
+      - "فصل ۹ — اندازه‌گیری کوانتومی": fundamentals/09.md
+      - "فصل ۱۰ — نظریه اطلاعات کوانتومی": fundamentals/10.md
+      - "فصل ۱۱ — پروتکل‌های کوانتومی": fundamentals/11.md
+      - "فصل ۱۲ — کدگذاری داده کوانتومی": fundamentals/12.md
+      - "فصل ۱۳ — الگوریتم‌های بنیادی کوانتومی": fundamentals/13.md
+      - "فصل ۱۴ — الگوریتم‌های پیشرفته": fundamentals/14.md
+      - "فصل ۱۵ — سخت‌افزار و معماری": fundamentals/15.md
+      - "فصل ۱۶ — نویز کوانتومی": fundamentals/16.md
+      - "فصل ۱۷ — کاهش و تصحیح خطا": fundamentals/17.md
+      - "فصل ۱۸ — برنامه‌نویسی کوانتومی": fundamentals/18.md
+      - "فصل ۱۹ — تحلیل پیچیدگی و منابع": fundamentals/19.md
+      - "فصل ۲۰ — ورود به مسیرهای تخصصی": fundamentals/20.md
+      - "آزمایشگاه‌های تعاملی":
+          - "کاوشگر کیوبیت": fundamentals/qubit-explorer.md
+          - "آزمایشگاه تداخل و همدوسی": fundamentals/interference-explorer.md
+          - "کاوشگر اشمیت و بل": fundamentals/schmidt-explorer.md
+          - "کاوشگر گیت کوانتومی": fundamentals/gate-explorer.md
+          - "سازنده مدار کوانتومی": fundamentals/circuit-builder.md
+          - "کاوشگر اندازه‌گیری و شات": fundamentals/measurement-explorer.md
+          - "کاوشگر اطلاعات حالت": fundamentals/information-explorer.md
+          - "کاوشگر دورنوردی": fundamentals/teleportation-explorer.md
+          - "کاوشگر کدگذاری داده": fundamentals/encoding-explorer.md
+          - "کاوشگر گروور": fundamentals/grover-explorer.md
+          - "کاوشگر انرژی تغییراتی": fundamentals/variational-explorer.md
+          - "کاوشگر توپولوژی و مسیریابی": fundamentals/routing-explorer.md
+          - "کاوشگر نویز کوانتومی": fundamentals/noise-explorer.md
+          - "کاوشگر سندرم و خطای منطقی": fundamentals/qec-explorer.md
+          - "کاوشگر شبیه‌سازی و نمونه‌برداری": fundamentals/simulation-explorer.md
+          - "کاوشگر منابع کوانتومی": fundamentals/resource-explorer.md
+          - "کاوشگر کیفیت بازسازی": fundamentals/capstone-explorer.md
+  - "صوت کوانتومی":
+      - "معرفی و مسیر مطالعه": audio/index.md
+      - "QRDA — بدون علامت": audio/qrda.md
+      - "FRQA — علامت‌دار": audio/frqa.md
+      - "QRDS — نقطه ثابت": audio/qrds.md
+      - "QRMA — چندکاناله": audio/qrma.md
+  - "تصویر کوانتومی":
+      - "معرفی و مسیر مطالعه": image/index.md
+      - "FRQI — زاویه‌ای": image/frqi.md
+      - "NEQR — دودویی": image/neqr.md
+  - "پردازش":
+      - "معرفی پردازش سیگنال": processing/index.md
+      - "عملگرهای همدوس": processing/operations.md
+  - "آزمایشگاه تعاملی": interactive/index.md
+  - "آزمایشگاه عملی":
+      - "فهرست آزمایشگاه‌ها": workshops/index.md
+      - "صوت دوره‌ای و نمونه‌برداری": workshops/audio.md
+      - "مقایسه تصاویر FRQI و NEQR": workshops/image.md
+  - "پژوهش":
+      - "معرفی پژوهش و ارزیابی": research/index.md
+      - "مرکز ارزیابی": research/center.md
+      - "آزمایش‌های مقایسه‌ای": research/benchmarks.md
+      - "نقشه راه": research/roadmap.md
+  - "مرجع API": api.md

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantum-signal-encoding-benchmarks"
-version = "0.4.0"
+version = "0.6.0"
 description = "Reproducible Qiskit implementations and benchmarks for quantum audio and image representations."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,6 +31,7 @@ classifiers = [
 ]
 dependencies = [
   "numpy>=1.26,<3",
+  "scipy>=1.11,<2",
   "qiskit>=2.4,<3",
   "qiskit-aer>=0.17,<1",
   "qiskit-ibm-runtime>=0.45,<1",
@@ -49,9 +50,9 @@ notebook = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/javad-chaharlang/quantum-signal-encoding-benchmarks"
-Repository = "https://github.com/javad-chaharlang/quantum-signal-encoding-benchmarks"
-Issues = "https://github.com/javad-chaharlang/quantum-signal-encoding-benchmarks/issues"
+Homepage = "https://github.com/javad-chaharlang/quantum-signal-lab"
+Repository = "https://github.com/javad-chaharlang/quantum-signal-lab"
+Issues = "https://github.com/javad-chaharlang/quantum-signal-lab/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

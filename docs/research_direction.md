@@ -130,11 +130,11 @@ The selected audio methods will be compared using security-relevant criteria inc
 - candidate embedding surfaces;
 - likely value for watermarking, steganography, and steganalysis.
 
-The output is a concise suitability matrix and a justified selection of representations for downstream information-hiding work.
+The output is a task-driven suitability matrix and a justified initial selection of representations for downstream information-hiding work. Shared addressed XOR, word transpositions and a range-preserving QRDS fractional-bit toggle are implemented and tested on prepared circuits. The QRDS guard fixes the forbidden pair, so blocked writes must be excluded from useful embedding capacity. NEQR is selected for initial image bit-plane experiments and QRDS for fixed-point mono audio; FRQA and FRQI remain comparators. This is a task selection, not a superiority claim.
 
 ### C. Selected image baselines
 
-FRQI and NEQR remain the initial image foundations required for image-security and medical-imaging research. Other image representations are added only if they contribute a capability not already captured by these baselines.
+FRQI and NEQR now provide independently validated initial grayscale foundations for image-security and medical-imaging research. FRQI stores angle-encoded intensity; NEQR stores a computational-basis word. Controlled local operations are implemented, but extraction and security claims require separate threat models and evaluation. Other image representations are added only if they contribute a capability not already captured by these baselines.
 
 ### D. Quantum information hiding
 
