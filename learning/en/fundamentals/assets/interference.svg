@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-labelledby="t d">
-<title id="t">Single-qubit phase interference</title><desc id="d">Hadamard, phase and Hadamard transform zero to an output whose zero probability is cosine squared of half the phase.</desc>
-<rect width="760" height="240" rx="14" fill="#f3f6f9"/>
-<g font-family="system-ui,sans-serif" fill="#17344a"><text x="30" y="35" font-size="17" font-weight="600">H · P(φ) · H</text>
-<path d="M75 95H685" stroke="#17344a" stroke-width="2"/><text x="30" y="101" font-size="19">|0⟩</text>
-<g fill="#e0f2f1" stroke="#147d82" stroke-width="2"><rect x="133" y="68" width="54" height="54" rx="6"/><rect x="343" y="68" width="74" height="54" rx="6"/><rect x="573" y="68" width="54" height="54" rx="6"/></g>
-<g font-size="21" font-weight="600" text-anchor="middle"><text x="160" y="102">H</text><text x="380" y="102">P(φ)</text><text x="600" y="102">H</text></g>
-<g font-size="16" text-anchor="middle"><text x="255" y="150">(|0⟩ + |1⟩)/√2</text><text x="490" y="176">(|0⟩ + eⁱᵠ|1⟩)/√2</text><text x="380" y="213" font-weight="600">P(0) = cos²(φ/2)     P(1) = sin²(φ/2)</text></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" role="img" aria-labelledby="t d">
+<title id="t">Phase interference: preparation, phase, recombination</title>
+<desc id="d">A Hadamard, phase gate and final Hadamard transform zero. The two measured probabilities are cosine squared and sine squared of half the phase.</desc>
+<rect x="1" y="1" width="558" height="218" rx="13" fill="#f3f8fa" stroke="#bfd3df"/>
+<g font-family="system-ui,sans-serif" fill="#17344a">
+<text x="20" y="28" font-size="16" font-weight="650">H → P(φ) → H</text>
+<path d="M37 75H531" stroke="#17344a" stroke-width="2.5"/>
+<text x="13" y="68" font-size="18">|0⟩</text>
+<g fill="#e1f4f3" stroke="#087e83" stroke-width="2"><rect x="90" y="51" width="48" height="48" rx="7"/><rect x="247" y="51" width="66" height="48" rx="7"/><rect x="422" y="51" width="48" height="48" rx="7"/></g>
+<g font-size="20" font-weight="650" text-anchor="middle"><text x="114" y="82">H</text><text x="280" y="82">P(φ)</text><text x="446" y="82">H</text></g>
+<g text-anchor="middle" font-size="16"><text x="114" y="122">(|0⟩ + |1⟩)/√2</text><text x="280" y="122">(|0⟩ + eⁱᵠ|1⟩)/√2</text><text x="446" y="122">ψ₃</text></g>
+<path d="M114 100V107 M280 100V107 M446 100V107" stroke="#7b9ba9" stroke-width="1.5"/>
+<g fill="#ffffff" stroke="#bfd3df"><rect x="21" y="148" width="254" height="51" rx="8"/><rect x="285" y="148" width="254" height="51" rx="8"/></g>
+<g font-size="19" font-weight="650" text-anchor="middle"><text x="148" y="180">P(0) = cos²(φ/2)</text><text x="412" y="180">P(1) = sin²(φ/2)</text></g>
+<path d="M446 128V136H148V148 M446 136H412V148" stroke="#087e83" stroke-width="1.5" fill="none"/>
+</g></svg>

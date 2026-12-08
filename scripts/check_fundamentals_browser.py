@@ -352,6 +352,52 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 });
             }
         """), url
+        # Verify the reported prose/equation defect in both languages and viewports.
+        if number in (1, 3, 4, 7):
+            article = page.locator("article").first
+            page.wait_for_function(
+                """() => {
+                    const items = [...document.querySelectorAll("article .arithmatex")];
+                    return items.length > 0 && items.every(el => el.querySelector("mjx-container"));
+                }""",
+                timeout=20000,
+            )
+            expect(article.locator("mjx-merror")).to_have_count(0)
+            equation = article.locator(".arithmatex").first
+            expect(equation.locator("mjx-container")).to_have_css("direction", "ltr")
+            prose = article.locator(":scope > p").first
+            expect(prose).to_have_css("text-align", "justify")
+            # Preserve visual evidence of prose, tables and instructional diagrams.
+            # Do not hide or alter actual content; hide fixed navigation only in captures.
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            blocks = article.locator(":scope > p").filter(has=page.locator(".arithmatex"))
+            graphics = article.locator(':scope > p > img[src$=".svg"]')
+            tables = article.locator(":scope table").filter(has=page.locator(".arithmatex"))
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for kind, group in (("prose", blocks), ("figure", graphics), ("table", tables)):
+                    for index in range(group.count()):
+                        item = group.nth(index)
+                        if not item.is_visible():
+                            continue
+                        item.scroll_into_view_if_needed()
+                        page.mouse.move(0, 0)
+                        name = f"{language}-ch{slug}-{kind}-{index}-{width}-{scheme}.png"
+                        item.screenshot(path=str(target / name), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+            if number == 1:
+                # The four formerly raw display equations must exist as rendered blocks.
+                expect(article.locator("div.arithmatex mjx-container").first).to_be_visible()
+                for index in range(article.locator("div.arithmatex").count()):
+                    block = article.locator("div.arithmatex").nth(index)
+                    if block.is_visible():
+                        filename = f"{language}-equation-{index}-{width}.png"
+                        block.screenshot(
+                            path=str(target / filename),
+                            style=".md-header, .md-tabs { visibility: hidden !important; }",
+                        )
         if number in (1, 20):
             summary = solutions.locator("summary")
             summary.press("Enter")
