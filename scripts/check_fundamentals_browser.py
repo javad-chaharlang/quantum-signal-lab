@@ -143,6 +143,9 @@ def check_page(page, url, language, kind):
         expect(state).not_to_contain_text("Amplitude =")
         page.locator("#ee-x").press("End")
         expect(state).to_contain_text("Angle P(1) = 1.0000")
+        page.locator("#ee-reset").click()
+        expect(state).to_contain_text("Norm = 5.0000")
+        expect(page.locator("#ee-value0")).to_have_text("0.3600")
     elif kind == "grover":
         state = page.locator("#gr-state")
         expect(state).to_contain_text("Grover P = 0.9453")
