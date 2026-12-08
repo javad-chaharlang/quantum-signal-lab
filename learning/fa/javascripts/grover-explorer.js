@@ -13,14 +13,18 @@
   function start(){
     const host=document.getElementById("grover-explorer");
     if(!host||host.dataset.ready)return;host.dataset.ready="1";
+    host.classList.add("qip-panel");
     const fa=document.documentElement.lang==="fa",t=(a,b)=>fa?b:a;
-    host.innerHTML='<div class="qil-controls"><label>n<select id="gr-n">'+[2,3,4,5,6,7,8].map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
+    host.innerHTML='<div class="qip-controls"><label>n<select id="gr-n">'+[2,3,4,5,6,7,8].map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
       '<label>'+t("Marked items M","تعداد موارد علامت‌خورده M")+'<input id="gr-m" type="number" min="1" max="7" value="1"></label>'+
       '<label>'+t("Iterations r","تعداد تکرار r")+'<input id="gr-r" type="range" min="0" max="32" value="2"></label></div>'+
-      '<svg viewBox="0 0 340 190" width="100%" role="img" aria-label="'+t("Grover and classical reference probabilities","احتمال گروور و مرجع کلاسیک")+'">'+
+      '<svg class="qip-plot" viewBox="0 0 340 190" width="100%" role="img" aria-label="'+t("Grover and classical reference probabilities","احتمال گروور و مرجع کلاسیک")+'">'+
       '<path d="M30 12V155H325" stroke="currentColor" fill="none"/><path id="gr-quantum" stroke="#147d82" stroke-width="2.5" fill="none"/><path id="gr-classical" stroke="#3985d3" stroke-dasharray="4 3" stroke-width="2" fill="none"/><circle id="gr-point" r="4" fill="#147d82"/>'+
       '<g fill="currentColor" font-size="11"><text x="8" y="16">1</text><text x="8" y="158">0</text><text x="28" y="172">0</text><text x="307" y="172">32</text><text x="175" y="187" text-anchor="middle">r</text></g></svg>'+
-      '<pre dir="ltr" id="gr-state" aria-live="polite"></pre>';
+      '<div class="qip-insight" dir="ltr" style="text-align:center"><span style="color:#147d82">━━ Grover</span> · <span style="color:#3985d3">┄┄ Classical reference</span></div>'+
+      '<pre class="qip-result qip-math-result" dir="ltr" id="gr-state" aria-live="polite"></pre>'+
+      '<p class="qip-insight">'+t("Ideal oracle-query model; the independent classical reference includes one final unverified guess.","مدل ایده‌آل پرس‌وجوی اوراکل؛ مرجع کلاسیک مستقل شامل یک حدس نهایی بررسی‌نشده است.")+'</p>'+
+      '<button class="md-button qip-reset" type="button" id="gr-reset">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';
     const el=id=>document.getElementById("gr-"+id);
     function refresh(){
       const n=Number(el("n").value),m=el("m").valueAsNumber,r=Number(el("r").value);
@@ -35,7 +39,8 @@
         el("state").textContent="N = "+q.N+", M = "+m+", r = "+r+"\nGrover P = "+q.quantum.toFixed(4)+"\nClassical reference P = "+q.classical.toFixed(4)+"\nFirst peak candidate r = "+q.firstPeak;
       }catch(e){["quantum","classical"].forEach(id=>el(id).removeAttribute("d"));el("point").removeAttribute("cx");el("point").removeAttribute("cy");el("state").textContent=t("Enter 1 ≤ M < N.","شرط 1 ≤ M < N را رعایت کنید.");}
     }
-    ["n","m","r"].forEach(id=>el(id).addEventListener("input",refresh));el("n").value="3";refresh();
+    ["n","m","r"].forEach(id=>el(id).addEventListener("input",refresh));function reset(){el("n").value="3";el("m").value="1";el("r").value="2";refresh();}
+    el("reset").addEventListener("click",reset);reset();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
