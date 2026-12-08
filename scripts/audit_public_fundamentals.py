@@ -13,6 +13,7 @@ from playwright.async_api import async_playwright
 DEFAULT_BASE = "https://javad-chaharlang.github.io/quantum-signal-lab"
 LANGUAGES = {"en": ("", "ltr"), "fa": ("/fa", "rtl")}
 VIEWPORTS = (390, 1280)
+EXPECTED_EXAMPLES = (4, 7, 6, 7, 8, 7, 10, 9, 8, 8, 8, 9, 9, 9, 8, 8, 8, 8, 8, 8)
 
 
 async def chapter_check(page, base, language, chapter, width, candidate_css):
@@ -59,6 +60,8 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
             raise ValueError(f"executed notebook unavailable: HTTP {notebook.status}")
         cells = [cell for cell in (await notebook.json())["cells"] if cell["cell_type"] == "code"]
         result["executed_examples"] = len(cells)
+        if len(cells) != EXPECTED_EXAMPLES[chapter - 1]:
+            result["errors"].append("chapter example count differs from the reviewed curriculum")
         if not cells or any(
             cell["execution_count"] is None
             or any(output["output_type"] == "error" for output in cell["outputs"])
@@ -66,12 +69,44 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
         ):
             result["errors"].append("notebook contains no examples, unexecuted cells or errors")
         result["source"] = [cell["source"] for cell in cells]
+        text_outputs = []
+        for cell in cells:
+            chunks = []
+            for output in cell.get("outputs", []):
+                if output["output_type"] == "stream":
+                    text = output.get("text", "")
+                    text = "".join(text) if isinstance(text, list) else text
+                    if text.strip():
+                        chunks.append(f"[{output['name']}]\n{text}")
+                elif output["output_type"] in ("execute_result", "display_data"):
+                    text = output.get("data", {}).get("text/plain", "")
+                    text = "".join(text) if isinstance(text, list) else text
+                    if text.strip():
+                        chunks.append(text)
+            text_outputs.append("\n".join(chunks))
+        result["nonempty_text_outputs"] = sum(bool(text.strip()) for text in text_outputs)
+        if result["nonempty_text_outputs"] != len(cells):
+            result["errors"].append("one or more code examples lack a nonempty actual text output")
         panels = article.locator(".lab-execution")
         panel_ids = await panels.evaluate_all("(els) => els.map(el => el.dataset.example)")
         result["result_panels"] = len(panel_ids)
         if panel_ids != [str(i) for i in range(1, len(cells) + 1)]:
             result["errors"].append("missing or misordered inline result panels")
-        result["interactives"] = await article.locator(".qip-result").count()
+        rendered_outputs = await panels.evaluate_all(
+            "(els) => els.map(el => el.querySelector('pre code')?.textContent || '')"
+        )
+        if [text.strip() for text in rendered_outputs] != [
+            text.strip() for text in text_outputs
+        ]:
+            result["errors"].append("inline results do not match actual notebook text output")
+        interactive = article.locator(".qip-result")
+        result["interactives"] = await interactive.count()
+        if result["interactives"] != EXPECTED_EXAMPLES[chapter - 1]:
+            result["errors"].append("missing or duplicate in-chapter interactive investigations")
+        if await interactive.evaluate_all(
+            "(els) => els.some(el => !el.textContent.trim())"
+        ):
+            result["errors"].append("an interactive result is empty")
         await notebook.dispose()
     except Exception as exc:
         result["errors"].append(str(exc))
