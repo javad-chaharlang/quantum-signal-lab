@@ -40,10 +40,12 @@ const dense=[];
 for(const a of [0,1])for(const b of [0,1]){
     const r=m.dense(a,b);assert.equal(r.index,a+2*b);
     dense.push(r.v);close(r.v.reduce((s,v)=>s+v*v,0),1);
+    for(let i=0;i<4;i++)close(r.p[i],i===a+2*b?1:0);
     const sw=m.swapping(a,b,false);
     close(sw.prob,.25);close(sw.v.reduce((s,v)=>s+v*v,0),1);
     const corrected=m.swapping(a,b,true);
     close(corrected.v[0],Math.SQRT1_2);close(corrected.v[3],Math.SQRT1_2);
+    close(corrected.v[1],0);close(corrected.v[2],0);
 }
 for(let i=0;i<4;i++)for(let j=0;j<4;j++){
     close(dense[i].reduce((s,v,k)=>s+v*dense[j][k],0),i===j?1:0);
