@@ -78,6 +78,12 @@ def check_page(page, url, language, kind):
         expect(state).to_contain_text("|11⟩: (0.7071, 0.0000)")
         page.locator("#cb-reset").click()
         expect(state).to_contain_text("P(00) = 1.0000")
+        expect(page.locator("#cb-probabilities .qip-bar-row").first).to_contain_text("100.0%")
+        for _ in range(12):
+            page.locator("#cb-add").click()
+        scroll = page.locator(".qip-circuit-scroll")
+        assert scroll.evaluate("(el) => el.scrollWidth >= el.clientWidth")
+        page.locator("#cb-reset").click()
     elif kind == "measurement":
         state = page.locator("#me-state")
         expect(state).to_contain_text("p = 0.2500, p_hat = 0.2500")
