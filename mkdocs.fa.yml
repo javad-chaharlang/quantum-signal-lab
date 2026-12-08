@@ -65,6 +65,7 @@ extra_javascript:
   - javascripts/circuit-practical.js
   - javascripts/measurement-practical.js
   - javascripts/information-practical.js
+  - javascripts/protocols-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
