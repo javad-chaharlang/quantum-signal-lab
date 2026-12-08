@@ -434,6 +434,31 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(bell.locator('[data-value="3"]')).to_have_text("0.0%")
             for host in (h, phase, shot, bell):
                 assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                host.locator(".qip-reset").click()
+            # Capture complete experiments, not just the final scrolled viewport.
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in (h, phase, shot, bell):
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename))
+                # Capture a distinct intermediate state with a nontrivial complex phase.
+                phase.locator('[data-field="stage"]').select_option("1")
+                expect(phase.locator("[data-stage-view]")).to_contain_text("0.5000")
+                phase.scroll_into_view_if_needed()
+                page.mouse.move(0, 0)
+                phase.screenshot(
+                    path=str(target / f"{language}-intro-interference-stage1-{width}-{scheme}.png")
+                )
+                phase.locator(".qip-reset").click()
+            body.evaluate(
+                "(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme
+            )
             page.screenshot(path=str(target / f"{language}-intro-practical-{width}.png"))
         if number == 2:
             expect(panels).to_have_count(7)
