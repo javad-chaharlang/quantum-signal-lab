@@ -242,6 +242,8 @@ def check_page(page, url, language, kind):
         page.locator("#ce-mask").select_option("15")
         page.locator("#ce-error").press("Home")
         expect(state).to_contain_text("Observed PSNR = Infinity dB")
+        page.locator("#ce-reset").click()
+        expect(state).to_contain_text("Observed MSE = 50.0000")
     else:
         theta = page.locator("#se-theta")
         phi = page.locator("#se-phi")
