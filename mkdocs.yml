@@ -62,6 +62,7 @@ extra_javascript:
   - javascripts/phenomena-practical.js
   - javascripts/register-practical.js
   - javascripts/gates-practical.js
+  - javascripts/circuit-practical.js
   - javascripts/schmidt-explorer.js
   - javascripts/gate-explorer.js
   - javascripts/circuit-builder.js
