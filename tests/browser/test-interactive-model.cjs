@@ -65,3 +65,22 @@ assert.deepEqual(fidelity(1), [0, 0.5]);
 assert.deepEqual(fidelity(0), [0.5, 1]);
 assert.throws(() => damping(1.1, 1));
 assert.deepEqual(noisePracticalFA.thermal(20, 100, 80), thermal(20, 100, 80));
+
+const {inverse: qecInverse, zne, pec, echo, repetition, steane, logical} =
+  require("../../learning/en/javascripts/qec-practical.js");
+close(qecInverse(0.255, 0.04, 0.1)[1], 0.25);
+assert.equal(qecInverse(0.2, 0.4, 0.6)[1], null);
+assert.ok(qecInverse(0.01, 0.04, 0.1)[1] < 0);
+assert.deepEqual(zne(0), [1, 1, 1]);
+assert.ok(zne(0.1)[2] > zne(0.1)[0]);
+close(pec(0.1)[2], 1.5625);
+assert.deepEqual(pec(0.5), [null, null, null]);
+assert.deepEqual(echo(0.4, 0.4), [0, 0]);
+close(echo(Math.PI, 0)[1], 1);
+for (const mask of [0, 1, 2, 4]) assert.equal(repetition(mask)[2], 0);
+for (const mask of [3, 5, 6, 7]) assert.equal(repetition(mask)[2], 1);
+assert.deepEqual(repetition(2), ["11", 0, 0]);
+assert.deepEqual(steane(3, 3), ["011", "011"]);
+close(logical(0.1)[1], 0.028);
+assert.equal(logical(0.5)[1], 0.5);
+assert.deepEqual(require("../../learning/fa/javascripts/qec-practical.js").repetition(6), repetition(6));
