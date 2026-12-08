@@ -127,6 +127,9 @@ def check_page(page, url, language, kind):
         expect(state).not_to_contain_text("Bob recovered:")
         page.locator("#te-correct").click()
         expect(state).to_contain_text("F = 1.0000")
+        page.locator("#te-reset").click()
+        expect(state).not_to_contain_text("Bob recovered:")
+        expect(page.locator("#te-probabilities .qip-bar-row").first).to_contain_text("75.0%")
     elif kind == "encoding":
         state = page.locator("#ee-state")
         expect(state).to_contain_text("Norm = 5.0000")
