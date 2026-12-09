@@ -197,3 +197,17 @@ assert.throws(() => introV2.comparison("Y"));
   close(g.multi("X",2,60,3,0).p[2],1);
   close(g.interaction("YY",0,90).v[3][1],Math.SQRT1_2);
 }
+
+// Chapter 07: independent X readout and interaction/exchange phase checks.
+{
+  const g = require("../../learning/en/javascripts/gates-practical.js");
+  close(g.xPlus(g.single("I",-1,60)),1);
+  close(g.xPlus(g.single("S",-1,60)),0.5);
+  close(g.xPlus(g.single("T",-1,60)),(1+Math.SQRT1_2)/2);
+  close(g.xPlus(g.single("Z",-1,60)),0);
+  close(g.interaction("XX",0,90).v[3][1],-Math.SQRT1_2);
+  close(g.interaction("YY",0,90).v[3][1],Math.SQRT1_2);
+  close(g.exchange("iSWAP",1).v[2][1],1);
+  close(g.multi("P",15,90,4,7).v[15][1],1);
+  close(g.multi("X",6,60,4,7).p[6],1);
+}

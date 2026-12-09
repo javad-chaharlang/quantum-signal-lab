@@ -40,3 +40,7 @@ At base 274d75553ab91825d533f83c50bf10642e223f8d, chapters 02–04 are merged an
 ## Chapter 07 V2 candidate
 
 Chapters 05 and 06 are merged and published (PR111/112; CI48269030206/48299780864 and site48269030235/48299780513, build/deploy/public-audit all successful). Chapter 07 adds conceptual introductions for ten sections, individual fixed, rotation, controlled and three-qubit gate descriptions, all ten code guides, logical-circuit diagrams and compact input/output amplitude comparisons for nine state-action panels, and screenshot coverage for ten panels in both languages/viewports/schemes. Existing Python examples are unchanged. Candidate requires exact-head tests and actual screenshot review before publication; further independent descriptions of interaction and multiple-control gate families may be refined after review.
+
+### Chapter 07 teaching completeness refinement
+
+Retained the concurrent X-readout and keyboard-return improvements. Added separate phase/U, SWAP/iSWAP, RXX/RYY/RZZ, MCX/MCRY/MCPhase and open-control descriptions, readable display matrices, worked phase-sensitive examples, explicit Z/X readout labels and live degree values for angular controls. X readout is computed for independently prepared output states, not as a simultaneous measurement. Existing Python code is unchanged. Review final browser evidence before merge, including the long multi-control panel on mobile and right-to-left labels.

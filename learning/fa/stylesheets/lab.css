@@ -612,3 +612,7 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 .md-typeset .qip-gt-table p { font-size:.65rem; margin:.25rem 0; }
 .md-typeset [id^="gt-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
 .md-typeset [id^="gt-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
+
+/* Chapter 07: make angular settings and separate measurement bases explicit. */
+.md-typeset .qip-gt-angle { font-variant-numeric:tabular-nums; color:var(--md-default-fg-color); float:inline-end; font-weight:600; direction:ltr; unicode-bidi:isolate; }
+.md-typeset .qip-gt-readout-label { font-weight:600; font-size:.72rem; margin:.4rem 0 .2rem; text-align:start; }
