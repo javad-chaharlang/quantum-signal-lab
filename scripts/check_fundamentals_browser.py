@@ -387,6 +387,17 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         name = f"{language}-ch{slug}-{kind}-{index}-{width}-{scheme}.png"
                         item.screenshot(path=str(target / name), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+            if number == 7:
+                rendered = article.locator('div.arithmatex mjx-container[display="true"]')
+                expect(rendered).to_have_count(4)
+                for scheme in ("default", "slate"):
+                    body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                    for index in range(rendered.count()):
+                        item = rendered.nth(index)
+                        expect(item).to_be_visible()
+                        filename = f"{language}-ch07-equation-{index}-{width}-{scheme}.png"
+                        item.screenshot(path=str(target / filename), style=capture_style)
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             if number == 1:
                 # The four formerly raw display equations must exist as rendered blocks.
                 expect(article.locator("div.arithmatex mjx-container").first).to_be_visible()
@@ -858,11 +869,14 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             fixed.locator(".qip-reset").click()
             rotation = page.locator("#gt-rotation")
             expect(rotation.locator(".qip-result")).to_contain_text("|1⟩: 0.5000")
-            expect(rotation.locator('[data-angle="theta"]')).to_have_text("60°")
-            rotation.locator('[data-field="theta"]').press("End")
-            expect(rotation.locator('[data-angle="theta"]')).to_have_text("360°")
+            theta_slider = rotation.locator('[data-field="theta"]')
+            theta_value = theta_slider.locator("..").locator(".qip-current-value")
+            expect(theta_value).to_have_text("60")
+            theta_slider.press("End")
+            expect(theta_value).to_have_text("360")
             expect(rotation.locator("[data-x-readout]")).to_contain_text("50.0%")
             rotation.locator(".qip-reset").click()
+            expect(theta_value).to_have_text("60")
             euler = page.locator("#gt-euler")
             expect(euler.locator(".qip-result")).to_contain_text("Σ P = 1.0000")
             controlled = page.locator("#gt-controlled")

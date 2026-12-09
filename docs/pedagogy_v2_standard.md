@@ -44,3 +44,7 @@ Chapters 05 and 06 are merged and published (PR111/112; CI48269030206/4829978086
 ### Chapter 07 teaching completeness refinement
 
 Retained the concurrent X-readout and keyboard-return improvements. Added separate phase/U, SWAP/iSWAP, RXX/RYY/RZZ, MCX/MCRY/MCPhase and open-control descriptions, readable display matrices, worked phase-sensitive examples, explicit Z/X readout labels and live degree values for angular controls. X readout is computed for independently prepared output states, not as a simultaneous measurement. Existing Python code is unchanged. Review final browser evidence before merge, including the long multi-control panel on mobile and right-to-left labels.
+
+### Chapter 07 browser regression fix
+
+CI passed at 48fd9411d71280781e86f19a52ad3891eca5e1f2, but site run 48312048802 failed at the existing shared range-readout assertion, before chapter 07 visual checks. The custom angle output caused learning-controls.js to skip its standard readout. Removed the custom output and use the shared readout (degree unit remains in the label). Check the value before adjustment, after End and after Reset. Preserve the existing generic assertion. Added a four-rendered-display-equation assertion and capture for Chapter 07 in both languages/viewports/schemes. Exact-head browser validation remains required.

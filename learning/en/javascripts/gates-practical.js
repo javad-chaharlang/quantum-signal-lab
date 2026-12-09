@@ -61,7 +61,7 @@
     const fmt=v=>Math.abs(v)<1e-10?"0.0000":v.toFixed(4);
     const complex=([a,b])=>fmt(a)+" + ("+fmt(b)+")i";
     const select=(n,label,options,def)=>'<label>'+label+'<select data-field="'+n+'">'+options.map(v=>'<option value="'+v+'"'+(String(v)===String(def)?' selected':'')+'>'+(v===-1?'|+…+⟩':v)+'</option>').join("")+'</select></label>';
-    const angle=(n,label,v)=>'<label>'+label+' <output class="qip-gt-angle" data-angle="'+n+'">'+v+'°</output><input data-field="'+n+'" type="range" min="-360" max="360" value="'+v+'"></label>';
+    const angle=(n,label,v)=>'<label>'+label+'<input data-field="'+n+'" type="range" min="-360" max="360" value="'+v+'"></label>';
     const basis=(n,def)=>select("input",t("Basis index (or plus product)","اندیس پایه (یا حالت ضربی plus)"),[-1,...Array.from({length:2**n},(_,j)=>j)],def);
     const get=(h,n)=>h.querySelector('[data-field="'+n+'"]'),num=(h,n)=>Number(get(h,n).value);
     const gate=(h)=>get(h,"gate").value;
@@ -103,7 +103,7 @@
       const h=document.getElementById(id);if(!h||h.dataset.ready)return;
       h.dataset.ready="1";h.classList.add("qip-panel");
       h.innerHTML='<div class="qip-controls">'+controls+'</div>'+visual+'<pre class="qip-result qip-math-result" dir="ltr" aria-live="polite"></pre><p class="qip-insight" aria-live="polite"></p><button type="button" class="md-button qip-reset">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';
-      function refresh(){h.querySelectorAll("[data-angle]").forEach(el=>{el.textContent=get(h,el.dataset.angle).value+"°";});try{const r=compute(h);h.querySelector(".qip-result").textContent=r[0];h.querySelector(".qip-insight").textContent=r[1];}catch(error){if(!(error instanceof RangeError))throw error;h.querySelectorAll("[data-gate-view],[data-probabilities]").forEach(el=>el.replaceChildren());h.querySelector(".qip-result").textContent="—";h.querySelector(".qip-insight").textContent=t("Invalid parameter; reset the experiment.","پارامتر نامعتبر است؛ آزمایش را بازنشانی کنید.");}}
+      function refresh(){try{const r=compute(h);h.querySelector(".qip-result").textContent=r[0];h.querySelector(".qip-insight").textContent=r[1];}catch(error){if(!(error instanceof RangeError))throw error;h.querySelectorAll("[data-gate-view],[data-probabilities]").forEach(el=>el.replaceChildren());h.querySelector(".qip-result").textContent="—";h.querySelector(".qip-insight").textContent=t("Invalid parameter; reset the experiment.","پارامتر نامعتبر است؛ آزمایش را بازنشانی کنید.");}}
       h.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",refresh));
       h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();
     }
