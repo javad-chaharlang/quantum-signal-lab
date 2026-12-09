@@ -631,6 +631,24 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 if dimensions["scroll"] > dimensions["client"] + 2:
                     page.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
                     raise AssertionError((url, width, dimensions))
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-03-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-03-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in (born, obs, evolution, uncertainty, composite, damping):
+                    host.locator(".qip-reset").click()
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(
+                        path=str(target / filename),
+                        style=".md-header, .md-tabs { visibility: hidden !important; }",
+                    )
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             page.screenshot(path=str(target / f"{language}-mechanics-practical-{width}.png"))
         if number == 4:
             expect(panels).to_have_count(7)

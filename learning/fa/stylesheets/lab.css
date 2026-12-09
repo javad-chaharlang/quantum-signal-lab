@@ -579,5 +579,5 @@ article.md-typeset > p > img[src$="/complex-plane.svg"] { max-inline-size:min(10
 .md-typeset #math-complex [data-dot] { fill:var(--lab-plot-accent); }
 
 /* The floating theme control can intercept the Chapter 2 sliders on upward scroll. */
-body:has(#chapter-02-start) .md-top { display:none !important; }
-#chapter-02-start { scroll-margin-block-start:5rem; }
+body:has(#chapter-02-start, #chapter-03-start) .md-top { display:none !important; }
+#chapter-02-start, #chapter-03-start { scroll-margin-block-start:5rem; }
