@@ -1094,6 +1094,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(holevo.locator(".qip-result")).to_contain_text("χ = 1.0000")
             chsh = page.locator("#qi-chsh")
             expect(chsh.locator(".qip-result")).to_contain_text("CHSH = 2.8284")
+            chsh.locator('[data-field="v"]').fill("0.4")
+            expect(chsh.locator(".qip-result")).to_contain_text("CHSH = 1.9799")
             chsh.locator('[data-field="v"]').press("Home")
             expect(chsh.locator(".qip-result")).to_contain_text("CHSH = 1.4142")
             hosts = (purity, mutual, entropy, distance, helstrom, channel, holevo, chsh)
