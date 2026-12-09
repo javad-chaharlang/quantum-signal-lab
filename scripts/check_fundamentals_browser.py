@@ -763,6 +763,11 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(correlation.locator("[data-ph-view]")).to_contain_text("25.0%")
             expect(clone.locator("[data-ph-view]")).to_contain_text("100.0%")
             expect(kickback.locator("[data-ph-view]")).to_contain_text("−1")
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-05-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-05-start")).to_be_focused()
             body = page.locator("body")
             original_scheme = body.get_attribute("data-md-color-scheme") or "default"
             capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
@@ -770,7 +775,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             for scheme in ("default", "slate"):
                 body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
                 for host in hosts:
-                    host.locator(".qip-reset").click()
+                    reset = host.locator(".qip-reset")
+                    reset.click()
+                    expect(reset).to_have_css("transition-duration", "0s")
                     host.scroll_into_view_if_needed()
                     page.mouse.move(0, 0)
                     assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
