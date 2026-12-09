@@ -36,3 +36,7 @@ Chapter 02: rewrote seven conceptual introductions and worked examples in both l
 ## Chapter 05 V2 candidate
 
 At base 274d75553ab91825d533f83c50bf10642e223f8d, chapters 02–04 are merged and latest push CI48242485832 and site48242485876 including public audit succeeded. This entry does not replace the per-PR historical visual evidence. Chapter 05 adds conceptual introductions and code guides for all eight examples, clarifies the no-cloning proof and X/Z distinction, and adds compact diagrams for coherent return-to-zero, phase and dephasing curves, correlation, desired cloning, both conditional ensembles, SWAP transfer and phase kickback. Existing Python examples are unchanged. Candidate requires exact-head checks and visual inspection of 64 panel captures, scientific/prose review and public deployment.
+
+## Chapter 07 V2 candidate
+
+Chapters 05 and 06 are merged and published (PR111/112; CI48269030206/48299780864 and site48269030235/48299780513, build/deploy/public-audit all successful). Chapter 07 adds conceptual introductions for ten sections, individual fixed, rotation, controlled and three-qubit gate descriptions, all ten code guides, logical-circuit diagrams and compact input/output amplitude comparisons for nine state-action panels, and screenshot coverage for ten panels in both languages/viewports/schemes. Existing Python examples are unchanged. Candidate requires exact-head tests and actual screenshot review before publication; further independent descriptions of interaction and multiple-control gate families may be refined after review.

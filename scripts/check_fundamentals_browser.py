@@ -892,12 +892,22 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 opened,
                 clifford,
             )
-            for host in hosts:
-                dimensions = host.evaluate(
-                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
-                )
-                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
-                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+            expect(fixed.locator(".qip-gt-table tbody tr")).to_have_count(2)
+            expect(opened.locator(".qip-gt-circuit")).to_be_visible()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in hosts:
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 8:
             expect(panels).to_have_count(9)
             expect(panels.first).to_contain_text("Combined operator:")

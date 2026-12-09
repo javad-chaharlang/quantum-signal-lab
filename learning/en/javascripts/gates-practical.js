@@ -66,10 +66,32 @@
     const get=(h,n)=>h.querySelector('[data-field="'+n+'"]'),num=(h,n)=>Number(get(h,n).value);
     const gate=(h)=>get(h,"gate").value;
     const theta=h=>num(h,"theta");
-    const plot='<div data-probabilities dir="ltr"></div>';
+    const plot='<div data-gate-view></div><div data-probabilities dir="ltr"></div>';
+    function circuit(h,n){
+      const g=get(h,"gate")?.value||"X",id=h.id,ys=Array.from({length:n},(_,i)=>22+i*32),last=n-1;
+      const box=(y,label)=>'<rect x="101" y="'+(y-12)+'" width="78" height="24" rx="4" fill="var(--lab-surface)" stroke="currentColor"/><text x="140" y="'+(y+4)+'" text-anchor="middle" fill="currentColor">'+label+'</text>';
+      const dot=(i,open=false)=>'<circle cx="140" cy="'+ys[i]+'" r="4.5" stroke="currentColor" stroke-width="1.5" fill="'+(open?"var(--lab-surface)":"currentColor")+'"/>';
+      const cross=i=>'<path d="M134 '+(ys[i]-6)+'l12 12m0 -12l-12 12" stroke="currentColor" stroke-width="2"/>';
+      const link='<path d="M140 '+ys[0]+'V'+ys[last]+'" stroke="currentColor"/>';
+      let marks="";
+      if(id==="gt-exchange"&&g==="SWAP")marks=link+cross(0)+cross(1);
+      else if(id==="gt-triple"&&g==="CSWAP")marks=link+dot(0)+cross(1)+cross(2);
+      else if(id==="gt-interaction"||id==="gt-exchange"){
+        marks='<rect x="101" y="10" width="78" height="'+(ys[last]+2)+'" rx="4" fill="var(--lab-surface)" stroke="currentColor"/><text x="140" y="'+((ys[0]+ys[last])/2+4)+'" text-anchor="middle" fill="currentColor">'+(id==="gt-interaction"?"R"+g:g)+'</text>';
+      }else if(n>1){
+        const pattern=id==="gt-open"?num(h,"pattern"):2**last-1;marks=link;
+        for(let i=0;i<last;i++)marks+=dot(i,!(pattern&(1<<i)));
+        marks+=box(ys[last],g==="CCX"?"X":g==="CCZ"?"Z":g);
+      }else marks=box(ys[0],g==="Sdg"?"S†":g==="Tdg"?"T†":g);
+      return '<svg class="qip-gt-circuit" viewBox="0 0 280 '+(ys[last]+20)+'" role="img" aria-label="'+t("Selected logical circuit","مدار منطقی انتخاب‌شده")+'"><g font-size="12">'+ys.map((y,i)=>'<text x="8" y="'+(y+4)+'" fill="currentColor">q'+i+'</text><path d="M32 '+y+'H266" stroke="currentColor" opacity=".65"/>').join("")+marks+'</g></svg>';
+    }
+    const compact=([a,b])=>fmt(a)+(Math.abs(b)<1e-10?"":(b<0?" − ":" + ")+fmt(Math.abs(b))+"i");
     function show(h,r){
       const n=Math.log2(r.v.length),out=h.querySelector("[data-probabilities]");
       const active=r.p.map((p,j)=>({p,j})).filter(x=>x.p>1e-12);
+      const before=input(n,num(h,"input")),view=h.querySelector("[data-gate-view]");
+      const rows=r.v.map((v,i)=>({v,i})).filter(({v,i})=>[...v,...before[i]].some(x=>Math.abs(x)>1e-12));
+      view.innerHTML=circuit(h,n)+'<div class="qip-gt-table" dir="ltr"><table><thead><tr><th>'+t("Basis","پایه")+'</th><th>'+t("Input amplitude","دامنه ورودی")+'</th><th>'+t("Output amplitude","دامنه خروجی")+'</th></tr></thead><tbody>'+rows.map(({v,i})=>'<tr><th>'+i.toString(2).padStart(n,"0")+'</th><td>'+compact(before[i])+'</td><td>'+compact(v)+'</td></tr>').join("")+'</tbody></table><p>'+t("Omitted rows are zero in both states: ","ردیف‌های حذف‌شده در هر دو حالت صفرند: ")+(r.v.length-rows.length)+'</p></div>';
       out.innerHTML='<div class="qip-bars">'+active.map(({p,j})=>'<div class="qip-bar-row"><span>'+j.toString(2).padStart(n,"0")+'</span><div class="qip-track"><div style="width:'+Math.min(100,p*100)+'%"></div></div><strong>'+(100*p).toFixed(1)+'%</strong></div>').join("")+'</div>';
       return "Output amplitudes:\n"+active.map(({j})=>"|"+j.toString(2).padStart(n,"0")+"⟩: "+complex(r.v[j])).join("\n")+"\nΣ P = "+fmt(r.p.reduce((a,b)=>a+b,0));
     }
@@ -77,7 +99,7 @@
       const h=document.getElementById(id);if(!h||h.dataset.ready)return;
       h.dataset.ready="1";h.classList.add("qip-panel");
       h.innerHTML='<div class="qip-controls">'+controls+'</div>'+visual+'<pre class="qip-result qip-math-result" dir="ltr" aria-live="polite"></pre><p class="qip-insight" aria-live="polite"></p><button type="button" class="md-button qip-reset">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';
-      function refresh(){const r=compute(h);h.querySelector(".qip-result").textContent=r[0];h.querySelector(".qip-insight").textContent=r[1];}
+      function refresh(){try{const r=compute(h);h.querySelector(".qip-result").textContent=r[0];h.querySelector(".qip-insight").textContent=r[1];}catch(error){if(!(error instanceof RangeError))throw error;h.querySelectorAll("[data-gate-view],[data-probabilities]").forEach(el=>el.replaceChildren());h.querySelector(".qip-result").textContent="—";h.querySelector(".qip-insight").textContent=t("Invalid parameter; reset the experiment.","پارامتر نامعتبر است؛ آزمایش را بازنشانی کنید.");}}
       h.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",refresh));
       h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();
     }
