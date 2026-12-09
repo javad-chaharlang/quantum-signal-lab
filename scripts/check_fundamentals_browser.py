@@ -792,6 +792,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(register.locator(".qip-result")).to_contain_text("j = 9")
             register.locator('[data-field="q"]').select_option("3")
             expect(register.locator(".qip-result")).to_contain_text("j = 17")
+            expect(register.locator(".qip-result")).to_contain_text("(a | w) = 10 | 001")
             register.locator(".qip-reset").click()
             expect(register.locator(".qip-result")).to_contain_text("j = 9")
             bell = page.locator("#mq-bell")
