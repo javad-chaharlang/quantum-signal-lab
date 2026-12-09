@@ -641,7 +641,10 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             for scheme in ("default", "slate"):
                 body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
                 for host in (born, obs, evolution, uncertainty, composite, damping):
-                    host.locator(".qip-reset").click()
+                    reset = host.locator(".qip-reset")
+                    reset.click()
+                    page.mouse.move(0, 0)
+                    expect(reset).to_have_css("transition-duration", "0s")
                     panel_id = host.get_attribute("id")
                     filename = f"{language}-{panel_id}-{width}-{scheme}.png"
                     host.screenshot(
