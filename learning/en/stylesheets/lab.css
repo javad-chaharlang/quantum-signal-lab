@@ -592,3 +592,13 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start) .md-top { disp
   color:var(--lab-surface);
   background:var(--md-default-fg-color);
 }
+
+/* Chapter 05: compact comparison tiles and phase curves. */
+.md-typeset .qip-ph-tile { border:1px solid var(--lab-border); border-radius:.4rem; margin:.4rem 0; padding:.45rem; }
+.md-typeset .qip-ph-tile h4 { font-size:.72rem; margin:0 0 .25rem; }
+.md-typeset .qip-ph-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:.25rem; }
+.md-typeset .qip-ph-grid > div { background:var(--lab-soft); border-radius:.3rem; padding:.25rem; display:grid; text-align:center; font-size:.68rem; overflow-wrap:anywhere; }
+.md-typeset .qip-ph-grid strong { font-variant-numeric:tabular-nums; color:var(--md-default-fg-color); }
+.md-typeset .qip-ph-curve { display:block; width:100%; max-width:19rem; height:auto; margin:.35rem auto; }
+.md-typeset [id^="ph-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
+.md-typeset [id^="ph-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
