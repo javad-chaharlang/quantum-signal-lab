@@ -25,6 +25,10 @@
     const theta=omega*time,c=Math.cos(theta/2),s=Math.sin(theta/2);
     return {theta,c,s,p:s*s};
   }
+  function followRotation(theta, extraDegrees){
+    bound(theta,0,25.2);bound(extraDegrees,-90,90);
+    return Math.sin((theta+rad(extraDegrees))/2)**2;
+  }
   function uncertainty(p,phi){
     const [x,y,z]=bloch(p,phi);
     return {product:Math.sqrt(Math.max(0,1-y*y)*Math.max(0,1-z*z)),lower:Math.abs(x)};
@@ -38,7 +42,7 @@
     const q=p+gamma*(1-p),re=Math.sqrt(1-gamma)*x/2,im=-Math.sqrt(1-gamma)*y/2;
     return {q,re,im,purity:q*q+(1-q)**2+2*(re*re+im*im)};
   }
-  if(typeof module!=="undefined"&&module.exports){module.exports={born,observe,evolve,uncertainty,composite,damping};return;}
+  if(typeof module!=="undefined"&&module.exports){module.exports={born,observe,evolve,followRotation,uncertainty,composite,damping};return;}
   function start(){
     const fa=document.documentElement.lang==="fa",t=(e,f)=>fa?f:e;
     const fmt=v=>Math.abs(v)<1e-10?"0.0000":v.toFixed(4);
@@ -66,11 +70,11 @@
       return ["⟨"+axis+"⟩ = "+fmt(r.mean)+"\nVariance = "+fmt(r.variance),t("The mean need not be an individual measurement result; the Pauli outcomes are ±1.","امید ریاضی الزاماً خروجی منفرد نیست؛ خروجی پائولی ±۱ است.")];
     });
     const plot='<svg class="qip-plot" viewBox="0 0 310 160" role="img" aria-label="'+t("Population versus time","جمعیت بر حسب زمان")+'"><path d="M32 15V130H294 M32 72.5H294" stroke="currentColor" opacity=".35" fill="none"/><path data-curve stroke="#168a98" stroke-width="2.4" fill="none"/><circle data-dot r="4" fill="#168a98" stroke="currentColor"/><g fill="currentColor" font-size="11"><text x="8" y="19">1</text><text x="8" y="134">0</text><text x="32" y="145">0</text><text x="294" y="145" text-anchor="end">6.3</text><text x="163" y="157" text-anchor="middle">t</text><text x="36" y="11">P(1)</text></g></svg>';
-    setup("qm-evolve",range("omega","ω (rad / time)",0,4,.1,2)+range("time","t",0,6.3,.01,.79),plot+bars(["P(0)","P(1)"]),{omega:2,time:.79},h=>{
+    setup("qm-evolve",range("omega","ω (rad / time)",0,4,.1,2)+range("time","t",0,6.3,.01,.79)+select("extra",t("Second X rotation (°)","چرخش دوم حول X (درجه)"),[-90,0,90],0),plot+bars(["P(0)","P(1)","P₂(1)"]),{omega:2,time:.79,extra:0},h=>{
       const w=num(h,"omega"),time=num(h,"time"),r=evolve(w,time),x=v=>32+262*v/6.3,y=v=>130-115*v;
       h.querySelector("[data-curve]").setAttribute("d",Array.from({length:127},(_,i)=>(i?"L":"M")+x(i*.05)+" "+y(evolve(w,Math.min(6.3,i*.05)).p)).join(" "));
-      h.querySelector("[data-dot]").setAttribute("cx",x(time));h.querySelector("[data-dot]").setAttribute("cy",y(r.p));show(h,[1-r.p,r.p]);
-      return ["ωt = "+fmt(r.theta)+" rad\nψ = ("+fmt(r.c)+", −i·"+fmt(r.s)+")\nP(1) = "+fmt(r.p),t("This is exact constant-H unitary evolution; the time coordinate is in consistent arbitrary units.","تحول یکانی دقیق برای هامیلتونی ثابت است؛ زمان بر حسب واحد سازگار دلخواه است.")];
+      h.querySelector("[data-dot]").setAttribute("cx",x(time));h.querySelector("[data-dot]").setAttribute("cy",y(r.p));const after=followRotation(r.theta,num(h,"extra"));show(h,[1-r.p,r.p,after]);
+      return ["ωt = "+fmt(r.theta)+" rad\nψ = ("+fmt(r.c)+", −i·"+fmt(r.s)+")\nP(1) = "+fmt(r.p)+"\nAfter second rotation P(1) = "+fmt(after),t("The curve shows the first evolution. P₂(1) is the probability after both rotations. The second rotation acts on its unmeasured output; there is no intervening readout.","منحنی تحول اول را نشان می‌دهد. P₂(1) احتمال پس از هر دو چرخش است. چرخش دوم روی حالت اندازه‌گیری‌نشده عمل می‌کند؛ میان آن دو خوانش انجام نمی‌شود.")];
     });
     setup("qm-uncertainty",pfield(.5)+phifield(0),bars(["ΔYΔZ","Bound"]),{p:.5,phi:0},h=>{
       const r=uncertainty(num(h,"p"),num(h,"phi"));show(h,[r.product,r.lower]);

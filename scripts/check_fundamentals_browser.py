@@ -607,6 +607,11 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(evolution.locator(".qip-result")).to_contain_text("ωt = 1.5800")
             evolution.locator('[data-field="omega"]').press("Home")
             expect(evolution.locator('[data-value="1"]')).to_have_text("0.0%")
+            evolution.locator('[data-field="extra"]').select_option("90")
+            expect(evolution.locator('[data-value="2"]')).to_have_text("50.0%")
+            expect(evolution.locator('[data-value="1"]')).to_have_text("0.0%")
+            evolution.locator(".qip-reset").click()
+            expect(evolution.locator('[data-field="extra"]')).to_have_value("0")
             uncertainty = page.locator("#qm-uncertainty")
             expect(uncertainty.locator(".qip-result")).to_contain_text("ΔY ΔZ = 1.0000")
             uncertainty.locator('[data-field="p"]').press("End")
@@ -626,6 +631,27 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 if dimensions["scroll"] > dimensions["client"] + 2:
                     page.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
                     raise AssertionError((url, width, dimensions))
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-03-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-03-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in (born, obs, evolution, uncertainty, composite, damping):
+                    reset = host.locator(".qip-reset")
+                    reset.click()
+                    page.mouse.move(0, 0)
+                    expect(reset).to_have_css("transition-duration", "0s")
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(
+                        path=str(target / filename),
+                        style=".md-header, .md-tabs { visibility: hidden !important; }",
+                    )
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             page.screenshot(path=str(target / f"{language}-mechanics-practical-{width}.png"))
         if number == 4:
             expect(panels).to_have_count(7)
