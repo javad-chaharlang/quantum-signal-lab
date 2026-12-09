@@ -27,6 +27,10 @@
   }
   function permute(v,fn){const out=v.map(z);v.forEach((a,j)=>{const [k,p]=fn(j);out[k]=mul(a,p);});return out;}
   function result(v){return {v,p:v.map(([a,b])=>a*a+b*b)};}
+  function xPlus(result){
+    const [[ar,ai],[br,bi]]=result.v;
+    return ((ar+br)**2+(ai+bi)**2)/2;
+  }
   function single(g,i,t,f,l){return result(apply(input(1,i),matrix(g,t,f,l),0));}
   function controlled(g,i,t){return result(apply(input(2,i),matrix(g,t),1,1,1));}
   function exchange(g,i){
@@ -51,7 +55,7 @@
     if(!["H","S","T"].includes(g))throw new RangeError("gate");
     return g==="H"?[0,0,1]:g==="S"?[0,1,0]:[q,q,0];
   }
-  if(typeof module!=="undefined"&&module.exports){module.exports={matrix,single,controlled,exchange,interaction,triple,multi,conjugation};return;}
+  if(typeof module!=="undefined"&&module.exports){module.exports={matrix,single,xPlus,controlled,exchange,interaction,triple,multi,conjugation};return;}
   function start(){
     const fa=document.documentElement.lang==="fa",t=(e,f)=>fa?f:e;
     const fmt=v=>Math.abs(v)<1e-10?"0.0000":v.toFixed(4);
@@ -62,25 +66,51 @@
     const get=(h,n)=>h.querySelector('[data-field="'+n+'"]'),num=(h,n)=>Number(get(h,n).value);
     const gate=(h)=>get(h,"gate").value;
     const theta=h=>num(h,"theta");
-    const plot='<div data-probabilities dir="ltr"></div>';
+    const plot='<div data-gate-view></div><div data-probabilities dir="ltr"></div>';
+    function circuit(h,n){
+      const g=get(h,"gate")?.value||"X",id=h.id,ys=Array.from({length:n},(_,i)=>22+i*32),last=n-1;
+      const box=(y,label)=>'<rect x="101" y="'+(y-12)+'" width="78" height="24" rx="4" fill="var(--lab-surface)" stroke="currentColor"/><text x="140" y="'+(y+4)+'" text-anchor="middle" fill="currentColor">'+label+'</text>';
+      const dot=(i,open=false)=>'<circle cx="140" cy="'+ys[i]+'" r="4.5" stroke="currentColor" stroke-width="1.5" fill="'+(open?"var(--lab-surface)":"currentColor")+'"/>';
+      const cross=i=>'<path d="M134 '+(ys[i]-6)+'l12 12m0 -12l-12 12" stroke="currentColor" stroke-width="2"/>';
+      const link='<path d="M140 '+ys[0]+'V'+ys[last]+'" stroke="currentColor"/>';
+      let marks="";
+      if(id==="gt-exchange"&&g==="SWAP")marks=link+cross(0)+cross(1);
+      else if(id==="gt-triple"&&g==="CSWAP")marks=link+dot(0)+cross(1)+cross(2);
+      else if(id==="gt-interaction"||id==="gt-exchange"){
+        marks='<rect x="101" y="10" width="78" height="'+(ys[last]+2)+'" rx="4" fill="var(--lab-surface)" stroke="currentColor"/><text x="140" y="'+((ys[0]+ys[last])/2+4)+'" text-anchor="middle" fill="currentColor">'+(id==="gt-interaction"?"R"+g:g)+'</text>';
+      }else if(n>1){
+        const pattern=id==="gt-open"?num(h,"pattern"):2**last-1;marks=link;
+        for(let i=0;i<last;i++)marks+=dot(i,!(pattern&(1<<i)));
+        marks+=box(ys[last],g==="CCX"?"X":g==="CCZ"?"Z":g);
+      }else marks=box(ys[0],g==="Sdg"?"S†":g==="Tdg"?"T†":g);
+      return '<svg class="qip-gt-circuit" viewBox="0 0 280 '+(ys[last]+20)+'" role="img" aria-label="'+t("Selected logical circuit","مدار منطقی انتخاب‌شده")+'"><g font-size="12">'+ys.map((y,i)=>'<text x="8" y="'+(y+4)+'" fill="currentColor">q'+i+'</text><path d="M32 '+y+'H266" stroke="currentColor" opacity=".65"/>').join("")+marks+'</g></svg>';
+    }
+    const compact=([a,b])=>fmt(a)+(Math.abs(b)<1e-10?"":(b<0?" − ":" + ")+fmt(Math.abs(b))+"i");
     function show(h,r){
       const n=Math.log2(r.v.length),out=h.querySelector("[data-probabilities]");
       const active=r.p.map((p,j)=>({p,j})).filter(x=>x.p>1e-12);
-      out.innerHTML='<div class="qip-bars">'+active.map(({p,j})=>'<div class="qip-bar-row"><span>'+j.toString(2).padStart(n,"0")+'</span><div class="qip-track"><div style="width:'+Math.min(100,p*100)+'%"></div></div><strong>'+(100*p).toFixed(1)+'%</strong></div>').join("")+'</div>';
+      const before=input(n,num(h,"input")),view=h.querySelector("[data-gate-view]");
+      const rows=r.v.map((v,i)=>({v,i})).filter(({v,i})=>[...v,...before[i]].some(x=>Math.abs(x)>1e-12));
+      view.innerHTML=circuit(h,n)+'<div class="qip-gt-table" dir="ltr"><table><thead><tr><th>'+t("Basis","پایه")+'</th><th>'+t("Input amplitude","دامنه ورودی")+'</th><th>'+t("Output amplitude","دامنه خروجی")+'</th></tr></thead><tbody>'+rows.map(({v,i})=>'<tr><th>'+i.toString(2).padStart(n,"0")+'</th><td>'+compact(before[i])+'</td><td>'+compact(v)+'</td></tr>').join("")+'</tbody></table><p>'+t("Omitted rows are zero in both states: ","ردیف‌های حذف‌شده در هر دو حالت صفرند: ")+(r.v.length-rows.length)+'</p></div>';
+      out.innerHTML='<p class="qip-gt-readout-label">'+t("Z-basis measurement","اندازه‌گیری در پایه Z")+'</p><div class="qip-bars">'+active.map(({p,j})=>'<div class="qip-bar-row"><span>'+j.toString(2).padStart(n,"0")+'</span><div class="qip-track"><div style="width:'+Math.min(100,p*100)+'%"></div></div><strong>'+(100*p).toFixed(1)+'%</strong></div>').join("")+'</div>';
+      if(n===1){
+        const plus=Math.max(0,Math.min(1,xPlus(r))),v=[plus,1-plus];
+        out.innerHTML+='<p class="qip-gt-readout-label">'+t("X-basis prediction (separate preparation)","پیش‌بینی پایه X (آماده‌سازی مستقل)")+'</p><div class="qip-bars" data-x-readout>'+v.map((q,i)=>'<div class="qip-bar-row"><span>'+["+", "−"][i]+'</span><div class="qip-track"><div style="width:'+100*q+'%"></div></div><strong>'+(100*q).toFixed(1)+'%</strong></div>').join("")+'</div>';
+      }
       return "Output amplitudes:\n"+active.map(({j})=>"|"+j.toString(2).padStart(n,"0")+"⟩: "+complex(r.v[j])).join("\n")+"\nΣ P = "+fmt(r.p.reduce((a,b)=>a+b,0));
     }
     function setup(id,controls,visual,defaults,compute){
       const h=document.getElementById(id);if(!h||h.dataset.ready)return;
       h.dataset.ready="1";h.classList.add("qip-panel");
       h.innerHTML='<div class="qip-controls">'+controls+'</div>'+visual+'<pre class="qip-result qip-math-result" dir="ltr" aria-live="polite"></pre><p class="qip-insight" aria-live="polite"></p><button type="button" class="md-button qip-reset">'+t("Reset experiment","بازنشانی آزمایش")+'</button>';
-      function refresh(){const r=compute(h);h.querySelector(".qip-result").textContent=r[0];h.querySelector(".qip-insight").textContent=r[1];}
+      function refresh(){try{const r=compute(h);h.querySelector(".qip-result").textContent=r[0];h.querySelector(".qip-insight").textContent=r[1];}catch(error){if(!(error instanceof RangeError))throw error;h.querySelectorAll("[data-gate-view],[data-probabilities]").forEach(el=>el.replaceChildren());h.querySelector(".qip-result").textContent="—";h.querySelector(".qip-insight").textContent=t("Invalid parameter; reset the experiment.","پارامتر نامعتبر است؛ آزمایش را بازنشانی کنید.");}}
       h.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",refresh));
       h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();
     }
     const gateSelect=(options,def)=>select("gate",t("Gate","گیت"),options,def);
     const unitaryNote=t("The output includes relative phase; probabilities alone cannot distinguish every gate.","خروجی شامل فاز نسبی است؛ احتمال‌ها به تنهایی همه گیت‌ها را متمایز نمی‌کنند.");
     setup("gt-fixed",gateSelect(["I","X","Y","Z","H","S","Sdg","T","Tdg"],"H")+basis(1,0),plot,{gate:"H",input:0},h=>{
-      const g=gate(h),m=matrix(g);return ["U =\n"+m.slice(0,2).map(complex).join(" | ")+"\n"+m.slice(2).map(complex).join(" | ")+"\n"+show(h,single(g,num(h,"input"),60)),unitaryNote];
+      const g=gate(h),m=matrix(g),r=single(g,num(h,"input"),60);return ["U =\n"+m.slice(0,2).map(complex).join(" | ")+"\n"+m.slice(2).map(complex).join(" | ")+"\n"+show(h,r)+"\nP(X+) = "+fmt(xPlus(r)),t("Bars show Z-basis outcomes. X-plus is a prediction for a separate copy of the output.","میله‌ها خروجی‌های پایهٔ Z را نشان می‌دهند. احتمال مثبت X برای نسخه‌ای جداگانه از حالت خروجی است.")];
     });
     setup("gt-rotation",gateSelect(["RX","RY","RZ"],"RY")+angle("theta","θ (°)",60)+basis(1,0),plot,{gate:"RY",theta:60,input:0},h=>[show(h,single(gate(h),num(h,"input"),theta(h))),unitaryNote]);
     setup("gt-euler",gateSelect(["P","U","RZ"],"U")+angle("theta","θ (°)",60)+angle("phi","φ (°)",45)+angle("lambda","λ (°)",-30)+basis(1,-1),plot,{gate:"U",theta:60,phi:45,lambda:-30,input:-1},h=>{

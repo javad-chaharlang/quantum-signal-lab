@@ -387,6 +387,20 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         name = f"{language}-ch{slug}-{kind}-{index}-{width}-{scheme}.png"
                         item.screenshot(path=str(target / name), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+            if number == 7:
+                # The original U matrix plus four new exchange/interaction equations.
+                rendered = article.locator('div.arithmatex mjx-container[display="true"]')
+                expect(rendered).to_have_count(5)
+                for scheme in ("default", "slate"):
+                    body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                    for index in range(rendered.count()):
+                        item = rendered.nth(index)
+                        expect(item).to_be_visible()
+                        filename = f"{language}-ch07-equation-{index}-{width}-{scheme}.png"
+                        item.screenshot(path=str(target / filename), style=capture_style)
+                body.evaluate(
+                    "(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme
+                )
             if number == 1:
                 # The four formerly raw display equations must exist as rendered blocks.
                 expect(article.locator("div.arithmatex mjx-container").first).to_be_visible()
@@ -849,8 +863,23 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(fixed.locator(".qip-result")).to_contain_text("0.7071")
             fixed.locator('[data-field="gate"]').select_option("Y")
             expect(fixed.locator(".qip-result")).to_contain_text("|1⟩: 0.0000 + (1.0000)i")
+            fixed.locator('[data-field="input"]').select_option("-1")
+            fixed.locator('[data-field="gate"]').select_option("T")
+            expect(fixed.locator(".qip-result")).to_contain_text("P(X+) = 0.8536")
+            expect(fixed.locator("[data-x-readout]")).to_contain_text("85.4%")
+            fixed.locator('[data-field="gate"]').select_option("Z")
+            expect(fixed.locator(".qip-result")).to_contain_text("P(X+) = 0.0000")
+            fixed.locator(".qip-reset").click()
             rotation = page.locator("#gt-rotation")
             expect(rotation.locator(".qip-result")).to_contain_text("|1⟩: 0.5000")
+            theta_slider = rotation.locator('[data-field="theta"]')
+            theta_value = theta_slider.locator("..").locator(".qip-current-value")
+            expect(theta_value).to_have_text("60")
+            theta_slider.press("End")
+            expect(theta_value).to_have_text("360")
+            expect(rotation.locator("[data-x-readout]")).to_contain_text("50.0%")
+            rotation.locator(".qip-reset").click()
+            expect(theta_value).to_have_text("60")
             euler = page.locator("#gt-euler")
             expect(euler.locator(".qip-result")).to_contain_text("Σ P = 1.0000")
             controlled = page.locator("#gt-controlled")
@@ -886,12 +915,27 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 opened,
                 clifford,
             )
-            for host in hosts:
-                dimensions = host.evaluate(
-                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
-                )
-                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
-                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+            expect(fixed.locator(".qip-gt-table tbody tr")).to_have_count(2)
+            expect(opened.locator(".qip-gt-circuit")).to_be_visible()
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-07-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-07-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in hosts:
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 8:
             expect(panels).to_have_count(9)
             expect(panels.first).to_contain_text("Combined operator:")

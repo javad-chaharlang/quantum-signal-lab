@@ -36,3 +36,19 @@ Chapter 02: rewrote seven conceptual introductions and worked examples in both l
 ## Chapter 05 V2 candidate
 
 At base 274d75553ab91825d533f83c50bf10642e223f8d, chapters 02–04 are merged and latest push CI48242485832 and site48242485876 including public audit succeeded. This entry does not replace the per-PR historical visual evidence. Chapter 05 adds conceptual introductions and code guides for all eight examples, clarifies the no-cloning proof and X/Z distinction, and adds compact diagrams for coherent return-to-zero, phase and dephasing curves, correlation, desired cloning, both conditional ensembles, SWAP transfer and phase kickback. Existing Python examples are unchanged. Candidate requires exact-head checks and visual inspection of 64 panel captures, scientific/prose review and public deployment.
+
+## Chapter 07 V2 candidate
+
+Chapters 05 and 06 are merged and published (PR111/112; CI48269030206/48299780864 and site48269030235/48299780513, build/deploy/public-audit all successful). Chapter 07 adds conceptual introductions for ten sections, individual fixed, rotation, controlled and three-qubit gate descriptions, all ten code guides, logical-circuit diagrams and compact input/output amplitude comparisons for nine state-action panels, and screenshot coverage for ten panels in both languages/viewports/schemes. Existing Python examples are unchanged. Candidate requires exact-head tests and actual screenshot review before publication; further independent descriptions of interaction and multiple-control gate families may be refined after review.
+
+### Chapter 07 teaching completeness refinement
+
+Retained the concurrent X-readout and keyboard-return improvements. Added separate phase/U, SWAP/iSWAP, RXX/RYY/RZZ, MCX/MCRY/MCPhase and open-control descriptions, readable display matrices, worked phase-sensitive examples, explicit Z/X readout labels and live degree values for angular controls. X readout is computed for independently prepared output states, not as a simultaneous measurement. Existing Python code is unchanged. Review final browser evidence before merge, including the long multi-control panel on mobile and right-to-left labels.
+
+### Chapter 07 browser regression fix
+
+CI passed at 48fd9411d71280781e86f19a52ad3891eca5e1f2, but site run 48312048802 failed at the existing shared range-readout assertion, before chapter 07 visual checks. The custom angle output caused learning-controls.js to skip its standard readout. Removed the custom output and use the shared readout (degree unit remains in the label). Check the value before adjustment, after End and after Reset. Preserve the existing generic assertion. Added a four-rendered-display-equation assertion and capture for Chapter 07 in both languages/viewports/schemes. Exact-head browser validation remains required.
+
+### Chapter 07 equation audit count correction
+
+At head ce721901de5ef278704deb5b5c56054d98d42c8b, CI48315270385 passed. Site48315270292 reached the chapter 07 display-equation count assertion after the shared range-readout assertion and MathJax checks. It observed five display containers rather than the four incorrectly expected. Direct inspection of both chapter source files confirmed the pre-existing U matrix plus four newly added SWAP/iSWAP/RXX/RYY equations, for five display blocks per language. Require exactly five rendered containers, capture all five (40 images across two languages, viewports and schemes), and retain the other assertions. Final exact-head build and visual review remain mandatory.

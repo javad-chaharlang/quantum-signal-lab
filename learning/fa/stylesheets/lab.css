@@ -579,8 +579,8 @@ article.md-typeset > p > img[src$="/complex-plane.svg"] { max-inline-size:min(10
 .md-typeset #math-complex [data-dot] { fill:var(--lab-plot-accent); }
 
 /* The floating theme control can intercept the Chapter 2 sliders on upward scroll. */
-body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-start, #chapter-06-start) .md-top { display:none !important; }
-#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-start, #chapter-06-start { scroll-margin-block-start:5rem; }
+body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-start, #chapter-06-start, #chapter-07-start) .md-top { display:none !important; }
+#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-start, #chapter-06-start, #chapter-07-start { scroll-margin-block-start:5rem; }
 
 /* Keep both text and fill legible when a Chapter 3 or 4 Reset changes state. */
 .md-typeset :is([id^="qm-"], [id^="qb-"], [id^="mq-"]).qip-panel .md-button.qip-reset {
@@ -602,3 +602,16 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 .md-typeset .qip-ph-curve { display:block; width:100%; max-width:19rem; height:auto; margin:.35rem auto; }
 .md-typeset [id^="ph-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
 .md-typeset [id^="ph-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
+
+/* Chapter 07: compact circuit and state comparisons. */
+.md-typeset .qip-gt-circuit { display:block; width:100%; max-width:15rem; height:auto; margin:.45rem auto; }
+.md-typeset .qip-gt-table { max-width:100%; overflow-x:auto; }
+.md-typeset .qip-gt-table table { width:100%; border-collapse:collapse; font-size:.68rem; font-variant-numeric:tabular-nums; }
+.md-typeset .qip-gt-table :is(th,td) { padding:.28rem .3rem; text-align:center; border-bottom:1px solid var(--lab-border); overflow-wrap:anywhere; }
+.md-typeset .qip-gt-table thead { background:var(--lab-soft); }
+.md-typeset .qip-gt-table p { font-size:.65rem; margin:.25rem 0; }
+.md-typeset [id^="gt-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
+.md-typeset [id^="gt-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
+
+/* Chapter 07: make angular settings and separate measurement bases explicit. */
+.md-typeset .qip-gt-readout-label { font-weight:600; font-size:.72rem; margin:.4rem 0 .2rem; text-align:start; }

@@ -178,3 +178,36 @@ assert.throws(() => introV2.comparison("Y"));
   assert.deepEqual(m.kickback(3).signs,[1,-1,-1,1]);
   assert.throws(()=>m.correlation(-1));
 }
+
+// Chapter 07 V2: exact phases and selected control subspaces.
+{
+  const g = require("../../learning/en/javascripts/gates-practical.js");
+  const f = require("../../learning/fa/javascripts/gates-practical.js");
+  for(const name of ["I","X","Y","Z","H","S","Sdg","T","Tdg"]) {
+    for(const i of [-1,0,1]) {
+      const a=g.single(name,i,60);
+      close(a.p.reduce((x,y)=>x+y,0),1);
+      assert.deepEqual(a,f.single(name,i,60));
+    }
+  }
+  close(g.single("Y",0,60).v[1][1],1);
+  close(g.single("Y",1,60).v[0][1],-1);
+  close(g.controlled("X",1,60).p[3],1);
+  close(g.multi("X",2,60,3,2).p[6],1);
+  close(g.multi("X",2,60,3,0).p[2],1);
+  close(g.interaction("YY",0,90).v[3][1],Math.SQRT1_2);
+}
+
+// Chapter 07: independent X readout and interaction/exchange phase checks.
+{
+  const g = require("../../learning/en/javascripts/gates-practical.js");
+  close(g.xPlus(g.single("I",-1,60)),1);
+  close(g.xPlus(g.single("S",-1,60)),0.5);
+  close(g.xPlus(g.single("T",-1,60)),(1+Math.SQRT1_2)/2);
+  close(g.xPlus(g.single("Z",-1,60)),0);
+  close(g.interaction("XX",0,90).v[3][1],-Math.SQRT1_2);
+  close(g.interaction("YY",0,90).v[3][1],Math.SQRT1_2);
+  close(g.exchange("iSWAP",1).v[2][1],1);
+  close(g.multi("P",15,90,4,7).v[15][1],1);
+  close(g.multi("X",6,60,4,7).p[6],1);
+}
