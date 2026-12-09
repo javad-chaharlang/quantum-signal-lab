@@ -46,9 +46,9 @@
       h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();
     }
     const prob=bars(["P(0)","P(1)"]);
-    setup("qb-state",angles(60,90),prob,{theta:60,phi:90},h=>{
-      const s=state(num(h,"theta"),num(h,"phi"));show(h,[s.p[2],1-s.p[2]]);
-      return ["a = "+fmt(s.a)+"\nb = "+fmt(s.br)+" + ("+fmt(s.bi)+")i\nNorm² = "+fmt(s.a*s.a+s.br*s.br+s.bi*s.bi),t("RY sets polar angle; P sets relative phase. Z probabilities depend on θ, not φ.","RY زاویه قطبی و P فاز نسبی را تعیین می‌کند؛ احتمال Z فقط به θ وابسته است.")];
+    setup("qb-state",angles(60,90),bars(["P(Z=0)","P(Z=1)","P(X+)"]),{theta:60,phi:90},h=>{
+      const s=state(num(h,"theta"),num(h,"phi"));show(h,[s.p[2],1-s.p[2],s.p[0]]);
+      return ["a = "+fmt(s.a)+"\nb = "+fmt(s.br)+" + ("+fmt(s.bi)+")i\nNorm² = "+fmt(s.a*s.a+s.br*s.br+s.bi*s.bi),t("RY sets polar angle; P sets relative phase. Z probabilities depend on θ, not φ. The X result is read on a separate copy.","RY زاویه قطبی و P فاز نسبی را تعیین می‌کند؛ احتمال Z فقط به θ وابسته است. خوانش X روی نسخه‌ای جداگانه انجام می‌شود.")];
     });
     setup("qb-phase",range("relative",t("Relative phase φ","فاز نسبی φ"),0,360,1,0)+range("global",t("Global phase γ","فاز کلی γ"),0,360,1,0),bars(["P(X+)","P(Z+)"]),{relative:0,global:0},h=>{
       const s=phase(num(h,"relative"),num(h,"global"));show(h,[s.pX,s.pZ]);
@@ -80,7 +80,7 @@
     });
     setup("qb-mixed",range("r",t("Bloch length r","طول بردار بلاخ r"),0,1,.01,1),bars(["Purity","P(X+)","P(Z+)"]),{r:1},h=>{
       const r=num(h,"r"),s=state(90,0,r);show(h,[s.purity,s.p[0],s.p[2]]);
-      return ["ρ = ½ [[1, "+fmt(r)+"], ["+fmt(r)+", 1]]\nPurity = "+fmt(s.purity),t("This family mixes |+⟩ with I/2. Z statistics stay equal while X coherence changes.","این خانواده مخلوط |+⟩ و I/2 است. آمار Z برابر می‌ماند اما همدوسی X تغییر می‌کند.")];
+      return ["ρ = ½ [[1, "+fmt(r)+"], ["+fmt(r)+", 1]]\nPurity = "+fmt(s.purity),t("Compare X and Z on separate copies. The diagonal stays at ½; varying r changes the off-diagonal entry r/2 and moves P(X+) from 50% to 100%.","خوانش‌های X و Z را روی نسخه‌های جدا مقایسه کنید. قطر ماتریس روی ½ می‌ماند؛ تغییر r درایهٔ خارج از قطر r/2 و احتمال مثبت X را از ۵۰٪ تا ۱۰۰٪ تغییر می‌دهد.")];
     });
     setup("qb-qudit",select("d",t("Dimension d","بعد d"),[2,3,4,5],3)+range("k","k",0,2,1,0),'<div data-qudit dir="ltr"></div>',{d:3,k:0},h=>{
       const d=num(h,"d"),kEl=get(h,"k");kEl.max=d-1;if(Number(kEl.value)>=d)kEl.value=d-1;
