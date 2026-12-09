@@ -75,7 +75,7 @@
     setup("mq-register",select("q",t("Data width","عرض داده"),[1,2,3],2)+range("w",t("Word","کلمه"),0,3,1,1)+range("a",t("Address","آدرس"),0,3,1,2),{q:2,w:1,a:2},(v,field)=>{
       field("w").max=2**v.q-1;v.w=Math.min(v.w,2**v.q-1);field("w").value=v.w;
       const s=register(v.q,v.w,v.a);
-      return {names:[s.bits],p:[1],result:"j = "+s.j+"\n|a,w⟩ = |"+s.bits+"⟩\nDimension = "+s.dimension,insight:t("The data occupies the low-index qubits; the address occupies the high-index qubits.","داده در کیوبیت‌های کم‌ارزش و آدرس در کیوبیت‌های پرارزش قرار دارد.")};
+      return {names:[s.bits],p:[1],result:"j = "+s.j+"\n|a,w⟩ = |"+s.bits+"⟩\n(a | w) = "+s.bits.slice(0,-v.q)+" | "+s.bits.slice(-v.q)+"\nDimension = "+s.dimension,insight:t("The data occupies the low-index qubits; the address occupies the high-index qubits.","داده در کیوبیت‌های کم‌ارزش و آدرس در کیوبیت‌های پرارزش قرار دارد.")};
     });
     setup("mq-bell",select("k",t("State 0=Φ+, 1=Φ−, 2=Ψ+, 3=Ψ−","حالت 0=Φ+, 1=Φ−, 2=Ψ+, 3=Ψ−"),[0,1,2,3],0),{k:0},({k})=>{
       const b=bell(k);return {names:names(2),p:b.p,result:"Amplitudes = ["+b.v.map(fmt).join(", ")+"]\n⟨XX⟩ = "+b.xx+"\n⟨ZZ⟩ = "+b.zz,insight:t("Z readout detects parity but not the relative sign; XX distinguishes the signs.","خوانش Z زوجیت را می‌سنجد، اما علامت نسبی با XX متمایز می‌شود.")};
