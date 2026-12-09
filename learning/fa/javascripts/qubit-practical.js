@@ -46,9 +46,9 @@
       h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();
     }
     const prob=bars(["P(0)","P(1)"]);
-    setup("qb-state",angles(60,90),prob,{theta:60,phi:90},h=>{
-      const s=state(num(h,"theta"),num(h,"phi"));show(h,[s.p[2],1-s.p[2]]);
-      return ["a = "+fmt(s.a)+"\nb = "+fmt(s.br)+" + ("+fmt(s.bi)+")i\nNorm² = "+fmt(s.a*s.a+s.br*s.br+s.bi*s.bi),t("RY sets polar angle; P sets relative phase. Z probabilities depend on θ, not φ.","RY زاویه قطبی و P فاز نسبی را تعیین می‌کند؛ احتمال Z فقط به θ وابسته است.")];
+    setup("qb-state",angles(60,90),bars(["P(Z=0)","P(Z=1)","P(X+)"]),{theta:60,phi:90},h=>{
+      const s=state(num(h,"theta"),num(h,"phi"));show(h,[s.p[2],1-s.p[2],s.p[0]]);
+      return ["a = "+fmt(s.a)+"\nb = "+fmt(s.br)+" + ("+fmt(s.bi)+")i\nNorm² = "+fmt(s.a*s.a+s.br*s.br+s.bi*s.bi),t("RY sets polar angle; P sets relative phase. Z probabilities depend on θ, not φ. The X result is read on a separate copy.","RY زاویه قطبی و P فاز نسبی را تعیین می‌کند؛ احتمال Z فقط به θ وابسته است. خوانش X روی نسخه‌ای جداگانه انجام می‌شود.")];
     });
     setup("qb-phase",range("relative",t("Relative phase φ","فاز نسبی φ"),0,360,1,0)+range("global",t("Global phase γ","فاز کلی γ"),0,360,1,0),bars(["P(X+)","P(Z+)"]),{relative:0,global:0},h=>{
       const s=phase(num(h,"relative"),num(h,"global"));show(h,[s.pX,s.pZ]);
