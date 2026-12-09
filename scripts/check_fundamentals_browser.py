@@ -388,8 +388,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         item.screenshot(path=str(target / name), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             if number == 7:
+                # The original U matrix plus four new exchange/interaction equations.
                 rendered = article.locator('div.arithmatex mjx-container[display="true"]')
-                expect(rendered).to_have_count(4)
+                expect(rendered).to_have_count(5)
                 for scheme in ("default", "slate"):
                     body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
                     for index in range(rendered.count()):

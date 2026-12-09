@@ -48,3 +48,7 @@ Retained the concurrent X-readout and keyboard-return improvements. Added separa
 ### Chapter 07 browser regression fix
 
 CI passed at 48fd9411d71280781e86f19a52ad3891eca5e1f2, but site run 48312048802 failed at the existing shared range-readout assertion, before chapter 07 visual checks. The custom angle output caused learning-controls.js to skip its standard readout. Removed the custom output and use the shared readout (degree unit remains in the label). Check the value before adjustment, after End and after Reset. Preserve the existing generic assertion. Added a four-rendered-display-equation assertion and capture for Chapter 07 in both languages/viewports/schemes. Exact-head browser validation remains required.
+
+### Chapter 07 equation audit count correction
+
+At head ce721901de5ef278704deb5b5c56054d98d42c8b, CI48315270385 passed. Site48315270292 reached the chapter 07 display-equation count assertion after the shared range-readout assertion and MathJax checks. It observed five display containers rather than the four incorrectly expected. Direct inspection of both chapter source files confirmed the pre-existing U matrix plus four newly added SWAP/iSWAP/RXX/RYY equations, for five display blocks per language. Require exactly five rendered containers, capture all five (40 images across two languages, viewports and schemes), and retain the other assertions. Final exact-head build and visual review remain mandatory.
