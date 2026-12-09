@@ -211,3 +211,22 @@ assert.throws(() => introV2.comparison("Y"));
   close(g.multi("P",15,90,4,7).v[15][1],1);
   close(g.multi("X",6,60,4,7).p[6],1);
 }
+
+// Chapter 08 V2: cleanup, nonzero targets, conditional rotations and mixedness.
+{
+  const c = require("../../learning/en/javascripts/circuit-practical.js");
+  const f = require("../../learning/fa/javascripts/circuit-practical.js");
+  for(const a of [0,1]) for(const b of [0,1]) for(const s of [0,1]) for(const k of [0,1]) {
+    const r=c.adder(a,b,s,k,false);
+    assert.equal(r.sum,s^(a^b));
+    assert.equal(r.carry,k^(a&b));
+    assert.deepEqual(r,f.adder(a,b,s,k,false));
+  }
+  for(const stage of [0,1,2,3]) close(c.workspace(stage).p.reduce((x,y)=>x+y,0),1);
+  assert.deepEqual(c.workspace(3).v,[.5,-.5,-.5,.5,0,0,0,0]);
+  close(c.mux(2,90).one,.5);
+  close(c.dynamic(.5,true).xx,1);
+  close(c.dynamic(.5,false).purity,.5);
+  close(c.resetPair(true).coherence,0);
+  assert.throws(()=>c.mux(4,90));
+}
