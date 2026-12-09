@@ -683,6 +683,12 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             mixed = page.locator("#qb-mixed")
             mixed.locator('[data-field="r"]').press("Home")
             expect(mixed.locator(".qip-result")).to_contain_text("Purity = 0.5000")
+            expect(mixed.locator('[data-value="1"]')).to_have_text("50.0%")
+            expect(mixed.locator('[data-value="2"]')).to_have_text("50.0%")
+            mixed.locator('[data-field="r"]').fill("0.5")
+            expect(mixed.locator(".qip-result")).to_contain_text("Purity = 0.6250")
+            expect(mixed.locator('[data-value="1"]')).to_have_text("75.0%")
+            expect(mixed.locator('[data-value="2"]')).to_have_text("50.0%")
             qudit = page.locator("#qb-qudit")
             expect(qudit.locator(".qip-bar-row")).to_have_count(3)
             qudit.locator('[data-field="d"]').select_option("5")
@@ -698,7 +704,26 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
                 )
                 assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
-                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-04-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-04-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in (state, phase, bloch, basis, mixed, qudit, intensity):
+                    reset = host.locator(".qip-reset")
+                    reset.click()
+                    page.mouse.move(0, 0)
+                    expect(reset).to_have_css("transition-duration", "0s")
+                    panel_id = host.get_attribute("id")
+                    host.screenshot(
+                        path=str(target / f"{language}-{panel_id}-{width}-{scheme}.png"),
+                        style=".md-header, .md-tabs { visibility: hidden !important; }",
+                    )
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 5:
             expect(panels).to_have_count(8)
             expect(panels.first).to_contain_text("Uniform amplitudes:")

@@ -579,16 +579,16 @@ article.md-typeset > p > img[src$="/complex-plane.svg"] { max-inline-size:min(10
 .md-typeset #math-complex [data-dot] { fill:var(--lab-plot-accent); }
 
 /* The floating theme control can intercept the Chapter 2 sliders on upward scroll. */
-body:has(#chapter-02-start, #chapter-03-start) .md-top { display:none !important; }
-#chapter-02-start, #chapter-03-start { scroll-margin-block-start:5rem; }
+body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start) .md-top { display:none !important; }
+#chapter-02-start, #chapter-03-start, #chapter-04-start { scroll-margin-block-start:5rem; }
 
-/* Keep both text and fill legible when a Chapter 3 Reset changes state. */
-.md-typeset [id^="qm-"].qip-panel .md-button.qip-reset {
+/* Keep both text and fill legible when a Chapter 3 or 4 Reset changes state. */
+.md-typeset :is([id^="qm-"], [id^="qb-"]).qip-panel .md-button.qip-reset {
   color:var(--md-default-fg-color);
   background:var(--lab-surface);
   transition:none;
 }
-.md-typeset [id^="qm-"].qip-panel .md-button.qip-reset:hover {
+.md-typeset :is([id^="qm-"], [id^="qb-"]).qip-panel .md-button.qip-reset:hover {
   color:var(--lab-surface);
   background:var(--md-default-fg-color);
 }
