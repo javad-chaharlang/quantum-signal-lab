@@ -984,6 +984,11 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(dynamic.locator(".qip-cd-density span").nth(3)).to_have_text("0.5000")
             expect(reset.locator(".qip-cd-density span").nth(3)).to_have_text("0.5000")
             expect(compose.locator(".qip-cd-circuit")).to_be_visible()
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-08-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-08-start")).to_be_focused()
             body = page.locator("body")
             original_scheme = body.get_attribute("data-md-color-scheme") or "default"
             capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
