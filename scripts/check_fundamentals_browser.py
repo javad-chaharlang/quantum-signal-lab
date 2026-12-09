@@ -894,6 +894,11 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             )
             expect(fixed.locator(".qip-gt-table tbody tr")).to_have_count(2)
             expect(opened.locator(".qip-gt-circuit")).to_be_visible()
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-07-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-07-start")).to_be_focused()
             body = page.locator("body")
             original_scheme = body.get_attribute("data-md-color-scheme") or "default"
             capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
