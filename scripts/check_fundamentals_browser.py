@@ -397,7 +397,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         expect(item).to_be_visible()
                         filename = f"{language}-ch07-equation-{index}-{width}-{scheme}.png"
                         item.screenshot(path=str(target / filename), style=capture_style)
-                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+                body.evaluate(
+                    "(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme
+                )
             if number == 1:
                 # The four formerly raw display equations must exist as rendered blocks.
                 expect(article.locator("div.arithmatex mjx-container").first).to_be_visible()
