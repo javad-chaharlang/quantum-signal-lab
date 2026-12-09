@@ -52,3 +52,7 @@ CI passed at 48fd9411d71280781e86f19a52ad3891eca5e1f2, but site run 48312048802 
 ### Chapter 07 equation audit count correction
 
 At head ce721901de5ef278704deb5b5c56054d98d42c8b, CI48315270385 passed. Site48315270292 reached the chapter 07 display-equation count assertion after the shared range-readout assertion and MathJax checks. It observed five display containers rather than the four incorrectly expected. Direct inspection of both chapter source files confirmed the pre-existing U matrix plus four newly added SWAP/iSWAP/RXX/RYY equations, for five display blocks per language. Require exactly five rendered containers, capture all five (40 images across two languages, viewports and schemes), and retain the other assertions. Final exact-head build and visual review remain mandatory.
+
+## Chapter 08 V2 continuation
+
+Chapter 07 merged at 791e70e9caa865e9e9b2a6f846eb2a69b96841dd; CI48331387150 and site48331387001 build/deploy/public-audit succeeded. Chapter 08 PR114 retains its concurrent circuit-order comparison and all nine Python blocks. Added conceptual introductions for sections 2–9, eight additional code guides, explicit reset-channel explanation, compact circuit and signed-amplitude views, input/target comparisons, density matrices for dynamic control/reset and resource counts. Added boundary tests and 72 panel screenshot captures across languages, viewports and schemes. Candidate requires exact-head tests, visual review and public deployment. The small analytical panels are not hardware simulators.
