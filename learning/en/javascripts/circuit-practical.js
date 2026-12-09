@@ -3,9 +3,9 @@
   "use strict";
   const bound=(x,a,b)=>{if(!Number.isFinite(x)||x<a||x>b)throw new RangeError("parameter");return x;};
   const integer=(x,a,b)=>{bound(x,a,b);if(!Number.isInteger(x))throw new RangeError("integer");return x;};
-  function sequence(word,input,invert){
-    if(!["HZH","XH","HX"].includes(word)||![0,1].includes(input)||typeof invert!=="boolean")throw new RangeError("sequence");
-    let v=[1-input,input];const gates=[...word,...(invert?[...word].reverse():[])];
+  function sequence(word,input,invert,sameOrder=false){
+    if(!["HZH","XH","HX"].includes(word)||![0,1].includes(input)||(typeof invert!=="boolean"||typeof sameOrder!=="boolean"))throw new RangeError("sequence");
+    let v=[1-input,input];const gates=[...word,...(invert?(sameOrder?[...word]:[...word].reverse()):[])];
     for(const g of gates){const [a,b]=v;v=g==="H"?[(a+b)*Math.SQRT1_2,(a-b)*Math.SQRT1_2]:g==="X"?[b,a]:[a,-b];}
     return {v,p:v.map(x=>x*x),gates};
   }
@@ -60,8 +60,8 @@
       h.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",refresh));
       h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();
     }
-    setup("cd-compose",select("word",t("Gate sequence","توالی گیت"),["HZH","XH","HX"],"HZH")+bit("input",0)+select("inverse",t("Append inverse (0/1)","افزودن معکوس (۰/۱)"),[0,1],0),plot,{word:"HZH",input:0,inverse:0},h=>{
-      const r=sequence(get(h,"word").value,num(h,"input"),!!num(h,"inverse"));show(h,r.p,bits(1));
+    setup("cd-compose",select("word",t("Gate sequence","توالی گیت"),["HZH","XH","HX"],"HZH")+bit("input",0)+select("inverse",t("Append: 0 none, 1 inverse, 2 same order (wrong)","افزودن: ۰ هیچ، ۱ معکوس، ۲ همان ترتیب (نادرست)"),[0,1,2],0),plot,{word:"HZH",input:0,inverse:0},h=>{
+      const r=sequence(get(h,"word").value,num(h,"input"),!!num(h,"inverse"),num(h,"inverse")===2);show(h,r.p,bits(1));
       return ["Circuit order: "+r.gates.join(" → ")+"\nAmplitudes = ["+r.v.map(fmt).join(", ")+"]",t("Matrix multiplication is in reverse circuit order. H, X and Z are self-adjoint.","ضرب ماتریسی به ترتیب معکوس مدار است. H، X و Z خودمزدوج‌اند.")];
     });
     setup("cd-adder",bit("a",1)+bit("b",1)+bit("s",0)+bit("c",0)+select("undo",t("After inverse (0/1)","پس از معکوس (۰/۱)"),[0,1],0),"",{a:1,b:1,s:0,c:0,undo:0},h=>{
