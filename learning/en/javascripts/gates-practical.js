@@ -27,6 +27,10 @@
   }
   function permute(v,fn){const out=v.map(z);v.forEach((a,j)=>{const [k,p]=fn(j);out[k]=mul(a,p);});return out;}
   function result(v){return {v,p:v.map(([a,b])=>a*a+b*b)};}
+  function xPlus(result){
+    const [[ar,ai],[br,bi]]=result.v;
+    return ((ar+br)**2+(ai+bi)**2)/2;
+  }
   function single(g,i,t,f,l){return result(apply(input(1,i),matrix(g,t,f,l),0));}
   function controlled(g,i,t){return result(apply(input(2,i),matrix(g,t),1,1,1));}
   function exchange(g,i){
@@ -51,7 +55,7 @@
     if(!["H","S","T"].includes(g))throw new RangeError("gate");
     return g==="H"?[0,0,1]:g==="S"?[0,1,0]:[q,q,0];
   }
-  if(typeof module!=="undefined"&&module.exports){module.exports={matrix,single,controlled,exchange,interaction,triple,multi,conjugation};return;}
+  if(typeof module!=="undefined"&&module.exports){module.exports={matrix,single,xPlus,controlled,exchange,interaction,triple,multi,conjugation};return;}
   function start(){
     const fa=document.documentElement.lang==="fa",t=(e,f)=>fa?f:e;
     const fmt=v=>Math.abs(v)<1e-10?"0.0000":v.toFixed(4);
@@ -80,7 +84,7 @@
     const gateSelect=(options,def)=>select("gate",t("Gate","گیت"),options,def);
     const unitaryNote=t("The output includes relative phase; probabilities alone cannot distinguish every gate.","خروجی شامل فاز نسبی است؛ احتمال‌ها به تنهایی همه گیت‌ها را متمایز نمی‌کنند.");
     setup("gt-fixed",gateSelect(["I","X","Y","Z","H","S","Sdg","T","Tdg"],"H")+basis(1,0),plot,{gate:"H",input:0},h=>{
-      const g=gate(h),m=matrix(g);return ["U =\n"+m.slice(0,2).map(complex).join(" | ")+"\n"+m.slice(2).map(complex).join(" | ")+"\n"+show(h,single(g,num(h,"input"),60)),unitaryNote];
+      const g=gate(h),m=matrix(g),r=single(g,num(h,"input"),60);return ["U =\n"+m.slice(0,2).map(complex).join(" | ")+"\n"+m.slice(2).map(complex).join(" | ")+"\n"+show(h,r)+"\nP(X+) = "+fmt(xPlus(r)),t("Bars show Z-basis outcomes. X-plus is a prediction for a separate copy of the output.","میله‌ها خروجی‌های پایهٔ Z را نشان می‌دهند. احتمال مثبت X برای نسخه‌ای جداگانه از حالت خروجی است.")];
     });
     setup("gt-rotation",gateSelect(["RX","RY","RZ"],"RY")+angle("theta","θ (°)",60)+basis(1,0),plot,{gate:"RY",theta:60,input:0},h=>[show(h,single(gate(h),num(h,"input"),theta(h))),unitaryNote]);
     setup("gt-euler",gateSelect(["P","U","RZ"],"U")+angle("theta","θ (°)",60)+angle("phi","φ (°)",45)+angle("lambda","λ (°)",-30)+basis(1,-1),plot,{gate:"U",theta:60,phi:45,lambda:-30,input:-1},h=>{
