@@ -162,3 +162,19 @@ assert.throws(() => introV2.comparison("Y"));
   close(m.svd(3,1,2).error,0);
   assert.throws(()=>m.svd(1,3,3));
 }
+
+// Chapter 05 V2: compare both bases, desired cloning and conditional branches.
+{
+  const m = require("../../learning/en/javascripts/phenomena-practical.js");
+  const f = require("../../learning/fa/javascripts/phenomena-practical.js");
+  assert.deepEqual(m.correlation(0).x,[.25,.25,.25,.25]);
+  assert.deepEqual(m.correlation(1).x,[.5,0,0,.5]);
+  for(const theta of [0,45,90,135,180]) {
+    const c=m.cloning(theta),s=m.signalling(theta);
+    close(c.desired.reduce((a,b)=>a+b,0),1);
+    close((s.conditional[0]+s.other[0])/2,.5);
+    assert.deepEqual(c,f.cloning(theta));
+  }
+  assert.deepEqual(m.kickback(3).signs,[1,-1,-1,1]);
+  assert.throws(()=>m.correlation(-1));
+}

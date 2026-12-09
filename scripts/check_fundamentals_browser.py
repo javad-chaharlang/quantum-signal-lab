@@ -760,12 +760,31 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             kickback = page.locator("#ph-kickback")
             kickback.locator('[data-field="mask"]').select_option("1")
             expect(kickback.locator('[data-value="1"]')).to_have_text("100.0%")
-            for host in (uniform, phase, correlation, coherence, clone, signal, transfer, kickback):
-                dimensions = host.evaluate(
-                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
-                )
-                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
-                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+            expect(correlation.locator("[data-ph-view]")).to_contain_text("25.0%")
+            expect(clone.locator("[data-ph-view]")).to_contain_text("100.0%")
+            expect(kickback.locator("[data-ph-view]")).to_contain_text("−1")
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-05-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-05-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            hosts = (uniform, phase, correlation, coherence, clone, signal, transfer, kickback)
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in hosts:
+                    reset = host.locator(".qip-reset")
+                    reset.click()
+                    expect(reset).to_have_css("transition-duration", "0s")
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 6:
             expect(panels).to_have_count(7)
             expect(panels.first).to_contain_text("Basis index:")
