@@ -354,7 +354,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15):
+        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -497,6 +497,97 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
                     panel_id = host.get_attribute("id")
                     filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+        if number == 16:
+            expect(panels).to_have_count(8)
+            hosts = {
+                key: page.locator(f"#nc-{key}")
+                for key in (
+                    "pauli",
+                    "depolarize",
+                    "damping",
+                    "thermal",
+                    "readout",
+                    "coherent",
+                    "leakage",
+                    "fidelity",
+                )
+            }
+
+            def result(key, value, hosts=hosts):
+                expect(hosts[key].locator(".qip-result")).to_contain_text(value)
+
+            def slider(key, index=0, hosts=hosts):
+                return hosts[key].locator('input[type="range"]').nth(index)
+
+            result("pauli", "2 Re ρ₀₁ (Z) = 0.6000")
+            slider("pauli").press("End")
+            result("pauli", "2 Re ρ₀₁ (Z) = -1.0000")
+            slider("depolarize").press("End")
+            result("depolarize", "P(X,Y,Z) = 0.7500")
+            result("depolarize", "Bloch scale = 0.0000")
+            result("damping", "ρ₁₁ = 0.3500")
+            result("damping", "Re ρ₀₁ = 0.2510")
+            slider("damping", 1).press("Home")
+            result("damping", "Re ρ₀₁ = 0.0000")
+            result("thermal", "Pₑ = 0.8187")
+            result("thermal", "C/C₀ = 0.7788")
+            slider("thermal", 2).press("End")
+            result("thermal", "T₂")
+            expect(hosts["thermal"].locator(".qip-bar-row")).to_have_count(0)
+            hosts["thermal"].locator(".qip-reset").click()
+            result("thermal", "C/C₀ = 0.7788")
+            result("readout", "Q(1) = 0.3700")
+            slider("readout").press("Home")
+            result("readout", "Q(1) = 0.0300")
+            slider("readout").press("End")
+            result("readout", "Q(1) = 0.8800")
+            result("coherent", "P₍coh₎ = 0.2298")
+            result("coherent", "P₍stoch₎ = 0.0244")
+            slider("coherent", 1).press("Home")
+            result("coherent", "P₍coh₎ = 0.0000")
+            result("coherent", "P₍stoch₎ = 0.0000")
+            result("leakage", "P(leak) = 0.0395")
+            result("leakage", "P(computational) = 0.9605")
+            survival_label = hosts["leakage"].locator(".qip-bar-row > span").last
+            assert survival_label.evaluate("""el => {
+                const text = document.createRange();
+                text.selectNodeContents(el);
+                return text.getClientRects().length === 1
+                    && text.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1;
+            }"""), url
+            noise_figure = page.locator('article img[src$="noise-channels.svg"]')
+            expect(noise_figure).to_have_count(1)
+            figure_response = page.request.get(noise_figure.evaluate("img => img.src"))
+            assert figure_response.ok, url
+            figure_source = figure_response.text()
+            if language == "fa":
+                for label in ("میرایی دامنه", "میرایی فاز", "دپلاریزاسیون", 'xml:lang="fa"'):
+                    assert label in figure_source, (url, label)
+                assert "Amplitude damping" not in figure_source, url
+                assert "\u2066|+⟩\u2069" in hosts["damping"].locator(".qip-insight").inner_text()
+            else:
+                assert "Amplitude damping" in figure_source, url
+            result("fidelity", "F (squared)* = 0.9330")
+            slider("fidelity").press("End")
+            result("fidelity", "F (squared)* = 0.5000")
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-16-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-16-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for key, host in hosts.items():
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    filename = f"{language}-nc-{key}-{width}-{scheme}.png"
                     host.screenshot(path=str(target / filename), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 1:
