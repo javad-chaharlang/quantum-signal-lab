@@ -15,14 +15,14 @@ LANGUAGES = {"en": ("", "ltr"), "fa": ("/fa", "rtl")}
 VIEWPORTS = (390, 1280)
 MOBILE_PROSE_MAX_WIDTH = 640  # Matches the 40rem media query at the default font size.
 PROSE_AUDIT_JS = """
-    (article, {alignment, direction}) => {
+    (article, {alignment, lastAlignment, direction}) => {
         const paragraphs = [...article.querySelectorAll(
             ":scope > p:not(:has(> img:only-child)), :scope > blockquote p"
         )];
         const mismatched = paragraphs.flatMap(p => {
             const style = getComputedStyle(p);
             if (style.textAlign === alignment &&
-                style.textAlignLast === "start" &&
+                style.textAlignLast === lastAlignment &&
                 style.direction === direction) return [];
             return [{
                 align: style.textAlign,
@@ -111,16 +111,19 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
         if math["errors"] or math["raw"] or not math["rtl"]:
             result["errors"].append(f"mathematical typesetting error: {math}")
         alignment = "start" if width <= MOBILE_PROSE_MAX_WIDTH else "justify"
+        last_alignment = "start" if width <= MOBILE_PROSE_MAX_WIDTH else "auto"
         prose = await article.evaluate(
-            PROSE_AUDIT_JS, {"alignment": alignment, "direction": direction}
+            PROSE_AUDIT_JS,
+            {"alignment": alignment, "lastAlignment": last_alignment, "direction": direction},
         )
         result["prose_paragraphs"] = prose["count"]
         result["prose_expected_alignment"] = alignment
+        result["prose_expected_last_alignment"] = last_alignment
         if not prose["count"]:
             result["errors"].append("chapter has no prose paragraphs")
         if prose["mismatched"]:
             result["errors"].append(
-                f"prose expected {alignment}/{direction} with a start-aligned last line: "
+                f"prose expected {alignment}/{direction} with last-line {last_alignment}: "
                 f"{prose['mismatched']}"
             )
         if await article.evaluate("""
