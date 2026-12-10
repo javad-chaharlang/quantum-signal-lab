@@ -658,3 +658,15 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 /* Chapter 15: readable reset action in both color schemes. */
 .md-typeset [id^="hw-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
 .md-typeset [id^="hw-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
+
+
+/* Mobile prose: avoid stretched word spaces around inline mathematics.
+   Keep figures centered and preserve justified reading on wider screens. */
+@media (max-width: 40rem) {
+  article.md-typeset > p:not(:has(> img:only-child)),
+  article.md-typeset > blockquote p {
+    text-align: start;
+    text-align-last: start;
+    text-justify: auto;
+  }
+}
