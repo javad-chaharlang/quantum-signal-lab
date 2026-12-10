@@ -369,7 +369,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             prose = article.locator(":scope > p").first
             expected_alignment = "start" if width <= 640 else "justify"
             expect(prose).to_have_css("text-align", expected_alignment)
-            expect(prose).to_have_css("text-align-last", expected_alignment)
+            expect(prose).to_have_css("text-align-last", "start")
             # Preserve visual evidence of prose, tables and instructional diagrams.
             # Do not hide or alter actual content; hide fixed navigation only in captures.
             capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
