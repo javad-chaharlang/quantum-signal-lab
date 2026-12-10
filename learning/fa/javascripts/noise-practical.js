@@ -41,7 +41,7 @@
     const rate = (name, initial) => [name, 0, 1, 0.01, initial];
     const config = [
       ["pauli", [rate("p", 0.2)], ["P(1 | X)", "2 Re ρ₀₁ (Z)"], pauli,
-        t("Compare separate inputs: |0⟩ for X noise and |+⟩ for Z noise.", "ورودی‌ها متفاوت‌اند: |0⟩ برای نویز X و |+⟩ برای نویز Z.")],
+        t("Separate inputs: |0⟩ for X noise and |+⟩ for Z noise. The bar shows magnitude; use the signed value for coherence.", "ورودی‌ها متفاوت‌اند: |0⟩ برای نویز X و |+⟩ برای نویز Z. میله اندازه را نشان می‌دهد؛ برای همدوسی علامت عدد را بخوانید.")],
       ["depolarize", [rate("λ", 0.3)], ["Bloch scale", "P(X,Y,Z)"], depolarize,
         t("This λ is the mixing coefficient, not the total nonidentity Pauli probability.", "λ ضریب اختلاط است، نه احتمال کلی پائولی غیربدیهی.")],
       ["damping", [rate("γ", 0.3), rate("η", 0.6)], ["ρ₁₁", "Re ρ₀₁"], damping,
