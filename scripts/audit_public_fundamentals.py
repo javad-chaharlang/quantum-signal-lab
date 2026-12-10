@@ -111,7 +111,7 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
         if math["errors"] or math["raw"] or not math["rtl"]:
             result["errors"].append(f"mathematical typesetting error: {math}")
         alignment = "start" if width <= MOBILE_PROSE_MAX_WIDTH else "justify"
-        last_alignment = "start" if width <= MOBILE_PROSE_MAX_WIDTH else "auto"
+        last_alignment = "start"  # Global editorial typography keeps the final line start-aligned.
         prose = await article.evaluate(
             PROSE_AUDIT_JS,
             {"alignment": alignment, "lastAlignment": last_alignment, "direction": direction},
