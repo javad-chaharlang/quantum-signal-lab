@@ -1,5 +1,6 @@
 """Exercise the published fundamentals controls in a real Chromium browser."""
 
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -353,7 +354,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12):
+        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -1261,6 +1262,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(grover.locator(".qip-result")).to_contain_text("P(good) = 0.9453")
             grover.locator('[data-field="r"]').press("Home")
             expect(grover.locator(".qip-result")).to_contain_text("P(good) = 0.1250")
+            grover.locator('[data-field="r"]').fill("1")
+            expect(grover.locator(".qip-result")).to_contain_text(re.compile(r"P\(good\) = 0\.781[23]"))
             qft = page.locator("#alg-qft")
             expect(qft.locator(".qip-bar-row")).to_have_count(8)
             qft.locator('[data-field="inverse"]').select_option("1")
@@ -1277,12 +1280,25 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             qae.locator('[data-field="a"]').press("Home")
             expect(qae.locator(".qip-result")).to_contain_text("Mapped estimate = 0.0000")
             hosts = (deutsch, dj, bv, simon, grover, qft, qpe, shor, qae)
-            for host in hosts:
-                dimensions = host.evaluate(
-                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
-                )
-                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
-                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-13-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-13-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in hosts:
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 14:
             expect(panels).to_have_count(9)
             expect(panels.first).to_contain_text("Optimized energy:")
