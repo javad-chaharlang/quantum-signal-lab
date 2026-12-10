@@ -550,6 +550,25 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             result("coherent", "P₍stoch₎ = 0.0000")
             result("leakage", "P(leak) = 0.0395")
             result("leakage", "P(computational) = 0.9605")
+            survival_label = hosts["leakage"].locator(".qip-bar-row > span").last
+            assert survival_label.evaluate("""el => {
+                const text = document.createRange();
+                text.selectNodeContents(el);
+                return text.getClientRects().length === 1
+                    && text.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1;
+            }"""), url
+            noise_figure = page.locator('article img[src$="noise-channels.svg"]')
+            expect(noise_figure).to_have_count(1)
+            figure_response = page.request.get(noise_figure.evaluate("img => img.src"))
+            assert figure_response.ok, url
+            figure_source = figure_response.text()
+            if language == "fa":
+                for label in ("میرایی دامنه", "میرایی فاز", "دپلاریزاسیون", 'xml:lang="fa"'):
+                    assert label in figure_source, (url, label)
+                assert "Amplitude damping" not in figure_source, url
+                assert "\u2066|+⟩\u2069" in hosts["damping"].locator(".qip-insight").inner_text()
+            else:
+                assert "Amplitude damping" in figure_source, url
             result("fidelity", "F (squared)* = 0.9330")
             slider("fidelity").press("End")
             result("fidelity", "F (squared)* = 0.5000")

@@ -41,11 +41,11 @@
     const rate = (name, initial) => [name, 0, 1, 0.01, initial];
     const config = [
       ["pauli", [rate("p", 0.2)], ["P(1 | X)", "2 Re ρ₀₁ (Z)"], pauli,
-        t("Separate inputs: |0⟩ for X noise and |+⟩ for Z noise. The bar shows magnitude; use the signed value for coherence.", "ورودی‌ها متفاوت‌اند: |0⟩ برای نویز X و |+⟩ برای نویز Z. میله اندازه را نشان می‌دهد؛ برای همدوسی علامت عدد را بخوانید.")],
+        t("Separate inputs: |0⟩ for X noise and |+⟩ for Z noise. The bar shows magnitude; use the signed value for coherence.", "ورودی‌ها متفاوت‌اند: \u2066|0⟩\u2069 برای نویز X و \u2066|+⟩\u2069 برای نویز Z. میله اندازه را نشان می‌دهد؛ برای همدوسی علامت عدد را بخوانید.")],
       ["depolarize", [rate("λ", 0.3)], ["Bloch scale", "P(X,Y,Z)"], depolarize,
         t("This λ is the mixing coefficient, not the total nonidentity Pauli probability.", "λ ضریب اختلاط است، نه احتمال کلی پائولی غیربدیهی.")],
       ["damping", [rate("γ", 0.3), rate("η", 0.6)], ["ρ₁₁", "Re ρ₀₁"], damping,
-        t("For |+⟩, amplitude damping changes population; phase damping changes coherence.", "برای |+⟩، افت دامنه جمعیت و افت فاز همدوسی را تغییر می‌دهد.")],
+        t("For |+⟩, amplitude damping changes population; phase damping changes coherence.", "برای \u2066|+⟩\u2069، افت دامنه جمعیت و افت فاز همدوسی را تغییر می‌دهد.")],
       ["thermal", [[t("Time (µs)", "زمان (µs)"), 0, 200, 5, 20], ["T₁ (µs)", 25, 150, 5, 100], ["T₂ (µs)", 10, 300, 5, 80]],
         ["Pₑ", "C/C₀"], thermal,
         t("Zero equilibrium excitation. Survival and relative coherence use different initial states.", "برانگیختگی تعادلی صفر است؛ بقا و همدوسی نسبی برای دو حالت اولیهٔ متفاوت‌اند.")],
@@ -57,7 +57,7 @@
       ["leakage", [["θ (rad)", 0, 1.6, 0.01, 0.2]], ["P(leak)", "P(computational)"], leakage,
         t("Do not renormalize away leaked population.", "جمعیت نشت‌کرده را با بهنجارسازی پنهان نکنید.")],
       ["fidelity", [rate("γ", 0.25)], ["ρ₁₁", "F (squared)*"], fidelity,
-        t("*Squared-overlap convention: the Qiskit state_fidelity value against ideal |+⟩. Not reconstruction MSE.", "*قرارداد مربع همپوشانی: مقدار Qiskit در مقایسه با |+⟩ ایده‌آل؛ نه MSE بازسازی.")],
+        t("*Squared-overlap convention: the Qiskit state_fidelity value against ideal |+⟩. Not reconstruction MSE.", "*قرارداد مربع همپوشانی: مقدار Qiskit در مقایسه با \u2066|+⟩\u2069 ایده‌آل؛ نه MSE بازسازی.")],
     ];
     config.forEach(([id, fields, labels, model, note]) => {
       const host = document.getElementById("nc-" + id);

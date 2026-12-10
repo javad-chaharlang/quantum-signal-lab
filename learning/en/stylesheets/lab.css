@@ -674,3 +674,6 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 .md-typeset [id^="nc-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
 .md-typeset [id^="nc-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
 .md-typeset [id^="nc-"] .qip-bar-row { grid-template-columns: minmax(4.5rem, 24%) minmax(0,1fr) 3.2rem; }
+
+.md-typeset #nc-leakage .qip-bar-row { grid-template-columns: minmax(7.5rem, 24%) minmax(0,1fr) 3.2rem; }
+.md-typeset #nc-leakage .qip-bar-row > span { white-space:nowrap; }
