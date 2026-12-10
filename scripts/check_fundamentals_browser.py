@@ -368,7 +368,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(equation.locator("mjx-container")).to_have_css("direction", "ltr")
             prose = article.locator(":scope > p").first
             expected_alignment = "start" if width <= 640 else "justify"
-            expected_last_alignment = "start" if width <= 640 else "auto"
+            expected_last_alignment = "start"  # Matches the global editorial typography rule.
             expect(prose).to_have_css("text-align", expected_alignment)
             expect(prose).to_have_css("text-align-last", expected_last_alignment)
             # Preserve visual evidence of prose, tables and instructional diagrams.
