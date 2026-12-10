@@ -354,7 +354,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13):
+        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -1311,6 +1311,10 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(vqe.locator(".qip-result")).to_contain_text("E = -1.0000")
             vqe.locator('[data-field="theta"]').press("Home")
             expect(vqe.locator(".qip-result")).to_contain_text("E = 1.0000")
+            vqe.locator('[data-field="theta"]').fill("90")
+            expect(vqe.locator(".qip-result")).to_contain_text("E = 0.5000")
+            vqe.locator('[data-field="theta"]').fill("270")
+            expect(vqe.locator(".qip-result")).to_contain_text("E = -0.5000")
             qaoa = page.locator("#adv-qaoa")
             expect(qaoa.locator(".qip-result")).to_contain_text("Expected cut = 1.0000")
             qaoa.locator('[data-field="gamma"]').press("Home")
@@ -1339,12 +1343,25 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             qsp.locator('[data-field="x"]').press("End")
             expect(qsp.locator(".qip-result")).to_contain_text("T_3(x) = 1.0000")
             hosts = (vqe, qaoa, vqc, adiabatic, trotter, walk, hhl, block, qsp)
-            for host in hosts:
-                dimensions = host.evaluate(
-                    "(el) => ({id:el.id, scroll:el.scrollWidth, client:el.clientWidth})"
-                )
-                assert dimensions["scroll"] <= dimensions["client"] + 2, (url, width, dimensions)
-                host.screenshot(path=str(target / f"{language}-{dimensions['id']}-{width}.png"))
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-14-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-14-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in hosts:
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    panel_id = host.get_attribute("id")
+                    filename = f"{language}-{panel_id}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 16:
             expect(panels).to_have_count(8)
             for name, expected in (
