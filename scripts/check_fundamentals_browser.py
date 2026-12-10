@@ -1263,7 +1263,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             grover.locator('[data-field="r"]').press("Home")
             expect(grover.locator(".qip-result")).to_contain_text("P(good) = 0.1250")
             grover.locator('[data-field="r"]').fill("1")
-            expect(grover.locator(".qip-result")).to_contain_text(re.compile(r"P\(good\) = 0\.781[23]"))
+            expect(grover.locator(".qip-result")).to_contain_text(
+                re.compile(r"P\(good\) = 0\.781[23]")
+            )
             qft = page.locator("#alg-qft")
             expect(qft.locator(".qip-bar-row")).to_have_count(8)
             qft.locator('[data-field="inverse"]').select_option("1")
