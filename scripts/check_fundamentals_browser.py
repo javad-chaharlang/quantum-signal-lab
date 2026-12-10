@@ -1197,6 +1197,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(phase.locator(".qip-bar-row").first).to_contain_text("25.0%")
             phase.locator('[data-field="read"]').select_option("H⊗H")
             expect(phase.locator(".qip-bar-row").first).to_contain_text("0.0%")
+            phase.locator(".qip-reset").click()
+            expect(phase.locator(".qip-bar-row").first).to_contain_text("25.0%")
             probability = page.locator("#enc-probability")
             expect(probability.locator(".qip-result")).to_contain_text("0.1000, 0.2000")
             for name in ("v0", "v1"):
