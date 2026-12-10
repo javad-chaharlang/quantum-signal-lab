@@ -13,6 +13,27 @@ from playwright.async_api import async_playwright
 DEFAULT_BASE = "https://javad-chaharlang.github.io/quantum-signal-lab"
 LANGUAGES = {"en": ("", "ltr"), "fa": ("/fa", "rtl")}
 VIEWPORTS = (390, 1280)
+MOBILE_PROSE_MAX_WIDTH = 640  # Matches the 40rem media query at the default font size.
+PROSE_AUDIT_JS = """
+    (article, {alignment, direction}) => {
+        const paragraphs = [...article.querySelectorAll(
+            ":scope > p:not(:has(> img:only-child)), :scope > blockquote p"
+        )];
+        const mismatched = paragraphs.flatMap(p => {
+            const style = getComputedStyle(p);
+            if (style.textAlign === alignment &&
+                style.textAlignLast === "start" &&
+                style.direction === direction) return [];
+            return [{
+                align: style.textAlign,
+                last: style.textAlignLast,
+                direction: style.direction,
+                excerpt: p.textContent.trim().slice(0, 60),
+            }];
+        });
+        return {count: paragraphs.length, mismatched: mismatched.slice(0, 3)};
+    }
+"""
 EXPECTED_EXAMPLES = (4, 7, 6, 7, 8, 7, 10, 9, 8, 8, 8, 9, 9, 9, 8, 8, 8, 8, 8, 8)
 
 
@@ -89,11 +110,19 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
         result["rendered_equations"] = math["count"]
         if math["errors"] or math["raw"] or not math["rtl"]:
             result["errors"].append(f"mathematical typesetting error: {math}")
-        if await article.evaluate("""
-            el => [...el.querySelectorAll(":scope > p:not(:has(> img:only-child))")]
-                .some(p => getComputedStyle(p).textAlign !== "justify")
-        """):
-            result["errors"].append("prose is not justified")
+        alignment = "start" if width <= MOBILE_PROSE_MAX_WIDTH else "justify"
+        prose = await article.evaluate(
+            PROSE_AUDIT_JS, {"alignment": alignment, "direction": direction}
+        )
+        result["prose_paragraphs"] = prose["count"]
+        result["prose_expected_alignment"] = alignment
+        if not prose["count"]:
+            result["errors"].append("chapter has no prose paragraphs")
+        if prose["mismatched"]:
+            result["errors"].append(
+                f"prose expected {alignment}/{direction} with a start-aligned last line: "
+                f"{prose['mismatched']}"
+            )
         if await article.evaluate("""
             el => [...el.querySelectorAll('p > img[src^="../assets/"][src$=".svg"]')]
                 .some(img => !img.complete || !img.naturalWidth ||
