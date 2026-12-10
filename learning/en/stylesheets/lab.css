@@ -646,3 +646,7 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 /* Chapter 13: readable reset action in both color schemes. */
 .md-typeset [id^="alg-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
 .md-typeset [id^="alg-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
+
+/* Keep the Grover comparison labels aligned and whole on mobile. */
+.md-typeset #alg-grover .qip-bar-row { grid-template-columns:3.8rem minmax(0,1fr) 2.8rem; }
+.md-typeset #alg-grover .qip-bar-row > span { white-space:nowrap; }

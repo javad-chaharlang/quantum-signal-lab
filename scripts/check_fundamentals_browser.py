@@ -1266,6 +1266,11 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(grover.locator(".qip-result")).to_contain_text(
                 re.compile(r"P\(good\) = 0\.781[23]")
             )
+            reference_label = grover.locator(".qip-bar-row > span").filter(
+                has_text="Reference"
+            )
+            expect(reference_label).to_have_css("white-space", "nowrap")
+            assert reference_label.evaluate("(el) => el.scrollWidth <= el.clientWidth"), url
             qft = page.locator("#alg-qft")
             expect(qft.locator(".qip-bar-row")).to_have_count(8)
             qft.locator('[data-field="inverse"]').select_option("1")
