@@ -130,13 +130,19 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
             el => [...el.querySelectorAll('p > img[src^="../assets/"][src$=".svg"]')]
                 .some(img => {
                     const rect = img.getBoundingClientRect();
-                    const frame = img.parentElement.getBoundingClientRect();
+                    const frameElement = img.parentElement;
+                    const frame = frameElement.getBoundingClientRect();
+                    const overflow = getComputedStyle(frameElement).overflowX;
+                    const contained = ["auto", "scroll"].includes(overflow);
                     return !img.complete || !img.currentSrc || rect.width <= 0 ||
-                        rect.height <= 0 || rect.width > frame.width + 2;
+                        rect.height <= 0 ||
+                        (rect.width > frame.width + 2 && !contained) ||
+                        (contained && frameElement.scrollWidth + 2 < rect.width);
                 })
         """):
             result["errors"].append(
-                "instructional graphic failed to load, has no rendered size, or overflows prose"
+                "instructional graphic failed to load, has no rendered size, "
+                "or exceeds its frame without a valid scroll container"
             )
         if await page.evaluate("document.documentElement.scrollWidth > innerWidth + 2"):
             result["errors"].append("page-level horizontal overflow")
