@@ -342,9 +342,7 @@ def check_visual_system(page, article, language, chapter, width):
             return {width: rect.width, height: rect.height, source: img.currentSrc};
         }"""
     )
-    assert image_box["width"] > 0 and image_box["height"] > 0, (
-        language, chapter, width, image_box
-    )
+    assert image_box["width"] > 0 and image_box["height"] > 0, (language, chapter, width, image_box)
     audit = article.evaluate(
         """(node, meta) => {
             const px = value => Number.parseFloat(value) || 0;
@@ -518,7 +516,10 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                                 }"""
                             )
                             assert image_box["width"] > 0 and image_box["height"] > 0, (
-                                url, kind, index, image_box
+                                url,
+                                kind,
+                                index,
+                                image_box,
                             )
                             expect(item).to_be_visible()
                         elif not item.is_visible():
