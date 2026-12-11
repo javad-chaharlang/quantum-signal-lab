@@ -650,7 +650,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             figure_response = page.request.get(syndrome_figure.evaluate("img => img.src"))
             assert figure_response.ok, url
             if language == "fa":
-                assert "توازن را بسنجید" in figure_response.text(), url
+                assert "زوجیت را بسنجید" in figure_response.text(), url
             else:
                 assert "Measure parity" in figure_response.text(), url
             expect(page.locator(".md-top")).to_have_css("display", "none")

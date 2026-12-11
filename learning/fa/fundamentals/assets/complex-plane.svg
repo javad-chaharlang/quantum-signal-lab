@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 260" role="img" aria-labelledby="t d">
-<title id="t">Cartesian and polar representations of 1+i</title>
-<desc id="d">Equal real and imaginary coordinates of one give magnitude square root two and phase pi over four.</desc>
+<svg xml:lang="fa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 260" role="img" aria-labelledby="t d">
+<title id="t">نمایش دکارتی و قطبیِ ۱ به‌علاوهٔ واحد موهومی</title>
+<desc id="d">مؤلفه‌های حقیقی و موهومی هر دو یک‌اند؛ اندازه ریشهٔ دومِ دو و فاز پی بر چهار است.</desc>
 <rect x="1" y="1" width="458" height="258" rx="13" fill="#f3f8fa" stroke="#bfd3df"/>
 <g font-family="system-ui,sans-serif" fill="#17344a">
 <g stroke="#d3e1e9" stroke-width="1"><path d="M38 52H267 M38 127H267 M38 202H267 M72 30V231 M147 30V231 M222 30V231"/></g>

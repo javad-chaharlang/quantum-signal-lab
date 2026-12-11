@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" role="img" aria-labelledby="t d">
-<title id="t">Phase interference: preparation, phase, recombination</title>
-<desc id="d">A Hadamard, phase gate and final Hadamard transform zero. The two measured probabilities are cosine squared and sine squared of half the phase.</desc>
+<svg xml:lang="fa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" role="img" aria-labelledby="t d">
+<title id="t">تداخل فاز: آماده‌سازی، تغییر فاز و بازترکیب</title>
+<desc id="d">گیت هادامارد، گیت فاز و هادامارد پایانی روی حالت صفر اعمال می‌شوند. احتمال‌های خروجی مربع کسینوس و مربع سینوس نیم‌زاویهٔ فاز هستند.</desc>
 <rect x="1" y="1" width="558" height="218" rx="13" fill="#f3f8fa" stroke="#bfd3df"/>
 <g font-family="system-ui,sans-serif" fill="#17344a">
 <text x="20" y="28" font-size="16" font-weight="650">H → P(φ) → H</text>
