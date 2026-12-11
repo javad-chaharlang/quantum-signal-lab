@@ -25,8 +25,9 @@
     return {v,p:v.map(x=>x*x)};
   }
   function mux(address,angle){
-    integer(address,0,3);bound(angle,0,180);const t=angle*Math.PI/360,c=Math.cos(t),s=Math.sin(t),v=Array(8).fill(0);
-    v[address]=c;v[address+4]=s;return {v,p:v.map(x=>x*x),one:s*s};
+    integer(address,0,3);bound(angle,0,180);const t=angle*Math.PI/360,c=angle===180?0:Math.cos(t),s=Math.sin(t),v=Array(8).fill(0);
+    const block=[address,address+4];v[address]=c;v[address+4]=s;
+    return {v,p:v.map(x=>x*x),one:s*s,block,support:block.filter(j=>v[j]!==0)};
   }
   function binding(angle){bound(angle,0,180);const p=Math.sin(angle*Math.PI/360)**2;return [1-p,p];}
   function dynamic(p,coherent){
@@ -52,7 +53,7 @@
     const tiles=(title,labels,values)=>'<section class="qip-cd-tile"><h4>'+title+'</h4><div class="qip-cd-grid" dir="ltr">'+labels.map((l,i)=>'<div><span>'+l+'</span><strong>'+values[i]+'</strong></div>').join("")+'</div></section>';
     const view=h=>h.querySelector("[data-circuit-view]");
     const amplitude=(v,labels)=>tiles(t("Signed amplitudes","دامنه‌های علامت‌دار"),labels,v.map(fmt));
-    const density=(p,coherence)=>'<section class="qip-cd-tile"><h4>'+t("Density matrix · 00, 01, 10, 11","ماتریس چگالی · 00، 01، 10، 11")+'</h4><div class="qip-cd-density" dir="ltr">'+Array.from({length:16},(_,i)=>{const a=Math.floor(i/4),b=i%4,v=a===b?p[a]:((a===0&&b===3)||(a===3&&b===0))?coherence:0;return '<span style="--strength:'+v+'">'+fmt(v)+'</span>';}).join("")+'</div></section>';
+    const density=(p,coherence)=>'<section class="qip-cd-tile"><h4>'+t("Density matrix","ماتریس چگالی")+' · <bdi dir="ltr">00, 01, 10, 11</bdi></h4><div class="qip-cd-density" dir="ltr">'+Array.from({length:16},(_,i)=>{const a=Math.floor(i/4),b=i%4,v=a===b?p[a]:((a===0&&b===3)||(a===3&&b===0))?coherence:0;return '<span style="--strength:'+v+'">'+fmt(v)+'</span>';}).join("")+'</div></section>';
     const circuit=gates=>'<svg class="qip-cd-circuit" viewBox="0 0 300 64" role="img" aria-label="'+gates.join(" then ")+'"><path d="M22 30H288" stroke="currentColor"/><text x="2" y="34" fill="currentColor" font-size="12">q0</text>'+gates.map((g,i)=>{const x=32+i*40;return '<rect x="'+x+'" y="17" width="30" height="26" rx="4" fill="var(--lab-surface)" stroke="currentColor"/><text x="'+(x+15)+'" y="34" text-anchor="middle" fill="currentColor" font-size="13">'+g+'</text>';}).join("")+'</svg>';
     function show(h,p,labels){
       h.querySelector("[data-probabilities]").innerHTML='<div class="qip-bars">'+p.map((v,j)=>'<div class="qip-bar-row"><span>'+labels[j]+'</span><div class="qip-track"><div style="width:'+Math.min(100,v*100)+'%"></div></div><strong>'+(100*v).toFixed(1)+'%</strong></div>').join("")+'</div>';
@@ -84,7 +85,8 @@
     });
     setup("cd-mux",select("address",t("Address","آدرس"),[0,1,2,3],1)+range("angle","θ_a (°)",0,180,1,60),plot,{address:1,angle:60},h=>{
       const a=num(h,"address"),r=mux(a,num(h,"angle"));show(h,r.p,bits(3));view(h).innerHTML=tiles(t("Selected block · q1q0","بلوک منتخب · q1q0"),["q2=0","q2=1"],[a.toString(2).padStart(2,"0"),a.toString(2).padStart(2,"0")])+amplitude([r.v[a],r.v[a+4]],["0"+bits(2)[a],"1"+bits(2)[a]]);
-      return ["Address = "+a+"\nSupported indices: "+a+", "+(a+4)+"\nP(target=1 | address) = "+fmt(r.one),t("This edits the selected rotation block; other address blocks are not simulated here.","این آزمایش بلوک چرخش انتخاب‌شده را تغییر می‌دهد؛ سایر بلوک‌های آدرس در این پنل شبیه‌سازی نمی‌شوند.")];
+      const indices=(en,faLabel,items)=>t(en,faLabel)+": "+items.join(", ");
+      return ["Address = "+a+"\n"+indices("Block basis indices","اندیس‌های پایهٔ بلوک",r.block)+"\n"+indices("Nonzero amplitude indices","اندیس‌های دامنهٔ غیرصفر",r.support)+"\nP(target=1 | address) = "+fmt(r.one),t("The block always has two basis indices, but only one has a nonzero amplitude at 0° or 180°. Other address blocks are not simulated here.","بلوک همیشه دو اندیس پایه دارد، اما در زاویهٔ صفر یا ۱۸۰ درجه فقط یکی دامنهٔ غیرصفر دارد. بلوک‌های آدرس دیگر اینجا شبیه‌سازی نمی‌شوند.")];
     });
     const curve='<svg class="qip-plot" viewBox="0 0 310 150" role="img" aria-label="'+t("Parameter sweep","جاروب پارامتر")+'"><path d="M30 12V120H294 M30 66H294" stroke="currentColor" opacity=".35" fill="none"/><path data-curve fill="none" stroke="var(--lab-plot-accent)" stroke-width="2.4"/><circle data-dot r="4" fill="var(--lab-plot-accent)" stroke="currentColor"/><g fill="currentColor" font-size="11"><text x="6" y="16">1</text><text x="6" y="124">0</text><text x="30" y="135">0°</text><text x="294" y="135" text-anchor="end">180°</text><text x="35" y="10">P(1)</text></g></svg>';
     setup("cd-binding",range("angle","θ (°)",0,180,1,60),curve+plot,{angle:60},h=>{
