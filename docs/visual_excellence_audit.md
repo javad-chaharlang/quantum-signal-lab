@@ -12,7 +12,7 @@
 
 ## Baseline manual visual review
 
-All 20 English chapter sources contain one standalone instructional SVG, and the Persian curriculum mirrors those figure assets. The first PR artifact did not contain the expected per-chapter figure screenshots: the capture code checked visibility before scrolling lazy-loaded images into view. This is now treated as a test-harness defect, not as evidence that Chapters 05 and 06 lack figures. The candidate browser test explicitly scrolls each figure into view, waits for a nonzero natural image width, asserts exactly one figure per chapter, verifies its computed card styling and captures the parent figure paragraph in both languages, at 390px and 1280px, in default and slate schemes.
+All 20 chapter pages contain one standalone instructional SVG in each language. The earlier screenshot loop placed figure captures inside the MathJax-specific branch, which intentionally excludes Chapters 05 and 06; those chapters therefore had figure styling checks but no figure screenshots. The capture loop is now independent of the equation branch and records both the scrollable figure frame and the complete SVG image for all 20 chapters, in both languages, at 390px and 1280px, in default and slate schemes.
 
 Ten representative interactive-panel captures were also inspected, including the Chapter 01 shot panel, Chapter 02 SVD panel, Chapter 09 measurement panel, and Chapter 14 HHL panel across mobile/desktop where available.
 
@@ -39,7 +39,7 @@ The current branch introduces presentation-only changes to the identical English
 
 No quantum model, numerical calculation, scientific claim, Python example, notebook output, route, or homepage category is changed.
 
-The browser regression checks computed styles for every chapter's interactive panels and its single instructional SVG figure in both languages and at 390px/1280px. The SVG is scrolled into view and its rendered dimensions are verified before style checks and screenshots, so lazy loading cannot silently bypass the figure gate. The public audit also checks successful image completion, a nonempty current source, positive rendered width/height, and no frame overflow; it deliberately does not require SVG intrinsic width metadata. It verifies panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
+The browser regression checks computed styles for every chapter's interactive panels and its single instructional SVG figure in both languages and at 390px/1280px. Dense SVGs retain a readable 40rem minimum canvas inside a horizontally scrollable figure card; the mobile card includes a bilingual swipe hint. The test verifies positive rendered image dimensions, frame scroll coverage, panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. It captures both the visible frame and the complete vector figure, including Chapters 05 and 06. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
 
 ## Mathematical-integrity audit status
 
@@ -64,8 +64,8 @@ Initial targeted spot-check only: Chapter 09's Y-basis example is internally con
 | Baseline screenshot archive | artifact 16546360241; 4,900 PNGs generated | Downloaded |
 | Previous manual figure review | Figure screenshots were absent because of lazy-load capture ordering | Superseded; harness corrected |
 | Representative panel review | 10 captures, including mobile dense-panel examples | Reviewed |
-| Candidate per-chapter figure capture | 20 SVG figures × 2 languages × 2 viewports × 2 schemes | Awaiting corrected browser run |
+| Candidate per-chapter figure capture | 20 SVG figures × 2 languages × 2 viewports × 2 schemes; frame + full image | Awaiting corrected browser run |
 | Public SVG readiness gate | Completed source + positive rendered dimensions + bounded frame | Candidate corrected; exact-head run pending |
 | All 20 chapters' mathematical notation | No full independent audit yet | Pending |
-| Chapter 05/06 standalone figure captures | Not present in baseline artifact | Pending |
+| Chapter 05/06 figure captures | Omitted by the prior MathJax-only screenshot branch | Corrected in candidate |
 | Global design-system candidate | Branch education/visual-excellence-v1-design-system | Awaiting exact-head CI and visual review |
