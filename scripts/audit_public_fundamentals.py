@@ -128,11 +128,16 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
             )
         if await article.evaluate("""
             el => [...el.querySelectorAll('p > img[src^="../assets/"][src$=".svg"]')]
-                .some(img => !img.complete || !img.naturalWidth ||
-                    img.getBoundingClientRect().width >
-                    img.parentElement.getBoundingClientRect().width + 2)
+                .some(img => {
+                    const rect = img.getBoundingClientRect();
+                    const frame = img.parentElement.getBoundingClientRect();
+                    return !img.complete || !img.currentSrc || rect.width <= 0 ||
+                        rect.height <= 0 || rect.width > frame.width + 2;
+                })
         """):
-            result["errors"].append("instructional graphic missing or overflows prose")
+            result["errors"].append(
+                "instructional graphic failed to load, has no rendered size, or overflows prose"
+            )
         if await page.evaluate("document.documentElement.scrollWidth > innerWidth + 2"):
             result["errors"].append("page-level horizontal overflow")
         links = article.locator(f'a[href$="assets/notebooks/{slug}.ipynb"]')
