@@ -803,13 +803,33 @@ article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]) {
   border-radius: .85rem;
   background: var(--lab-surface);
   box-shadow: var(--lab-shadow);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
 article.md-typeset > p > img[src^="../assets/"][src$=".svg"] {
   display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
+  inline-size: auto;
+  min-inline-size: 40rem;
+  max-inline-size: 42rem;
+  block-size: auto;
+  max-block-size: none;
+  object-fit: contain;
   border-radius: .45rem;
+}
+@media (max-width: 40rem) {
+  article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"])::after {
+    content: "Swipe horizontally to inspect the full diagram";
+    display: block;
+    padding-top: .35rem;
+    color: var(--lab-muted);
+    font-size: .65rem;
+    text-align: center;
+  }
+  html[lang="fa"] article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"])::after {
+    content: "برای مشاهده کامل شکل، افقی پیمایش کنید";
+  }
 }
 .md-typeset figure.lab-figure {
   border-radius: .85rem;
