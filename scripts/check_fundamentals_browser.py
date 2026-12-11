@@ -354,7 +354,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19):
+        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -1847,24 +1847,39 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(toggle.locator(".qip-result")).to_contain_text("Blocked = true")
             toggle.locator('[data-field="k"]').press("End")
             expect(toggle.locator(".qip-result")).to_contain_text("Blocked = false")
+            toggle.locator('[data-field="k"]').fill("1")
+            expect(toggle.locator(".qip-result")).to_contain_text("Output = 000")
+            expect(toggle.locator(".qip-result")).to_contain_text("Second toggle restores = true")
             hiding = page.locator("#cap-hiding")
             expect(hiding.locator(".qip-result")).to_contain_text("MSE = 0.5000")
             hiding.locator('[data-field="a"]').select_option("0")
             expect(hiding.locator(".qip-result")).to_contain_text("MSE = 0.2500")
             kernel = page.locator("#cap-kernel")
             expect(kernel.locator(".qip-result")).to_contain_text("Analytic difference = 0")
+            kernel.locator('[data-field="x"]').fill("1.4")
+            expect(kernel.locator(".qip-result")).to_contain_text("Exact fidelity kernel = 1.0000")
             selection = page.locator("#cap-selection")
             expect(selection.locator(".qip-result")).to_contain_text("Best = 6, 9, 3")
             selection.locator('[data-field="k"]').press("Home")
             expect(selection.locator(".qip-result")).to_contain_text("Best = 9, 12, 1")
+            selection.locator('[data-field="k"]').fill("2")
+            expect(selection.locator(".qip-result")).to_contain_text("Best = 6, 10, 2")
+            expect(selection.locator(".qip-result")).to_contain_text("Selection cost = 2")
             security = page.locator("#cap-security")
             expect(security.locator(".qip-result")).to_contain_text("Conditional BER = 0.5000")
             security.locator('[data-field="b"]').select_option("1")
             expect(security.locator(".qip-result")).to_contain_text("Decision = inconclusive")
             quality = page.locator("#cap-quality")
             expect(quality.locator(".qip-result")).to_contain_text("Observed MSE = 50.0000")
+            quality.locator('[data-field="mask"]').select_option("9")
+            expect(quality.locator(".qip-result")).to_contain_text("Coverage = 0.5000")
+            expect(quality.locator(".qip-result")).to_contain_text("Observed PSNR = Infinity dB")
+            expect(quality.locator(".qip-result")).to_contain_text(
+                "Full reconstruction = unavailable"
+            )
             quality.locator('[data-field="mask"]').select_option("0")
             expect(quality.locator(".qip-result")).to_contain_text("Observed MSE = missing")
+            expect(quality.locator(".qip-result")).to_contain_text("Observed PSNR = missing")
             expect(quality.locator('[data-picture="reference"] .qip-pixel--missing')).to_have_count(
                 0
             )
@@ -1885,11 +1900,36 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             audio.locator(".qip-reset").click()
             expect(audio.locator(".qip-current-value")).to_have_text("-3")
             hosts = (audio, image, toggle, hiding, kernel, selection, security, quality)
-            for host in hosts:
-                assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
-                name = host.get_attribute("id")
-                host.screenshot(path=str(target / f"{language}-{name}-{width}.png"))
-                host.locator(".qip-reset").click()
+            bridge = page.locator('article img[src$="specialization-bridge.svg"]')
+            expect(bridge).to_have_count(1)
+            figure_response = page.request.get(bridge.evaluate("img => img.src"))
+            assert figure_response.ok, url
+            if language == "fa":
+                for label in ("مبانی کوانتومی", "کوانتوم برای هوش مصنوعی", "خط پایهٔ همسان"):
+                    assert label in figure_response.text(), (url, label)
+            else:
+                assert "Quantum foundations" in figure_response.text(), url
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-20-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-20-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for host in hosts:
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    name = host.get_attribute("id")
+                    host.screenshot(
+                        path=str(target / f"{language}-{name}-{width}-{scheme}.png"),
+                        style=capture_style,
+                    )
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if width == 1280:
             href = notebook_link.first.evaluate("(el) => el.href")
             response = page.request.get(href)
