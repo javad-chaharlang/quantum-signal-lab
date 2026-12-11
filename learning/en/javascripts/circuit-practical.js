@@ -84,9 +84,14 @@
       return ["Amplitudes = ["+r.v.map(fmt).join(", ")+"]",t("Only the selected amplitude changes sign. A direct Z measurement cannot reveal the sign.","تنها علامت دامنه آدرس انتخاب‌شده تغییر می‌کند؛ اندازه‌گیری مستقیم Z علامت را آشکار نمی‌کند.")];
     });
     setup("cd-mux",select("address",t("Address","آدرس"),[0,1,2,3],1)+range("angle","θ_a (°)",0,180,1,60),plot,{address:1,angle:60},h=>{
-      const a=num(h,"address"),r=mux(a,num(h,"angle"));show(h,r.p,bits(3));view(h).innerHTML=tiles(t("Selected block · q1q0","بلوک منتخب · q1q0"),["q2=0","q2=1"],[a.toString(2).padStart(2,"0"),a.toString(2).padStart(2,"0")])+amplitude([r.v[a],r.v[a+4]],["0"+bits(2)[a],"1"+bits(2)[a]]);
-      const indices=(en,faLabel,items)=>t(en,faLabel)+": "+items.join(", ");
-      return ["Address = "+a+"\n"+indices("Block basis indices","اندیس‌های پایهٔ بلوک",r.block)+"\n"+indices("Nonzero amplitude indices","اندیس‌های دامنهٔ غیرصفر",r.support)+"\nP(target=1 | address) = "+fmt(r.one),t("The block always has two basis indices, but only one has a nonzero amplitude at 0° or 180°. Other address blocks are not simulated here.","بلوک همیشه دو اندیس پایه دارد، اما در زاویهٔ صفر یا ۱۸۰ درجه فقط یکی دامنهٔ غیرصفر دارد. بلوک‌های آدرس دیگر اینجا شبیه‌سازی نمی‌شوند.")];
+      const a=num(h,"address"),r=mux(a,num(h,"angle"));show(h,r.p,bits(3));
+      const label=(en,faLabel)=>'<bdi dir="'+(fa?"rtl":"ltr")+'">'+t(en,faLabel)+'</bdi>';
+      const indices=(key,items)=>'<bdi dir="ltr" data-mux-indices="'+key+'">'+items.join(", ")+'</bdi>';
+      view(h).innerHTML=tiles(t("Basis state indices","اندیس‌های حالت پایه"),
+        [label("Selected block","بلوک منتخب"),label("Nonzero amplitude","دامنهٔ غیرصفر")],
+        [indices("block",r.block),indices("support",r.support)])+
+        amplitude([r.v[a],r.v[a+4]],["0"+bits(2)[a],"1"+bits(2)[a]]);
+      return ["Address = "+a+"\nP(target=1 | address) = "+fmt(r.one),t("The block always has two basis indices, but only one has a nonzero amplitude at 0° or 180°. Other address blocks are not simulated here.","بلوک همیشه دو اندیس پایه دارد، اما در زاویهٔ صفر یا ۱۸۰ درجه فقط یکی دامنهٔ غیرصفر دارد. بلوک‌های آدرس دیگر اینجا شبیه‌سازی نمی‌شوند.")];
     });
     const curve='<svg class="qip-plot" viewBox="0 0 310 150" role="img" aria-label="'+t("Parameter sweep","جاروب پارامتر")+'"><path d="M30 12V120H294 M30 66H294" stroke="currentColor" opacity=".35" fill="none"/><path data-curve fill="none" stroke="var(--lab-plot-accent)" stroke-width="2.4"/><circle data-dot r="4" fill="var(--lab-plot-accent)" stroke="currentColor"/><g fill="currentColor" font-size="11"><text x="6" y="16">1</text><text x="6" y="124">0</text><text x="30" y="135">0°</text><text x="294" y="135" text-anchor="end">180°</text><text x="35" y="10">P(1)</text></g></svg>';
     setup("cd-binding",range("angle","θ (°)",0,180,1,60),curve+plot,{angle:60},h=>{
