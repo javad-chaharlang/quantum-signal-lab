@@ -485,6 +485,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         """), url
         body = page.locator("body")
         original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+        capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
         # Verify the reported prose/equation defect in both languages and viewports.
         if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20):
             article = page.locator("article").first
@@ -505,7 +506,6 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(prose).to_have_css("text-align-last", expected_last_alignment)
             # Preserve visual evidence of prose, tables and instructional diagrams.
             # Do not hide or alter actual content; hide fixed navigation only in captures.
-            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
             blocks = article.locator(":scope > p").filter(has=page.locator(".arithmatex"))
             tables = article.locator(":scope table").filter(has=page.locator(".arithmatex"))
             for scheme in ("default", "slate"):
