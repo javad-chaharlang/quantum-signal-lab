@@ -317,6 +317,86 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
     expect(sidebar.get_by_role("link", name=curriculum, exact=True)).to_be_visible()
 
 
+def check_visual_system(article, language, chapter, width):
+    """Audit the shared figure and interactive-panel design on every chapter route."""
+    audit = article.evaluate(
+        """(node, meta) => {
+            const px = value => Number.parseFloat(value) || 0;
+            const transparent = value => value === "transparent" || value === "rgba(0, 0, 0, 0)";
+            const issues = [];
+            const panels = [...node.querySelectorAll(".qip-panel")];
+            if (!panels.length) issues.push("no shared interactive panel found");
+            panels.forEach((panel, index) => {
+                const style = getComputedStyle(panel);
+                if (px(style.borderBlockStartWidth) < 2) issues.push("panel " + index + ": missing accent edge");
+                if (px(style.borderRadius) < 10) issues.push("panel " + index + ": corner radius too small");
+                if (px(style.paddingTop) < 12) issues.push("panel " + index + ": insufficient inner spacing");
+                if (style.boxShadow === "none") issues.push("panel " + index + ": missing surface elevation");
+                if (panel.getBoundingClientRect().width > node.clientWidth + 2) {
+                    issues.push("panel " + index + ": exceeds article width");
+                }
+                const controls = panel.querySelector(".qip-controls");
+                const labels = controls ? [...controls.querySelectorAll("label")] : [];
+                if (labels.length) {
+                    const labelStyle = getComputedStyle(labels[0]);
+                    if (px(labelStyle.borderTopWidth) < 1 ||
+                        px(labelStyle.borderRadius) < 6 ||
+                        px(labelStyle.paddingTop) < 8 ||
+                        transparent(labelStyle.backgroundColor)) {
+                        issues.push("panel " + index + ": control labels lack grouped field styling");
+                    }
+                    if (meta.width >= 360 && meta.width <= 640 && labels.length >= 2 &&
+                        getComputedStyle(controls).gridTemplateColumns.split(" ").length < 2) {
+                        issues.push("panel " + index + ": mobile controls did not use the compact two-column layout");
+                    }
+                }
+                const result = panel.querySelector(".qip-result");
+                if (!result) {
+                    issues.push("panel " + index + ": missing result surface");
+                } else {
+                    const resultStyle = getComputedStyle(result);
+                    if (px(resultStyle.borderInlineStartWidth) < 2 ||
+                        px(resultStyle.paddingTop) < 8 ||
+                        transparent(resultStyle.backgroundColor)) {
+                        issues.push("panel " + index + ": result hierarchy is not visible");
+                    }
+                }
+                const reset = panel.querySelector(".qip-reset");
+                if (!reset || px(getComputedStyle(reset).minHeight) < 34) {
+                    issues.push("panel " + index + ": reset target is missing or too small");
+                }
+                for (const svg of panel.querySelectorAll("svg")) {
+                    if (svg.closest(".qip-circuit-scroll")) continue;
+                    if (svg.getBoundingClientRect().width > panel.clientWidth + 2) {
+                        issues.push("panel " + index + ": graphic exceeds its panel");
+                    }
+                }
+            });
+            const figures = [
+                ...node.querySelectorAll(':scope > p:has(> img[src^="../assets/"][src$=".svg"]), figure.lab-figure')
+            ];
+            figures.forEach((figure, index) => {
+                const style = getComputedStyle(figure);
+                if (px(style.borderTopWidth) < 1 || px(style.borderRadius) < 8 ||
+                    style.boxShadow === "none" || transparent(style.backgroundColor)) {
+                    issues.push("figure " + index + ": missing shared figure-card treatment");
+                }
+                if (figure.getBoundingClientRect().width > node.clientWidth + 2) {
+                    issues.push("figure " + index + ": exceeds article width");
+                }
+                const image = figure.querySelector("img");
+                if (image && image.getBoundingClientRect().width > figure.clientWidth + 2) {
+                    issues.push("figure " + index + ": image exceeds its frame");
+                }
+            });
+            return {panels: panels.length, figures: figures.length, issues};
+        }""",
+        {"language": language, "chapter": chapter, "width": width},
+    )
+    assert audit["panels"] > 0, (language, chapter, width, audit)
+    assert not audit["issues"], (language, chapter, width, audit)
+
+
 def check_all_chapter_pages(page, base, prefix, language, width, target):
     """Check all chapter routes, directions, local notebook links and rendered layouts."""
     for number in range(1, 21):
@@ -328,6 +408,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         expect(page.locator("article h1").first).to_be_visible()
         direction = page.locator("article").evaluate("(el) => getComputedStyle(el).direction")
         assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
+        check_visual_system(page.locator("article").first, language, number, width)
         notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
         expect(notebook_link.first).to_be_visible()
         panels = page.locator("article .lab-execution")
