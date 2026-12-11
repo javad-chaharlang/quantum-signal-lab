@@ -329,12 +329,21 @@ def check_visual_system(page, article, language, chapter, width):
     figure = figure_cards.first
     figure.scroll_into_view_if_needed()
     image = figure.locator("img").first
-    image_handle = image.element_handle()
-    assert image_handle is not None, (language, chapter, width, "figure image missing")
     page.wait_for_function(
-        "(img) => img.complete && img.getBoundingClientRect().width > 0 && img.getBoundingClientRect().height > 0",
-        arg=image_handle,
+        """() => {
+            const img = document.querySelector('article img[src$=".svg"]');
+            return Boolean(img && img.complete && img.currentSrc);
+        }""",
         timeout=15000,
+    )
+    image_box = image.evaluate(
+        """img => {
+            const rect = img.getBoundingClientRect();
+            return {width: rect.width, height: rect.height, source: img.currentSrc};
+        }"""
+    )
+    assert image_box["width"] > 0 and image_box["height"] > 0, (
+        language, chapter, width, image_box
     )
     audit = article.evaluate(
         """(node, meta) => {
@@ -501,12 +510,15 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         item.scroll_into_view_if_needed()
                         if kind == "figure":
                             image = item.locator("img").first
-                            image_handle = image.element_handle()
-                            assert image_handle is not None, (url, kind, index)
-                            page.wait_for_function(
-                                "(img) => img.complete && img.getBoundingClientRect().width > 0 && img.getBoundingClientRect().height > 0",
-                                arg=image_handle,
-                                timeout=15000,
+                            expect(image).to_have_js_property("complete", True)
+                            image_box = image.evaluate(
+                                """img => {
+                                    const rect = img.getBoundingClientRect();
+                                    return {width: rect.width, height: rect.height};
+                                }"""
+                            )
+                            assert image_box["width"] > 0 and image_box["height"] > 0, (
+                                url, kind, index, image_box
                             )
                             expect(item).to_be_visible()
                         elif not item.is_visible():
