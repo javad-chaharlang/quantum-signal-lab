@@ -354,7 +354,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18):
+        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -760,6 +760,95 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     page.mouse.move(0, 0)
                     assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
                     filename = f"{language}-qp-{key}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+        if number == 19:
+            expect(panels).to_have_count(8)
+            hosts = {
+                key: page.locator(f"#res-{key}")
+                for key in (
+                    "grover",
+                    "decomp",
+                    "schedule",
+                    "cleanup",
+                    "loading",
+                    "readout",
+                    "fault",
+                    "paired",
+                )
+            }
+
+            def result(key, value, hosts=hosts):
+                expect(hosts[key].locator(".qip-result")).to_contain_text(value)
+
+            def slider(key, index=0, hosts=hosts):
+                return hosts[key].locator('input[type="range"]').nth(index)
+
+            result("grover", "Oracle queries = 12")
+            slider("grover").press("Home")
+            result("grover", "Oracle queries = 3")
+            result("grover", "Ideal success = 0.961319")
+            slider("grover").fill("12")
+            result("grover", "Oracle queries = 50")
+            slider("decomp").fill("3")
+            result("decomp", "Logical CCX = 3")
+            result("decomp", "T & T† = 21")
+            result("decomp", "\nCX = 18")
+            result("schedule", "T count = 4")
+            result("schedule", "T stages = 2")
+            slider("schedule").press("Home")
+            result("schedule", "T stages = 4")
+            result("cleanup", "Width incl. ancilla = 5")
+            result("cleanup", "Compute CX = 4")
+            result("cleanup", "Uncompute CX = 4")
+            result("cleanup", "Total CX = 8")
+            slider("cleanup").press("Home")
+            result("cleanup", "Total CX = 4")
+            result("loading", "Dense entries = 1024")
+            result("loading", "Complex128 bytes = 16384")
+            slider("loading").fill("11")
+            result("loading", "Complex128 bytes = 32768")
+            result("readout", "Valid per address = 1293")
+            result("readout", "Sum of quotas, not total shots = 20688")
+            slider("readout", 1).fill("0.1")
+            result("readout", "Valid per address = 324")
+            result("readout", "Sum of quotas, not total shots = 5184")
+            result("fault", "Probability of ≥1 fault = 0.632305")
+            result("fault", "Union bound = 1")
+            slider("fault").press("Home")
+            result("fault", "Probability of ≥1 fault = 0")
+            slider("paired").fill("3")
+            result("paired", "Matched tasks = 4")
+            result("paired", "Mean paired improvement = 0.175000")
+            slider("paired").press("Home")
+            result("paired", "Matched tasks = 5")
+            result("paired", "Mean paired improvement = 0.340000")
+            resource_figure = page.locator('article img[src$="resource-accounting.svg"]')
+            expect(resource_figure).to_have_count(1)
+            figure_response = page.request.get(resource_figure.evaluate("img => img.src"))
+            assert figure_response.ok, url
+            if language == "fa":
+                for label in ("حسابداری سرتاسری منابع", "آماده‌سازی", "خط پایهٔ همسان"):
+                    assert label in figure_response.text(), (url, label)
+                assert "\u20667T/6CX\u2069" in hosts["decomp"].locator(".qip-insight").inner_text()
+            else:
+                assert "End-to-end resource accounting" in figure_response.text(), url
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-19-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-19-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for key, host in hosts.items():
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    filename = f"{language}-res-{key}-{width}-{scheme}.png"
                     host.screenshot(path=str(target / filename), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 1:
