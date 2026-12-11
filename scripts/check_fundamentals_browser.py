@@ -358,7 +358,8 @@ def check_visual_system(article, language, chapter, width):
                     if (meta.width >= 360 && meta.width <= 640 && labels.length >= 2 &&
                         getComputedStyle(controls).gridTemplateColumns.split(" ").length < 2) {
                         issues.push(
-                            "panel " + index + ": mobile controls did not use the compact two-column layout"
+                            "panel " + index + ": mobile controls did not use "
+                            + "the compact two-column layout"
                         );
                     }
                 }
