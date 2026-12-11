@@ -795,8 +795,9 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 /* Treat instructional SVGs as figures, not unframed paragraphs. */
 article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]) {
   box-sizing: border-box;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
   padding: clamp(.45rem, 1.4vw, .75rem);
   border: 1px solid var(--lab-border);
   border-radius: .85rem;
@@ -804,6 +805,10 @@ article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]) {
   box-shadow: var(--lab-shadow);
 }
 article.md-typeset > p > img[src^="../assets/"][src$=".svg"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
   border-radius: .45rem;
 }
 .md-typeset figure.lab-figure {
