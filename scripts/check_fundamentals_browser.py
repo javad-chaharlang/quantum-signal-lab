@@ -354,7 +354,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16):
+        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -588,6 +588,87 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     page.mouse.move(0, 0)
                     assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
                     filename = f"{language}-nc-{key}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+        if number == 17:
+            expect(panels).to_have_count(8)
+            hosts = {
+                key: page.locator(f"#qecp-{key}")
+                for key in (
+                    "inverse",
+                    "zne",
+                    "pec",
+                    "echo",
+                    "bitflip",
+                    "phaseflip",
+                    "steane",
+                    "logical",
+                )
+            }
+
+            def result(key, value, hosts=hosts):
+                expect(hosts[key].locator(".qip-result")).to_contain_text(value)
+
+            def slider(key, index=0, hosts=hosts):
+                return hosts[key].locator('input[type="range"]').nth(index)
+
+            result("inverse", "Raw inferred P(1) = 0.2500")
+            slider("inverse").fill("0.02")
+            result("inverse", "Raw inferred P(1) = -0.0233")
+            slider("inverse", 1).fill("0.9")
+            result("inverse", "0.0000")
+            undefined = "تعریف‌نشده" if language == "fa" else "undefined"
+            result("inverse", f"Raw inferred P(1) = {undefined}")
+            result("zne", "E(0) estimate = 0.9868")
+            slider("zne").press("Home")
+            result("zne", "E(0) estimate = 1.0000")
+            result("pec", "Variance factor = 1.5625")
+            slider("pec").fill("0.4")
+            result("pec", "Variance factor = 25.0000")
+            slider("pec").press("End")
+            result("pec", f"Variance factor = {undefined}")
+            result("echo", "Residual phase = 0.0000")
+            slider("echo", 1).fill("0.55")
+            result("echo", "Residual phase = -0.2000")
+            result("echo", "P(1) after Ramsey analysis = 0.0100")
+            slider("bitflip").fill("3")
+            result("bitflip", "Syndrome q₄q₃ = 10")
+            result("bitflip", "Residual X mask = 7.0000")
+            result("bitflip", "Logical failure = 1.0000")
+            result("phaseflip", "Syndrome XX = 11")
+            slider("phaseflip").fill("3")
+            result("phaseflip", "Residual Z mask = 7.0000")
+            slider("steane").fill("5")
+            slider("steane", 1).fill("5")
+            result("steane", "Z-check syndrome = 101")
+            result("steane", "X-check syndrome = 101")
+            result("logical", "Logical failure = 0.0280")
+            slider("logical").press("End")
+            result("logical", "Logical failure = 0.5000")
+            syndrome_figure = page.locator('article img[src$="syndrome-extraction.svg"]')
+            expect(syndrome_figure).to_have_count(1)
+            figure_response = page.request.get(syndrome_figure.evaluate("img => img.src"))
+            assert figure_response.ok, url
+            if language == "fa":
+                assert "توازن را بسنجید" in figure_response.text(), url
+            else:
+                assert "Measure parity" in figure_response.text(), url
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-17-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-17-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for key, host in hosts.items():
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    filename = f"{language}-qecp-{key}-{width}-{scheme}.png"
                     host.screenshot(path=str(target / filename), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 1:
