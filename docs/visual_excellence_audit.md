@@ -69,3 +69,16 @@ Initial targeted spot-check only: Chapter 09's Y-basis example is internally con
 | All 20 chapters' mathematical notation | No full independent audit yet | Pending |
 | Chapter 05/06 figure captures | Omitted by the prior MathJax-only screenshot branch | Corrected in candidate |
 | Global design-system candidate | Branch education/visual-excellence-v1-design-system | Awaiting exact-head CI and visual review |
+
+### Distinguish the scroll frame from the full artwork
+
+Manual review of exact candidate artifact 16564303981 found that six sampled
+mobile `figure-full` captures were not full artwork: Chromium clipped the image
+at its parent frame or included unrelated page content. Do not count those
+captures as full images. The replacement tracks three kinds of evidence
+separately: the actual initial frame; the physical left and right endpoints
+when the frame scrolls; and the standalone SVG at the displayed artwork size in
+an isolated viewport which must contain every edge. The standalone image is
+not proof of the integrated reading order. In particular, some Persian circuit
+frames still reveal the right/output end first; directional artwork needs its
+own scroll-order check and correction.

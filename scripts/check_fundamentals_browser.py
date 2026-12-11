@@ -445,8 +445,68 @@ def check_visual_system(page, article, language, chapter, width):
     assert not audit["issues"], (language, chapter, width, audit)
 
 
+def capture_whole_svg(asset_page, image, frame, filename):
+    # An img in an overflow frame is clipped even in an element screenshot.
+    # Use an isolated document with an ample viewport for artwork-only evidence.
+    width = round(image.evaluate("img => img.getBoundingClientRect().width"))
+    background = frame.evaluate("el => getComputedStyle(el).backgroundColor")
+    src = image.evaluate("img => img.currentSrc")
+    asset_page.set_viewport_size({"width": width + 32, "height": 900})
+    asset_page.set_content('<img alt="" />')
+    asset_page.evaluate(
+        """({src, width, background}) => {
+            document.body.style.cssText = 'margin:0';
+            document.body.style.backgroundColor = background;
+            const img = document.querySelector('img');
+            img.style.cssText = 'display:block;height:auto;max-width:none';
+            img.style.width = width + 'px';
+            img.src = src;
+        }""",
+        {"src": src, "width": width, "background": background},
+    )
+    artwork = asset_page.locator("img")
+    expect(artwork).to_have_js_property("complete", True)
+    assert artwork.evaluate("img => img.naturalWidth > 0"), src
+    box = artwork.bounding_box()
+    assert box and abs(box["width"] - width) <= 1 and box["height"] > 0, (src, box)
+    asset_page.set_viewport_size({"width": width + 32, "height": round(box["height"]) + 32})
+    assert artwork.evaluate(
+        """img => {
+            const r = img.getBoundingClientRect();
+            return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+        }"""
+    ), src
+    artwork.screenshot(path=str(filename))
+
+
+def capture_figure_frame(item, page, target, stem, style):
+    # Use physical endpoints; Chromium's RTL scrollLeft range is negative.
+    state = item.evaluate(
+        """el => {
+            const overflow = el.scrollWidth - el.clientWidth;
+            const before = el.scrollLeft;
+            const rtl = getComputedStyle(el).direction === 'rtl';
+            return {overflow, before, rtl};
+        }"""
+    )
+    page.mouse.move(0, 0)
+    item.screenshot(path=str(target / f"{stem}-initial.png"), style=style)
+    if state["overflow"] > 2:
+        endpoints = (("left", -state["overflow"]), ("right", 0)) if state["rtl"] else (
+            ("left", 0), ("right", state["overflow"])
+        )
+        for side, offset in endpoints:
+            actual = item.evaluate(
+                "(el, x) => { el.scrollLeft = x; return el.scrollLeft; }", offset
+            )
+            assert abs(actual - offset) <= 2, (stem, side, offset, actual)
+            item.screenshot(path=str(target / f"{stem}-{side}.png"), style=style)
+        item.evaluate("(el, x) => { el.scrollLeft = x; }", state["before"])
+
+
 def check_all_chapter_pages(page, base, prefix, language, width, target):
     """Check all chapter routes, directions, local notebook links and rendered layouts."""
+    asset_page = page.context.browser.new_page()
     for number in range(1, 21):
         slug = f"{number:02d}"
         url = f"{base}{prefix}/fundamentals/{slug}/"
@@ -567,11 +627,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     image_box,
                 )
                 expect(item).to_be_visible()
-                page.mouse.move(0, 0)
-                name = f"{language}-ch{slug}-figure-{index}-{width}-{scheme}.png"
-                item.screenshot(path=str(target / name), style=capture_style)
-                full_name = f"{language}-ch{slug}-figure-full-{index}-{width}-{scheme}.png"
-                image.screenshot(path=str(target / full_name))
+                stem = f"{language}-ch{slug}-figure-{index}-{width}-{scheme}"
+                capture_figure_frame(item, page, target, stem, capture_style)
+                capture_whole_svg(asset_page, image, item, target / f"{stem}-artwork.png")
         body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number in (1, 20):
             summary = solutions.locator("summary")
@@ -2147,6 +2205,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         if number in (1, 10, 20):
             page.screenshot(path=str(target / f"{language}-chapter-{slug}-{width}.png"))
     print(f"All 20 chapter pages passed: {language} {width}px")
+    asset_page.close()
 
 
 def check_homepage(page, base, prefix, language, width, target):
