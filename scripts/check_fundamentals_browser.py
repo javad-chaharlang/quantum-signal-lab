@@ -319,11 +319,12 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
 
 def check_visual_system(page, article, language, chapter, width):
     """Audit and load the shared figure and interactive-panel design on every chapter route."""
-    figure_cards = article.locator(
-        ':scope > p:has(> img[src^="../assets/"][src$=".svg"])'
-    )
+    figure_cards = article.locator(':scope > p:has(> img[src^="../assets/"][src$=".svg"])')
     assert figure_cards.count() == 1, (
-        language, chapter, width, "expected exactly one instructional SVG figure"
+        language,
+        chapter,
+        width,
+        "expected exactly one instructional SVG figure",
     )
     figure = figure_cards.first
     figure.scroll_into_view_if_needed()
