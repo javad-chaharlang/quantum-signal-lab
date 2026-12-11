@@ -762,7 +762,7 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
   background: var(--lab-soft);
   line-height: 1.65;
 }
-.md-typeset .qip-panel .qip-reset {
+.md-typeset .qip-panel .md-button.qip-reset {
   min-height: 2.25rem;
   padding: .4rem .8rem;
   border-radius: .45rem;
