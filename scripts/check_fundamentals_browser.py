@@ -317,8 +317,24 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
     expect(sidebar.get_by_role("link", name=curriculum, exact=True)).to_be_visible()
 
 
-def check_visual_system(article, language, chapter, width):
-    """Audit the shared figure and interactive-panel design on every chapter route."""
+def check_visual_system(page, article, language, chapter, width):
+    """Audit and load the shared figure and interactive-panel design on every chapter route."""
+    figure_cards = article.locator(
+        ':scope > p:has(> img[src^="../assets/"][src$=".svg"])'
+    )
+    assert figure_cards.count() == 1, (
+        language, chapter, width, "expected exactly one instructional SVG figure"
+    )
+    figure = figure_cards.first
+    figure.scroll_into_view_if_needed()
+    image = figure.locator("img").first
+    image_handle = image.element_handle()
+    assert image_handle is not None, (language, chapter, width, "figure image missing")
+    page.wait_for_function(
+        "(img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 0",
+        arg=image_handle,
+        timeout=15000,
+    )
     audit = article.evaluate(
         """(node, meta) => {
             const px = value => Number.parseFloat(value) || 0;
@@ -409,6 +425,7 @@ def check_visual_system(article, language, chapter, width):
         {"language": language, "chapter": chapter, "width": width},
     )
     assert audit["panels"] > 0, (language, chapter, width, audit)
+    assert audit["figures"] == 1, (language, chapter, width, audit)
     assert not audit["issues"], (language, chapter, width, audit)
 
 
@@ -423,7 +440,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         expect(page.locator("article h1").first).to_be_visible()
         direction = page.locator("article").evaluate("(el) => getComputedStyle(el).direction")
         assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
-        check_visual_system(page.locator("article").first, language, number, width)
+        check_visual_system(page, page.locator("article").first, language, number, width)
         notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
         expect(notebook_link.first).to_be_visible()
         panels = page.locator("article .lab-execution")
@@ -471,7 +488,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             # Do not hide or alter actual content; hide fixed navigation only in captures.
             capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
             blocks = article.locator(":scope > p").filter(has=page.locator(".arithmatex"))
-            graphics = article.locator(':scope > p > img[src$=".svg"]')
+            graphics = article.locator(':scope > p:has(> img[src$=".svg"])')
             tables = article.locator(":scope table").filter(has=page.locator(".arithmatex"))
             body = page.locator("body")
             original_scheme = body.get_attribute("data-md-color-scheme") or "default"
@@ -480,9 +497,19 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 for kind, group in (("prose", blocks), ("figure", graphics), ("table", tables)):
                     for index in range(group.count()):
                         item = group.nth(index)
-                        if not item.is_visible():
-                            continue
                         item.scroll_into_view_if_needed()
+                        if kind == "figure":
+                            image = item.locator("img").first
+                            image_handle = image.element_handle()
+                            assert image_handle is not None, (url, kind, index)
+                            page.wait_for_function(
+                                "(img) => img.complete && img.naturalWidth > 0",
+                                arg=image_handle,
+                                timeout=15000,
+                            )
+                            expect(item).to_be_visible()
+                        elif not item.is_visible():
+                            continue
                         page.mouse.move(0, 0)
                         name = f"{language}-ch{slug}-{kind}-{index}-{width}-{scheme}.png"
                         item.screenshot(path=str(target / name), style=capture_style)
