@@ -39,7 +39,7 @@ The current branch introduces presentation-only changes to the identical English
 
 No quantum model, numerical calculation, scientific claim, Python example, notebook output, route, or homepage category is changed.
 
-The browser regression checks computed styles for every chapter's interactive panels and its single instructional SVG figure in both languages and at 390px/1280px. The SVG is scrolled into view and its natural dimensions are verified before style checks and screenshots, so lazy loading cannot silently bypass the figure gate. It verifies panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
+The browser regression checks computed styles for every chapter's interactive panels and its single instructional SVG figure in both languages and at 390px/1280px. The SVG is scrolled into view and its rendered dimensions are verified before style checks and screenshots, so lazy loading cannot silently bypass the figure gate. The public audit also checks successful image completion, a nonempty current source, positive rendered width/height, and no frame overflow; it deliberately does not require SVG intrinsic width metadata. It verifies panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
 
 ## Mathematical-integrity audit status
 
@@ -65,6 +65,7 @@ Initial targeted spot-check only: Chapter 09's Y-basis example is internally con
 | Previous manual figure review | Figure screenshots were absent because of lazy-load capture ordering | Superseded; harness corrected |
 | Representative panel review | 10 captures, including mobile dense-panel examples | Reviewed |
 | Candidate per-chapter figure capture | 20 SVG figures × 2 languages × 2 viewports × 2 schemes | Awaiting corrected browser run |
+| Public SVG readiness gate | Completed source + positive rendered dimensions + bounded frame | Candidate corrected; exact-head run pending |
 | All 20 chapters' mathematical notation | No full independent audit yet | Pending |
 | Chapter 05/06 standalone figure captures | Not present in baseline artifact | Pending |
 | Global design-system candidate | Branch education/visual-excellence-v1-design-system | Awaiting exact-head CI and visual review |
