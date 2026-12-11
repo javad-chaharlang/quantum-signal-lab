@@ -424,8 +424,16 @@ def check_visual_system(page, article, language, chapter, width):
                     issues.push("figure " + index + ": exceeds article width");
                 }
                 const image = figure.querySelector("img");
-                if (image && image.getBoundingClientRect().width > figure.clientWidth + 2) {
-                    issues.push("figure " + index + ": image exceeds its frame");
+                if (image) {
+                    const imageWidth = image.getBoundingClientRect().width;
+                    const frameStyle = getComputedStyle(figure);
+                    if (imageWidth > figure.clientWidth + 2 &&
+                        !["auto", "scroll"].includes(frameStyle.overflowX)) {
+                        issues.push("figure " + index + ": wide image has no horizontal scroll");
+                    }
+                    if (figure.scrollWidth + 2 < imageWidth) {
+                        issues.push("figure " + index + ": scroll frame clips its image");
+                    }
                 }
             });
             return {panels: panels.length, figures: figures.length, issues};
@@ -448,7 +456,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         expect(page.locator("article h1").first).to_be_visible()
         direction = page.locator("article").evaluate("(el) => getComputedStyle(el).direction")
         assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
-        check_visual_system(page, page.locator("article").first, language, number, width)
+        article = page.locator("article").first
+        check_visual_system(page, article, language, number, width)
         notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
         expect(notebook_link.first).to_be_visible()
         panels = page.locator("article .lab-execution")
@@ -474,6 +483,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 });
             }
         """), url
+        body = page.locator("body")
+        original_scheme = body.get_attribute("data-md-color-scheme") or "default"
         # Verify the reported prose/equation defect in both languages and viewports.
         if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20):
             article = page.locator("article").first
@@ -496,38 +507,18 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             # Do not hide or alter actual content; hide fixed navigation only in captures.
             capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
             blocks = article.locator(":scope > p").filter(has=page.locator(".arithmatex"))
-            graphics = article.locator('p:has(> img[src$=".svg"])')
             tables = article.locator(":scope table").filter(has=page.locator(".arithmatex"))
-            body = page.locator("body")
-            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
             for scheme in ("default", "slate"):
                 body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
-                for kind, group in (("prose", blocks), ("figure", graphics), ("table", tables)):
+                for kind, group in (("prose", blocks), ("table", tables)):
                     for index in range(group.count()):
                         item = group.nth(index)
-                        item.scroll_into_view_if_needed()
-                        if kind == "figure":
-                            image = item.locator("img").first
-                            expect(image).to_have_js_property("complete", True)
-                            image_box = image.evaluate(
-                                """img => {
-                                    const rect = img.getBoundingClientRect();
-                                    return {width: rect.width, height: rect.height};
-                                }"""
-                            )
-                            assert image_box["width"] > 0 and image_box["height"] > 0, (
-                                url,
-                                kind,
-                                index,
-                                image_box,
-                            )
-                            expect(item).to_be_visible()
-                        elif not item.is_visible():
+                        if not item.is_visible():
                             continue
+                        item.scroll_into_view_if_needed()
                         page.mouse.move(0, 0)
                         name = f"{language}-ch{slug}-{kind}-{index}-{width}-{scheme}.png"
                         item.screenshot(path=str(target / name), style=capture_style)
-            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             if number == 7:
                 # The original U matrix plus four new exchange/interaction equations.
                 rendered = article.locator('div.arithmatex mjx-container[display="true"]')
@@ -553,6 +544,35 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                             path=str(target / filename),
                             style=".md-header, .md-tabs { visibility: hidden !important; }",
                         )
+        # Capture every chapter's SVG independently of whether that chapter contains
+        # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
+        graphics = article.locator('p:has(> img[src$=".svg"])')
+        for scheme in ("default", "slate"):
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+            for index in range(graphics.count()):
+                item = graphics.nth(index)
+                item.scroll_into_view_if_needed()
+                image = item.locator("img").first
+                expect(image).to_have_js_property("complete", True)
+                image_box = image.evaluate(
+                    """img => {
+                        const rect = img.getBoundingClientRect();
+                        return {width: rect.width, height: rect.height};
+                    }"""
+                )
+                assert image_box["width"] > 0 and image_box["height"] > 0, (
+                    url,
+                    "figure",
+                    index,
+                    image_box,
+                )
+                expect(item).to_be_visible()
+                page.mouse.move(0, 0)
+                name = f"{language}-ch{slug}-figure-{index}-{width}-{scheme}.png"
+                item.screenshot(path=str(target / name), style=capture_style)
+                full_name = f"{language}-ch{slug}-figure-full-{index}-{width}-{scheme}.png"
+                image.screenshot(path=str(target / full_name))
+        body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number in (1, 20):
             summary = solutions.locator("summary")
             summary.press("Enter")
