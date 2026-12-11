@@ -58,7 +58,7 @@ setup("cap-image",
     ];
   }
 );
-setup("cap-toggle",range("k","Scaled integer",-3,3,1,-3)+select("bit","Fractional bit",ints([0,1]),0),"",{k:-3,bit:0},h=>{const k=num(h,"k"),b=num(h,"bit"),r=toggle(k,b),after=toggle(Math.round(r.decoded*4),b);return ["QRDS input = "+binary(r.word,3)+"\nOutput = "+binary(r.out,3)+"\nValue = "+fmt(r.decoded)+"\nBlocked = "+r.blocked+"\nSecond toggle restores = "+(after.out===r.word),t("m=0, f=2; word 100 is forbidden. Fix both members of the forbidden XOR pair.","m=0 و f=2؛ کلمه 100 ممنوع است. زوج XOR ممنوع ثابت نگه داشته می‌شود.")];});
+setup("cap-toggle",range("k",t("Scaled integer","عدد صحیح مقیاس‌یافته"),-3,3,1,-3)+select("bit",t("Fractional bit","بیت کسری"),ints([0,1]),0),"",{k:-3,bit:0},h=>{const k=num(h,"k"),b=num(h,"bit"),r=toggle(k,b),after=toggle(Math.round(r.decoded*4),b);return ["QRDS input = "+binary(r.word,3)+"\nOutput = "+binary(r.out,3)+"\nValue = "+fmt(r.decoded)+"\nBlocked = "+r.blocked+"\nSecond toggle restores = "+(after.out===r.word),t("m=0, f=2; word 100 is forbidden. Fix both members of the forbidden XOR pair.","m=0 و f=2؛ کلمه 100 ممنوع است. زوج XOR ممنوع ثابت نگه داشته می‌شود.")];});
 setup("cap-hiding",bit("a")+select("b","b",ints([0,1]),0),picture(t("Edited pixels by address","پیکسل‌های ویرایش‌شده بر حسب آدرس")),{a:1,b:0},h=>{const r=hiding(num(h,"a"),num(h,"b"));draw(h.querySelector("[data-picture]"),r.out,addresses,3);return ["Edited pixels = "+r.out.join(", ")+"\nRecorded masks = "+r.masks.join(", ")+"\nExtracted bits = "+r.extracted.join(", ")+"\nMSE = "+fmt(r.mse)+"\nRestored = "+r.restored.join(", "),t("Ideal LSB write and known-mask inverse. Not blind recovery, robustness or authentication.","نوشتن ایده‌آل LSB و وارون با ماسک معلوم؛ نه بازیابی کور، مقاومت یا احراز اصالت.")];});
 setup("cap-kernel",range("x","x (rad)",0,3.14,.01,.4)+range("y","y (rad)",0,3.14,.01,1.4),"",{x:.4,y:1.4},h=>{const k=kernel(num(h,"x"),num(h,"y"));return ["Exact fidelity kernel = "+fmt(k)+"\nMatched classical cosine = "+fmt(k)+"\nAnalytic difference = 0",t("One-qubit RY family has a closed-form classical kernel. This is a negative baseline, not a trained classifier.","خانواده RY تک‌کیوبیتی کرنل کلاسیک بسته دارد. خط مبنای منفی است، نه طبقه‌بند آموزش‌دیده.")];});
 setup("cap-selection",range("k",t("Candidate compilations","کامپایل‌های نامزد"),1,4,1,4),"",{k:4},h=>{const r=choose(num(h,"k"));return ["Synthetic (CX, depth, seed):\n"+r.rows.map(v=>[v.cx,v.depth,v.seed].join(", ")).join("\n")+"\nBest = "+[r.best.cx,r.best.depth,r.best.seed].join(", ")+"\nSelection cost = "+r.rows.length,t("Illustrative fixed candidate table, not measured transpiler results. Actual Qiskit counts appear above.","جدول نمونه مصنوعی نامزدها، نه نتیجه اندازه‌گیری ترنسپایلر؛ شمار واقعی Qiskit در بالا آمده است.")];});
@@ -68,7 +68,7 @@ setup("cap-quality",
   range("error", t("Intensity error", "خطای شدت"), 0, 85, 1, 10) +
     select("mask", t("Observed addresses", "آدرس‌های دیده‌شده"), [
       [15,t("All","همه")], [13,t("Hide 01","پنهان‌کردن 01")],
-      [11,t("Hide 10","پنهان‌کردن 10")], [0,t("None","هیچ")],
+      [11,t("Hide 10","پنهان‌کردن 10")], [9,t("Only 00 and 11","فقط 00 و 11")], [0,t("None","هیچ")],
     ], 15),
   '<div class="qip-pixel-comparison">' + picture(t("Reference", "مرجع"), "reference") +
     picture(t("Reconstruction", "بازسازی"), "reconstruction") + '</div>',
@@ -79,7 +79,7 @@ setup("cap-quality",
       r.out.map((v, i) => r.mask & (1 << i) ? v : null), addresses, 255);
     return [
       "Coverage = " + fmt(r.coverage) + "\nObserved MSE = " + fmt(r.mse) +
-      "\nObserved PSNR = " + fmt(r.psnr) + " dB\nFull reconstruction = " +
+      "\nObserved PSNR = " + (r.psnr === null ? "missing" : fmt(r.psnr) + " dB") + "\nFull reconstruction = " +
       (r.coverage === 1 ? "available" : "unavailable"),
       t("Remove an address and compare coverage with observed MSE. The complete reference remains visible so the intensity zero and an erasure have distinct labels.",
         "یک آدرس را پنهان کنید و پوشش را با MSE پیکسل‌های مشاهده‌شده بسنجید. تصویر مرجع کامل است تا شدت صفر و پیکسل مفقود با برچسب جدا دیده شوند."),
