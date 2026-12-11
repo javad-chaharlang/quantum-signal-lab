@@ -1,0 +1,69 @@
+# QSL Visual Excellence & Mathematical Integrity — V1
+
+**Status:** active; global design-system candidate in review. This document distinguishes observed evidence from work still pending.
+
+## Verified baseline
+
+- Repository: javad-chaharlang/quantum-signal-lab.
+- Baseline main: 0155ec4871d8987e5ef31805f6474322f545bdd2.
+- Exact-SHA CI: [run 48823229435](https://github.com/javad-chaharlang/quantum-signal-lab/actions/runs/48823229435), completed successfully.
+- Exact-SHA bilingual site build/deploy/public audit: [run 48823229274](https://github.com/javad-chaharlang/quantum-signal-lab/actions/runs/48823229274), completed successfully.
+- Screenshot artifact: [artifact 16546360241](https://github.com/javad-chaharlang/quantum-signal-lab/actions/runs/48823229274). The downloaded archive contains 4,900 PNG captures; this is generated coverage, not a claim that every image was manually inspected.
+
+## Baseline manual visual review
+
+The contact sheets were manually inspected for the standalone chapter SVG captures in both languages, at 390px and 1280px, in default and slate schemes: 18 chapter figures × 2 languages × 2 viewports × 2 schemes = **144 reviewed figure captures**. The represented chapters are 01–04 and 07–20. Chapters 05 and 06 did not emit a matching standalone SVG figure capture in this artifact and remain explicitly unreviewed as standalone figures.
+
+Ten representative interactive-panel captures were also inspected, including the Chapter 01 shot panel, Chapter 02 SVD panel, Chapter 09 measurement panel, and Chapter 14 HHL panel across mobile/desktop where available.
+
+### Observations from the actual captures
+
+1. The SVG artwork is generally crisp and its navy/teal visual language is coherent. Some labels in dense circuit and Bloch-sphere diagrams remain small at 390px; these require figure-specific redesign rather than indiscriminate scaling.
+2. Chapter SVGs are currently rendered as ordinary image paragraphs. In the slate scheme, the page background remains visible around the pale SVG canvas, producing inconsistent dark framing. A shared, theme-aware figure surface is warranted.
+3. Most practical panels have a functional but visually weak hierarchy: controls are bare labels, numerical output blocks have little separation from explanatory prose, and reset actions are smaller than the primary controls.
+4. Dense mobile investigations can become unnecessarily tall. Chapter 02's three SVD matrix views are a concrete follow-up candidate; their numerical cells must remain readable if the layout is compacted.
+5. Desktop prose remains justified. At widths up to 640px it intentionally becomes start-aligned because the prior screenshot review found stretched word spacing around inline mathematics. This is a readability exception, not an omitted justification fix.
+
+## Global design-system candidate
+
+The current branch introduces presentation-only changes to the identical English/Persian shared stylesheet:
+
+- Theme-aware secondary plot color for the slate and default schemes.
+- A clearer interactive-panel frame, accent edge, spacing and elevation.
+- Individually grouped control fields with consistent input dimensions.
+- A distinct numerical result surface and explanatory note treatment.
+- Larger, consistent reset targets.
+- Theme-aware common bar and SVG plot marks.
+- Figure-card framing for instructional SVGs, with intrinsic image proportions preserved.
+- A two-column mobile control grid between 360px and 640px; range controls keep a full-width row. Below 360px controls return to one column.
+
+No quantum model, numerical calculation, scientific claim, Python example, notebook output, route, or homepage category is changed.
+
+The browser regression now checks computed styles for every chapter's interactive panels and available SVG figures in both languages and at 390px/1280px. It verifies panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
+
+## Mathematical-integrity audit status
+
+**Not complete.** The visual design-system change is not evidence that the equations and variable conventions of all 20 chapters have been independently audited. That work remains a separate chapter-by-chapter gate.
+
+Initial targeted spot-check only: Chapter 09's Y-basis example is internally consistent. For |+i> = (|0> + i|1>)/√2, applying S† and then H gives |0>; hence the displayed Y-basis probabilities [1, 0] match the code. The text correctly describes the total matrix as H S†. This single check does not certify Chapter 09 or any other chapter as fully audited.
+
+## Required next steps
+
+1. Run the exact-head CI and bilingual site workflow for the design-system PR.
+2. Review the new screenshots, not only the computed-style assertions, in both languages, both viewports and both schemes.
+3. Revisit Chapter 02's mobile SVD matrix arrangement and dense diagram labels in Chapters 04, 07, 08 and 17.
+4. Continue the formula/variable audit from Chapter 01 through Chapter 20, checking definitions, basis/endianness conventions, dimensions, normalization, conjugate-transpose notation, code and notebook agreement.
+5. After each chapter-specific correction, rerun the affected tests and retain before/after screenshots. Do not mark a chapter complete from CI alone.
+
+## Evidence ledger
+
+| Item | Evidence | Status |
+|---|---|---|
+| Baseline CI | run 48823229435, exact main SHA | Passed |
+| Baseline site/public audit | run 48823229274, exact main SHA | Passed |
+| Baseline screenshot archive | artifact 16546360241; 4,900 PNGs generated | Downloaded |
+| Manual figure review | 144 captures across 18 chapters, both languages/viewports/schemes | Reviewed |
+| Representative panel review | 10 captures, including mobile dense-panel examples | Reviewed |
+| All 20 chapters' mathematical notation | No full independent audit yet | Pending |
+| Chapter 05/06 standalone figure captures | Not present in baseline artifact | Pending |
+| Global design-system candidate | Branch education/visual-excellence-v1-design-system | Awaiting exact-head CI and visual review |
