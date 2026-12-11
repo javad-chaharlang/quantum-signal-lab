@@ -682,6 +682,3 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 .md-typeset [id^="qecp-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
 .md-typeset [id^="qecp-"] .qip-bar-row { grid-template-columns: minmax(6.5rem, 27%) minmax(0,1fr) 3.2rem; }
 .md-typeset [id^="qecp-"] .qip-bar-row > span { overflow-wrap:normal; }
-
-.md-typeset [id^="qp-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
-.md-typeset [id^="qp-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
