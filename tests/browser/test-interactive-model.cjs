@@ -225,6 +225,12 @@ assert.throws(() => introV2.comparison("Y"));
   for(const stage of [0,1,2,3]) close(c.workspace(stage).p.reduce((x,y)=>x+y,0),1);
   assert.deepEqual(c.workspace(3).v,[.5,-.5,-.5,.5,0,0,0,0]);
   close(c.mux(2,90).one,.5);
+  for(const a of [0,1,2,3]) for(const [angle,support] of [[0,[a]],[60,[a,a+4]],[180,[a+4]]]) {
+    const result=c.mux(a,angle);
+    assert.deepEqual(result.block,[a,a+4]);
+    assert.deepEqual(result.support,support);
+    assert.deepEqual(result,f.mux(a,angle));
+  }
   close(c.dynamic(.5,true).xx,1);
   close(c.dynamic(.5,false).purity,.5);
   close(c.resetPair(true).coherence,0);
