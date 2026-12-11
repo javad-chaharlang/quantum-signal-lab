@@ -12,7 +12,7 @@
 
 ## Baseline manual visual review
 
-The contact sheets were manually inspected for the standalone chapter SVG captures in both languages, at 390px and 1280px, in default and slate schemes: 18 chapter figures × 2 languages × 2 viewports × 2 schemes = **144 reviewed figure captures**. The represented chapters are 01–04 and 07–20. Chapters 05 and 06 did not emit a matching standalone SVG figure capture in this artifact and remain explicitly unreviewed as standalone figures.
+All 20 English chapter sources contain one standalone instructional SVG, and the Persian curriculum mirrors those figure assets. The first PR artifact did not contain the expected per-chapter figure screenshots: the capture code checked visibility before scrolling lazy-loaded images into view. This is now treated as a test-harness defect, not as evidence that Chapters 05 and 06 lack figures. The candidate browser test explicitly scrolls each figure into view, waits for a nonzero natural image width, asserts exactly one figure per chapter, verifies its computed card styling and captures the parent figure paragraph in both languages, at 390px and 1280px, in default and slate schemes.
 
 Ten representative interactive-panel captures were also inspected, including the Chapter 01 shot panel, Chapter 02 SVD panel, Chapter 09 measurement panel, and Chapter 14 HHL panel across mobile/desktop where available.
 
@@ -39,7 +39,7 @@ The current branch introduces presentation-only changes to the identical English
 
 No quantum model, numerical calculation, scientific claim, Python example, notebook output, route, or homepage category is changed.
 
-The browser regression now checks computed styles for every chapter's interactive panels and available SVG figures in both languages and at 390px/1280px. It verifies panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
+The browser regression checks computed styles for every chapter's interactive panels and its single instructional SVG figure in both languages and at 390px/1280px. The SVG is scrolled into view and its natural dimensions are verified before style checks and screenshots, so lazy loading cannot silently bypass the figure gate. It verifies panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
 
 ## Mathematical-integrity audit status
 
@@ -50,7 +50,7 @@ Initial targeted spot-check only: Chapter 09's Y-basis example is internally con
 ## Required next steps
 
 1. Run the exact-head CI and bilingual site workflow for the design-system PR.
-2. Review the new screenshots, not only the computed-style assertions, in both languages, both viewports and both schemes.
+2. Review the newly captured per-chapter SVG screenshots, not only computed-style assertions, in both languages, both viewports and both schemes.
 3. Revisit Chapter 02's mobile SVD matrix arrangement and dense diagram labels in Chapters 04, 07, 08 and 17.
 4. Continue the formula/variable audit from Chapter 01 through Chapter 20, checking definitions, basis/endianness conventions, dimensions, normalization, conjugate-transpose notation, code and notebook agreement.
 5. After each chapter-specific correction, rerun the affected tests and retain before/after screenshots. Do not mark a chapter complete from CI alone.
@@ -62,8 +62,9 @@ Initial targeted spot-check only: Chapter 09's Y-basis example is internally con
 | Baseline CI | run 48823229435, exact main SHA | Passed |
 | Baseline site/public audit | run 48823229274, exact main SHA | Passed |
 | Baseline screenshot archive | artifact 16546360241; 4,900 PNGs generated | Downloaded |
-| Manual figure review | 144 captures across 18 chapters, both languages/viewports/schemes | Reviewed |
+| Previous manual figure review | Figure screenshots were absent because of lazy-load capture ordering | Superseded; harness corrected |
 | Representative panel review | 10 captures, including mobile dense-panel examples | Reviewed |
+| Candidate per-chapter figure capture | 20 SVG figures × 2 languages × 2 viewports × 2 schemes | Awaiting corrected browser run |
 | All 20 chapters' mathematical notation | No full independent audit yet | Pending |
 | Chapter 05/06 standalone figure captures | Not present in baseline artifact | Pending |
 | Global design-system candidate | Branch education/visual-excellence-v1-design-system | Awaiting exact-head CI and visual review |
