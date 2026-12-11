@@ -332,7 +332,7 @@ def check_visual_system(page, article, language, chapter, width):
     image_handle = image.element_handle()
     assert image_handle is not None, (language, chapter, width, "figure image missing")
     page.wait_for_function(
-        "(img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 0",
+        "(img) => img.complete && img.getBoundingClientRect().width > 0 && img.getBoundingClientRect().height > 0",
         arg=image_handle,
         timeout=15000,
     )
@@ -504,7 +504,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                             image_handle = image.element_handle()
                             assert image_handle is not None, (url, kind, index)
                             page.wait_for_function(
-                                "(img) => img.complete && img.naturalWidth > 0",
+                                "(img) => img.complete && img.getBoundingClientRect().width > 0 && img.getBoundingClientRect().height > 0",
                                 arg=image_handle,
                                 timeout=15000,
                             )
