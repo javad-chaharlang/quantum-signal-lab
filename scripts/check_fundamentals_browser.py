@@ -354,7 +354,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             }
         """), url
         # Verify the reported prose/equation defect in both languages and viewports.
-        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+        if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18):
             article = page.locator("article").first
             page.wait_for_function(
                 """() => {
@@ -669,6 +669,97 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     page.mouse.move(0, 0)
                     assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
                     filename = f"{language}-qecp-{key}-{width}-{scheme}.png"
+                    host.screenshot(path=str(target / filename), style=capture_style)
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
+        if number == 18:
+            expect(panels).to_have_count(8)
+            hosts = {
+                key: page.locator(f"#qp-{key}")
+                for key in (
+                    "env",
+                    "bind",
+                    "storage",
+                    "method",
+                    "primitive",
+                    "routing",
+                    "qasm",
+                    "manifest",
+                )
+            }
+
+            def result(key, value, hosts=hosts):
+                expect(hosts[key].locator(".qip-result")).to_contain_text(value)
+
+            def slider(key, index=0, hosts=hosts):
+                return hosts[key].locator('input[type="range"]').nth(index)
+
+            result("env", "Missing = 1")
+            slider("env").press("End")
+            result("env", "Recorded = 4")
+            result("bind", "P(00) = 0.7500")
+            slider("bind").press("End")
+            result("bind", "P(11) = 1.0000")
+            slider("storage").fill("10")
+            result("storage", "Statevector = 16384 bytes")
+            result("storage", "Density matrix = 16777216 bytes")
+            slider("storage").fill("11")
+            result("storage", "Statevector = 32768 bytes")
+            result("storage", "Density matrix = 67108864 bytes")
+            candidate = "گزینه" if language == "fa" else "candidate"
+            excluded = (
+                "خارج از فرض‌های این درس" if language == "fa" else "not in this lesson's assumptions"
+            )
+            result("method", f"Stabilizer: {candidate}")
+            slider("method").press("Home")
+            slider("method", 1).press("End")
+            result("method", f"Pure exact vector: {excluded}")
+            result("method", f"Stabilizer: {excluded}")
+            result("method", f"Density matrix: {candidate}")
+            slider("primitive").press("Home")
+            result("primitive", "Sample ⟨Z⟩ = 0.5000")
+            result("primitive", "95% Hoeffding radius ≤ 0.2716")
+            slider("primitive").fill("1600")
+            result("primitive", "95% Hoeffding radius ≤ 0.0679")
+            slider("primitive", 1).fill("30")
+            result("primitive", "Sample ⟨Z⟩ = 0.4000")
+            result("primitive", "Exact teaching estimator = 0.5000")
+            slider("routing").fill("3")
+            result("routing", "Move only: SWAP = 2")
+            result("routing", "Move and restore: SWAP = 4")
+            result("routing", "Move and restore: CX count = 13")
+            result("qasm", "Predicted support (q₁q₀): 00, 11")
+            slider("qasm").press("End")
+            result("qasm", "cx q[1],q[0];")
+            result("qasm", "Predicted support (q₁q₀): 00, 01")
+            result("manifest", "Missing = 1")
+            slider("manifest").press("End")
+            result("manifest", "Present = 6")
+            workflow_figure = page.locator('article img[src$="programming-workflow.svg"]')
+            expect(workflow_figure).to_have_count(1)
+            figure_response = page.request.get(workflow_figure.evaluate("img => img.src"))
+            assert figure_response.ok, url
+            if language == "fa":
+                for label in ("مسئله و مدار", "کامپایل و مقدارگذاری", "اعتبارسنجی و ثبت"):
+                    assert label in figure_response.text(), (url, label)
+                assert "\u2066RY→CX\u2069" in hosts["bind"].locator(".qip-insight").inner_text()
+            else:
+                assert "Problem and circuit" in figure_response.text(), url
+            expect(page.locator(".md-top")).to_have_css("display", "none")
+            chapter_return = page.locator("#chapter-18-return")
+            chapter_return.focus()
+            chapter_return.press("Enter")
+            expect(page.locator("#chapter-18-start")).to_be_focused()
+            body = page.locator("body")
+            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
+            for scheme in ("default", "slate"):
+                body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+                for key, host in hosts.items():
+                    host.locator(".qip-reset").click()
+                    host.scroll_into_view_if_needed()
+                    page.mouse.move(0, 0)
+                    assert host.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), url
+                    filename = f"{language}-qp-{key}-{width}-{scheme}.png"
                     host.screenshot(path=str(target / filename), style=capture_style)
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number == 1:

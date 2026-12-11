@@ -53,7 +53,7 @@
       ["bind", [["θ (°)", 0, 180, 1, 60]],
         deg => bell(deg * Math.PI / 180).map((p, i) => ["P(00)", "P(11)"][i] + " = " + p.toFixed(4)).join("\n"),
         t("Abstraction RY→CX with direct logical-to-classical mapping. Output depends on the bound value, unlike the reusable symbolic circuit.",
-          "مدل RY→CX با نگاشت مستقیم بیت‌ها. خروجی به مقدار تخصیص‌یافته وابسته است؛ مدار نمادین قابل استفاده مجدد است.")],
+          "مدل \u2066RY→CX\u2069 با نگاشت مستقیم بیت‌ها. خروجی به مقدار تخصیص‌یافته وابسته است؛ مدار نمادین قابل استفاده مجدد است.")],
       ["storage", [[t("Qubits", "کیوبیت‌ها"), 1, 20, 1, 12]],
         n => storage(n).map((v, i) => ["Statevector", "Density matrix"][i] + " = " + v + " bytes").join("\n"),
         t("Dense complex128 array size only. Workspace, sparse/tensor methods and allocation overhead are not included.",
@@ -68,7 +68,7 @@
         (n, p) => { const [z, radius] = sampledZ(n, n * p / 100); return "Sample ⟨Z⟩ = " + z.toFixed(4) +
           "\n95% Hoeffding radius ≤ " + radius.toFixed(4) + "\nExact teaching estimator = 0.5000"; },
         t("The exact reference is RY(π/3). The bound assumes independent shots of a fixed circuit and applies to the true expectation.",
-          "مرجع دقیق RY(π/3) است. کران با فرض اجرای مستقل مدار ثابت برای امید واقعی به‌دست می‌آید.")],
+          "مرجع دقیق \u2066RY(π/3)\u2069 است. کران با فرض اجرای مستقل مدار ثابت برای امید واقعی به‌دست می‌آید.")],
       ["routing", [[t("Distance in a line", "فاصله روی خط"), 1, 12, 1, 2]],
         d => { const [one, both, gates] = linePlan(d); return "Move only: SWAP = " + one +
           "\nMove and restore: SWAP = " + both + "\nMove and restore: CX count = " + gates; },
