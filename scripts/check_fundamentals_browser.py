@@ -328,10 +328,18 @@ def check_visual_system(article, language, chapter, width):
             if (!panels.length) issues.push("no shared interactive panel found");
             panels.forEach((panel, index) => {
                 const style = getComputedStyle(panel);
-                if (px(style.borderBlockStartWidth) < 2) issues.push("panel " + index + ": missing accent edge");
-                if (px(style.borderRadius) < 10) issues.push("panel " + index + ": corner radius too small");
-                if (px(style.paddingTop) < 12) issues.push("panel " + index + ": insufficient inner spacing");
-                if (style.boxShadow === "none") issues.push("panel " + index + ": missing surface elevation");
+                if (px(style.borderBlockStartWidth) < 2) {
+                    issues.push("panel " + index + ": missing accent edge");
+                }
+                if (px(style.borderRadius) < 10) {
+                    issues.push("panel " + index + ": corner radius too small");
+                }
+                if (px(style.paddingTop) < 12) {
+                    issues.push("panel " + index + ": insufficient inner spacing");
+                }
+                if (style.boxShadow === "none") {
+                    issues.push("panel " + index + ": missing surface elevation");
+                }
                 if (panel.getBoundingClientRect().width > node.clientWidth + 2) {
                     issues.push("panel " + index + ": exceeds article width");
                 }
@@ -343,11 +351,15 @@ def check_visual_system(article, language, chapter, width):
                         px(labelStyle.borderRadius) < 6 ||
                         px(labelStyle.paddingTop) < 8 ||
                         transparent(labelStyle.backgroundColor)) {
-                        issues.push("panel " + index + ": control labels lack grouped field styling");
+                        issues.push(
+                            "panel " + index + ": control labels lack grouped field styling"
+                        );
                     }
                     if (meta.width >= 360 && meta.width <= 640 && labels.length >= 2 &&
                         getComputedStyle(controls).gridTemplateColumns.split(" ").length < 2) {
-                        issues.push("panel " + index + ": mobile controls did not use the compact two-column layout");
+                        issues.push(
+                            "panel " + index + ": mobile controls did not use the compact two-column layout"
+                        );
                     }
                 }
                 const result = panel.querySelector(".qip-result");
@@ -373,7 +385,9 @@ def check_visual_system(article, language, chapter, width):
                 }
             });
             const figures = [
-                ...node.querySelectorAll(':scope > p:has(> img[src^="../assets/"][src$=".svg"]), figure.lab-figure')
+                ...node.querySelectorAll(
+                    ':scope > p:has(> img[src^="../assets/"][src$=".svg"]), figure.lab-figure'
+                )
             ];
             figures.forEach((figure, index) => {
                 const style = getComputedStyle(figure);
