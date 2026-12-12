@@ -68,6 +68,10 @@ The browser regression checks computed styles for every chapter's interactive pa
 | 19 — Complexity/resources | Grover scaling, Toffoli/T/CX accounting, workspace cleanup, state-preparation/readout costs, per-address Bernoulli union bound and occupancy probability | Consistent |
 | 20 — QSL specializations | Signed fixed-point examples, FRQI/NEQR conditional/joint readout, reversible signal operations, LSB distortion/MSE/PSNR, matched QML baseline and security/erasure distinctions | Consistent |
 
+### Interactive-lab screenshot origin
+
+The human-review captures for the 17 interactive lab pages now explicitly disable scroll restoration, return to scroll position zero, and assert that the page title begins below the fixed navigation header before saving default/slate screenshots. This prevents a prior interaction's scroll position from clipping the title in an otherwise valid page capture.
+
 ### Cross-language and execution evidence
 
 - The 20 English and 20 Persian chapter files each contain **157 Python teaching blocks**. All 157 English/Persian pairs are byte-for-byte identical; the repository regression checks this for every chapter.
