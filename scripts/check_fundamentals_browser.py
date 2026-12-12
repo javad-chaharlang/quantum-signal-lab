@@ -648,7 +648,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         for (let i = 0; i < 180; i++) {
                             await new Promise(requestAnimationFrame);
                             const current = el.scrollLeft;
-                            stableFrames = current > 0 && current === previous ? stableFrames + 1 : 0;
+                            const stationary = current > 0 && current === previous;
+                            stableFrames = stationary ? stableFrames + 1 : 0;
                             if (stableFrames >= 6) return true;
                             previous = current;
                         }
