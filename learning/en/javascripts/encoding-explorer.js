@@ -3,8 +3,11 @@
   "use strict";
   function calculate(a,b,x){
     if(![a,b,x].every(Number.isFinite)||Math.abs(a)>10||Math.abs(b)>10||x<0||x>1)throw new RangeError("inputs");
-    const norm=Math.hypot(a,b),angle=Math.PI*x/2;
-    const amplitude=norm===0?null:[a/norm,b/norm];
+    const norm=Math.hypot(a,b),angle=Math.PI*x/2,scale=Math.max(Math.abs(a),Math.abs(b));
+    // Normalize a scaled pair so a rounded subnormal norm cannot distort probabilities.
+    const scaled=scale?[a/scale,b/scale]:null;
+    const scaledNorm=scaled?Math.hypot(...scaled):0;
+    const amplitude=scaled?scaled.map(v=>v/scaledNorm):null;
     return {norm,amplitude,probabilities:amplitude?.map(v=>v*v)??null,
       xmean:amplitude?2*amplitude[0]*amplitude[1]:null,angle:[Math.cos(angle),Math.sin(angle)],
       angleP:Math.sin(angle)**2};

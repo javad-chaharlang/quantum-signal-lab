@@ -31,6 +31,17 @@ const a=m.amplitude(3,-4,2);
 close(a.norm,Math.sqrt(29));close(a.p[1],16/29);close(a.xmean,-24/29);
 close(m.amplitude(3,4,2).xmean,24/29);
 assert.equal(m.amplitude(0,0,0).p,null);
+for(const scale of [Number.MIN_VALUE,1e-200,1,5]){
+    const scaled=m.amplitude(scale,-scale,0);
+    assert.equal(scaled.norm,Math.hypot(scale,scale));
+    close(scaled.v[0][0],Math.SQRT1_2);
+    close(scaled.v[1][0],-Math.SQRT1_2);
+    close(scaled.p.reduce((s,v)=>s+v,0),1);
+    close(scaled.xmean,-1);
+}
+const imaginary=m.amplitude(0,0,Number.MIN_VALUE);
+close(imaginary.v[2][1],1);close(imaginary.p[2],1);close(imaginary.xmean,0);
+assert.throws(()=>m.amplitude(5.01,0,0),RangeError);
 for(let x=0;x<=100;x++)close(m.angle(x/100).decoded,x/100);
 for(let phi=0;phi<=360;phi+=5){
     const r=m.phase(phi);r.p.forEach(p=>close(p,.25));
