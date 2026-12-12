@@ -2376,7 +2376,8 @@ def main():
                             # position. Reset explicitly so "initial" captures include
                             # the page title rather than clipping it behind the fixed header.
                             page.evaluate(
-                                "() => { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); }"
+                                "() => { history.scrollRestoration = 'manual'; "
+                                "window.scrollTo(0, 0); }"
                             )
                             assert page.evaluate("window.scrollY === 0"), (url, width)
                             article = page.locator("article").first
