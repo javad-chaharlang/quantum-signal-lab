@@ -59,3 +59,24 @@ def test_persian_primary_figure_has_localized_accessible_name_and_labels(chapter
     assert PERSIAN.search(fallback["alt"])
     for src in (source["srcset"], fallback["src"]):
         _check_localized_svg(CHAPTERS / src.removeprefix("../"), chapter)
+
+LTR_DIAGRAM_CHAPTERS = tuple(chapter for chapter in range(1, 21) if chapter != 4)
+
+
+@pytest.mark.parametrize("chapter", LTR_DIAGRAM_CHAPTERS)
+def test_persian_instructional_diagram_has_ltr_keyboard_scroll_frame(chapter):
+    lesson = (CHAPTERS / f"{chapter:02}.md").read_text(encoding="utf-8")
+    frame = re.search(
+        r"!\\[[^\\]]+\\]\\(assets/[^)]+\\.svg\\)\\s*\\n"
+        r"\\{:\\s*\\.figure-ltr(?P<attributes>[^}]*)\\}",
+        lesson,
+    )
+    assert frame is not None, f"Chapter {chapter:02} must expose an LTR figure frame"
+    attributes = frame.group("attributes")
+    for required in (
+        'tabindex="0"',
+        'dir="ltr"',
+        'role="region"',
+        'aria-label="پیمایش افقی شکل از آغاز به پایان"',
+    ):
+        assert required in attributes
