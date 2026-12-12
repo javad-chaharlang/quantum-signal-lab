@@ -173,6 +173,7 @@ def check_page(page, url, language, kind):
         state = page.locator("#ve-state")
         expect(state).to_contain_text("E = -1.0000")
         expect(state).to_contain_text("E_ground = -1.1180")
+        expect(state).to_contain_text("E − E_ground = 0.1180")
         page.locator("#ve-angle").press("Home")
         expect(state).to_contain_text("E = 1.0000")
         page.locator("#ve-angle").press("End")
@@ -1718,11 +1719,26 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             basis.locator('[data-field="axis"]').select_option("X")
             expect(basis.locator(".qip-result")).to_contain_text("⟨X⟩ = 0.0000")
             partial = page.locator("#ms-partial")
+            result = partial.locator(".qip-result")
+            nonselective_label = (
+                "قطر ماتریس چگالی پس از اندازه‌گیریِ غیرگزینشی"
+                if language == "fa"
+                else "Nonselective post-measurement density diagonal"
+            )
+            conditional_label = (
+                "قطر ماتریس چگالی شرطی پس از اندازه‌گیری"
+                if language == "fa"
+                else "Conditional post-measurement density diagonal"
+            )
+            expect(result).to_contain_text(nonselective_label)
             partial.locator('[data-field="p"]').press("End")
             partial.locator('[data-field="branch"]').select_option("1")
-            expect(partial.locator(".qip-result")).to_contain_text("undefined")
+            expect(result).to_contain_text(conditional_label)
+            expect(result).to_contain_text("undefined")
+            expect(partial.locator(".qip-bar-row")).to_have_count(0)
             partial.locator(".qip-reset").click()
-            expect(partial.locator(".qip-result")).to_contain_text("0.5000")
+            expect(result).to_contain_text(nonselective_label)
+            expect(result).to_contain_text("0.5000")
             trine = page.locator("#ms-trine")
             expect(trine.locator(".qip-bar-row").first).to_contain_text("66.7%")
             shots = page.locator("#ms-shots")
@@ -2015,6 +2031,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(panels.first).to_contain_text("Optimized energy:")
             vqe = page.locator("#adv-vqe")
             expect(vqe.locator(".qip-result")).to_contain_text("E = -1.0000")
+            expect(vqe.locator(".qip-result")).to_contain_text("E − E_ground = 0.1180")
             vqe.locator('[data-field="theta"]').press("Home")
             expect(vqe.locator(".qip-result")).to_contain_text("E = 1.0000")
             vqe.locator('[data-field="theta"]').fill("90")

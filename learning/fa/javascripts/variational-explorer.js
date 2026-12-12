@@ -24,7 +24,7 @@
     function refresh(){
       const angle=Number(el("angle").value),q=calculate(angle),f=v=>(Math.abs(v)<1e-12?0:v).toFixed(4);
       el("point").setAttribute("cx",x(angle));el("point").setAttribute("cy",y(q.energy));
-      el("state").textContent="θ = "+angle+"°\nE = "+f(q.energy)+"\nE_ground = "+f(q.ground)+"\nGap = "+f(q.energy-q.ground)+"\ndE/dθ (rad) = "+f(q.gradient);
+      el("state").textContent="θ = "+angle+"°\nE = "+f(q.energy)+"\nE_ground = "+f(q.ground)+"\nE − E_ground = "+f(q.energy-q.ground)+"\ndE/dθ (rad) = "+f(q.gradient);
     }
     el("angle").addEventListener("input",refresh);el("reset").addEventListener("click",()=>{el("angle").value="180";refresh();});refresh();
   }

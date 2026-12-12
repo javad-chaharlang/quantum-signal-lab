@@ -65,8 +65,12 @@
       return ["Basis = "+a+"\nRotation: "+({X:"H",Y:"S† → H",Z:"I"}[a])+"\n⟨"+a+"⟩ = "+fmt(r.mean),t("Bit 0 corresponds to +1 after the selected readout rotation.","پس از چرخش خوانش انتخاب‌شده، بیت صفر متناظر با +۱ است.")];
     });
     setup("ms-partial",range("p","P(00)",0,1,.01,.5)+select("branch",t("Recorded branch (all = ignored)","شاخه ثبت‌شده (all = صرف‌نظر)"),["all","0","1"],"all"),bars,{p:.5,branch:"all"},h=>{
-      const r=partial(num(h,"p"),get(h,"branch").value);show(h,r.p,["00","01","10","11"]);
-      return ["Branch probability = "+fmt(r.prob)+"\nConditional density diagonal: "+(r.p===null?"undefined":r.p.map(fmt).join(", "))+"\nPost-measurement ρ[00,11] = "+(r.p===null?"undefined":"0"),t("The input is a coherent two-term state; measuring q0 removes its joint coherence. A zero-probability branch cannot be normalized.","ورودی حالت همدوس دومؤلفه‌ای است؛ اندازه‌گیری q0 همدوسی مشترک را حذف می‌کند. شاخه با احتمال صفر نرمال نمی‌شود.")];
+      const branch=get(h,"branch").value,r=partial(num(h,"p"),branch);
+      const diagonalLabel=branch==="all"
+        ?t("Nonselective post-measurement density diagonal","\u2067قطر ماتریس چگالی پس از اندازه‌گیریِ غیرگزینشی\u2069")
+        :t("Conditional post-measurement density diagonal","\u2067قطر ماتریس چگالی شرطی پس از اندازه‌گیری\u2069");
+      show(h,r.p,["00","01","10","11"]);
+      return ["Branch probability = "+fmt(r.prob)+"\n"+diagonalLabel+": "+(r.p===null?"undefined":r.p.map(fmt).join(", "))+"\nPost-measurement ρ[00,11] = "+(r.p===null?"undefined":"0"),t("The input is a coherent two-term state; measuring q0 removes its joint coherence. A zero-probability branch cannot be normalized.","ورودی حالت همدوس دومؤلفه‌ای است؛ اندازه‌گیری q0 همدوسی مشترک را حذف می‌کند. شاخه با احتمال صفر نرمال نمی‌شود.")];
     });
     setup("ms-trine",phase(0),bars,{phi:0},h=>{
       const p=trine(num(h,"phi"));show(h,p,["E0","E1","E2"]);
