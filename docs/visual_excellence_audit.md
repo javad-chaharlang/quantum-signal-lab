@@ -97,7 +97,7 @@ The browser regression checks computed styles for every chapter's interactive pa
 | Built-curriculum public SVG/readiness gate | Run 48954836271, artifact 16609173370 | Passed: 80/80 chapter/language/viewport checks; zero errors |
 | All 20 chapters' core mathematical consistency | 157 mirrored Python blocks per language; code parity, convention-sensitive equations and worked calculations reviewed | Completed; external literature-claim peer review remains distinct |
 | Chapter 05/06 figure captures | Omitted by the prior MathJax-only screenshot branch | Corrected in candidate |
-| Global design-system candidate | Head 005df7eab7c435f8735364336d89d1bf6108d059; CI 48946203991; site 48946203981 | CI/build/audit passed; Persian scroll-origin correction now pending exact-head rerun |
+| Exact-head candidate | Head a1753bc37cc6dc6f465c296217a08c53058ddd09; CI 48954836307; bilingual build 48954836271 | CI 657/657 on Python 3.10/3.11/3.12; browser regression passed; built audit 80/80; deployment skipped because this is an open PR |
 
 ### Distinguish the scroll frame from the full artwork
 
@@ -124,8 +124,12 @@ now describes horizontal figure navigation rather than incorrectly calling
 every item a circuit. English remains LTR and Persian article prose remains
 RTL. The browser regression is expanded from 10 to all 19 Persian frames and
 checks the frame direction, accessible label, initial left-origin position,
-and native ArrowRight/ArrowLeft scrolling. This correction is awaiting a new
-exact-head browser run and visual review; it is not yet marked accepted.
+and native ArrowRight/ArrowLeft scrolling. The correction passed the
+exact-head browser regression on run 48954836271. The artifact records initial,
+left-endpoint and right-endpoint views for all 19 Persian diagrams at both
+viewport widths and both color schemes; the mobile initial frames and endpoint
+contact sheets were manually inspected. The accessible region label is
+localized and the article remains RTL.
 
 ### Chapter 02 matrix comparison at phone widths
 
