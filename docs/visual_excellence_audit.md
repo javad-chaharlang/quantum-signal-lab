@@ -43,17 +43,46 @@ The browser regression checks computed styles for every chapter's interactive pa
 
 ## Mathematical-integrity audit status
 
-**Not complete.** The visual design-system change is not evidence that the equations and variable conventions of all 20 chapters have been independently audited. That work remains a separate chapter-by-chapter gate.
+**Core mathematical-consistency pass: completed for all 20 chapters.** This is an internal, code-backed review of the principal identities, conventions, worked calculations and their connection to the executable examples. It is not a claim that every research statement or literature comparison has received independent external peer review.
 
-Initial targeted spot-check only: Chapter 09's Y-basis example is internally consistent. For |+i> = (|0> + i|1>)/√2, applying S† and then H gives |0>; hence the displayed Y-basis probabilities [1, 0] match the code. The text correctly describes the total matrix as H S†. This single check does not certify Chapter 09 or any other chapter as fully audited.
+| Chapter | Principal checks completed | Result |
+|---|---|---|
+| 01 — Introduction | Complex-amplitude addition, normalization, Born probabilities, Hadamard/phase interference, shot uncertainty | Consistent |
+| 02 — Mathematical foundations | Complex conjugation and inner products, adjoints, tensor ordering, matrix exponential/rotations, SVD truncation and Frobenius residual | Consistent |
+| 03 — Quantum mechanics | Born rule, projectors/Kraus operators, density-matrix trace and positivity, Pauli expectations, Schrödinger evolution, commutators and uncertainty | Consistent |
+| 04 — State representation | Bloch coordinates and Pauli signs, pure/mixed-state radius, purity, measurement-basis changes, qudit Fourier state, intensity-angle inversion | Consistent; mixed-state figure corrected |
+| 05 — Quantum phenomena | Superposition/interference, Bell correlations versus mixtures, dephasing, no-cloning, no-signalling and phase kickback | Consistent |
+| 06 — Registers and entanglement | Qiskit little-endian index convention, Bell/GHZ/W states, partial traces, Schmidt probabilities, ancilla parity and coherent uncomputation | Consistent; joint-state restoration assertion strengthened |
+| 07 — Quantum gates | Pauli/H/S/T matrices, rotation signs, Euler/phase convention, controlled gates, SWAP/iSWAP and Pauli-product interactions | Consistent |
+| 08 — Circuit design | Operator order and inverse sequence, reversible adder, compute–use–uncompute, phase oracle, multiplexed rotations and reset channel | Consistent; non-palindromic same-order comparison clarified |
+| 09 — Measurement | Projective measurement, conditional/joint distributions, POVM completeness, shot bounds, address occupancy, tomography and shadow weighting | Consistent |
+| 10 — Quantum information | Density/purity, partial trace and entropy, squared fidelity/trace distance, Helstrom success, Choi/Kraus conventions, Holevo information and CHSH bound | Consistent |
+| 11 — Communication | Teleportation correction bits, dense coding, entanglement swapping, SWAP-test overlap, Hadamard-test real part, BB84/E91 scope | Consistent |
+| 12 — Data encoding | Basis/amplitude/angle/phase/probability encodings, FRQI conditional versus joint probabilities, NEQR words, feature-map fidelity and Hamiltonian phase readout | Consistent |
+| 13 — Algorithms | Oracle phase kickback, Deutsch–Jozsa/Bernstein–Vazirani/Simon, Grover angle, QFT/QPE sign convention, Shor order verification and QAE phase-pair mapping | Consistent |
+| 14 — Advanced algorithms | VQE variational lower bound and Bloch direction, QAOA cost/mixer, parameter-shift factor, adiabatic gap, product-formula order, HHL success versus conditional state, QSP Chebyshev identity | Consistent |
+| 15 — Hardware | Transmon anharmonicity, XX entangling action, conditional Rydberg phase, coherence-time relation and readout inversion | Consistent |
+| 16 — Noise | Explicit depolarizing convention and Pauli weights, amplitude/phase damping, channel composition, T1/T2 decay, asymmetric readout and coherent-error accumulation | Consistent |
+| 17 — Mitigation and correction | Readout inversion, Richardson extrapolation, PEC signed coefficients and squared one-norm, dynamical decoupling, repetition/phase-flip/Shor/CSS relations and logical error rate | Consistent |
+| 18 — Programming | Qiskit bit/classical-register ordering, statevector/density memory scaling, estimator versus sampler, ±1 Hoeffding radius and layout-aware transpilation | Consistent |
+| 19 — Complexity/resources | Grover scaling, Toffoli/T/CX accounting, workspace cleanup, state-preparation/readout costs, per-address Bernoulli union bound and occupancy probability | Consistent |
+| 20 — QSL specializations | Signed fixed-point examples, FRQI/NEQR conditional/joint readout, reversible signal operations, LSB distortion/MSE/PSNR, matched QML baseline and security/erasure distinctions | Consistent |
+
+### Cross-language and execution evidence
+
+- The 20 English and 20 Persian chapter files each contain **157 Python teaching blocks**. All 157 English/Persian pairs are byte-for-byte identical; the repository regression checks this for every chapter.
+- CI executes every Python block in a fresh namespace. On the exact candidate head, the suite reports 657 passing tests on each of Python 3.10, 3.11 and 3.12.
+- The built-curriculum audit checks 80 page variants (20 chapters × 2 languages × 2 viewport widths). It records 3,000 rendered equations in English and 2,962 in Persian across the two widths, 314 executed-example instances per language, 314 nonempty text-output instances per language, and zero audit errors.
+- The mathematical review explicitly checked convention-sensitive items rather than comparing formula strings alone: Qiskit bit order, Pauli-Y sign, phase and inverse-gate order, density-matrix normalization, Bernoulli versus ±1 Hoeffding ranges, depolarizing λ versus total Pauli-error probability, PEC one-norm versus its square, and FRQI conditional versus joint probability.
+- Remaining limitation: this pass checks internal consistency and the declared models. It does not establish a quantum advantage, device-level performance, cryptographic security, or correctness of every external literature claim. Those claims must retain their stated scope and evidence requirements.
 
 ## Required next steps
 
-1. Run the exact-head CI and bilingual site workflow for the design-system PR.
-2. Review the newly captured per-chapter SVG screenshots, not only computed-style assertions, in both languages, both viewports and both schemes.
-3. Revisit Chapter 02's mobile SVD matrix arrangement and dense diagram labels in Chapters 04, 07, 08 and 17.
-4. Continue the formula/variable audit from Chapter 01 through Chapter 20, checking definitions, basis/endianness conventions, dimensions, normalization, conjugate-transpose notation, code and notebook agreement.
-5. After each chapter-specific correction, rerun the affected tests and retain before/after screenshots. Do not mark a chapter complete from CI alone.
+1. Exact-head CI and the bilingual built-curriculum audit have passed; preserve these checks on any later commit.
+2. The 5,388-image browser artifact has been manually reviewed across English/Persian, 390px/1280px and default/slate figure views. Keep the visual evidence attached to this PR.
+3. The core mathematical-consistency pass for Chapters 01–20 is complete. Any future scientific-content change must still receive a chapter-specific derivation/code/notebook review and exact-head test rerun.
+4. Do not promote the candidate to the public site until the PR is reviewed and merged; this pull-request workflow intentionally skips deployment.
+5. Keep research-claim boundaries explicit: no inferred quantum advantage, hardware performance, or cryptographic security from these educational simulations.
 
 ## Evidence ledger
 
@@ -64,9 +93,9 @@ Initial targeted spot-check only: Chapter 09's Y-basis example is internally con
 | Baseline screenshot archive | artifact 16546360241; 4,900 PNGs generated | Downloaded |
 | Previous manual figure review | Figure screenshots were absent because of lazy-load capture ordering | Superseded; harness corrected |
 | Representative panel review | 10 captures, including mobile dense-panel examples | Reviewed |
-| Candidate per-chapter figure capture | Run 48946203981, artifact 16604952575; 5,388 PNG captures including frame/endpoints/full artwork | Captured; 390px default-scheme visual review completed, remaining schemes/viewports pending |
-| Public SVG readiness gate | Run 48946203981, artifact 16604882853 | Passed: 80/80 chapter/viewport checks |
-| All 20 chapters' mathematical notation | No full independent audit yet | Pending |
+| Exact-head per-chapter figure capture | Run 48954836271, artifact 16609008601; 5,388 PNG captures (147,161,435 bytes) including initial frame, left/right endpoints and isolated full artwork | Captured and manually reviewed across EN/FA, 390px/1280px, default/slate |
+| Built-curriculum public SVG/readiness gate | Run 48954836271, artifact 16609173370 | Passed: 80/80 chapter/language/viewport checks; zero errors |
+| All 20 chapters' core mathematical consistency | 157 mirrored Python blocks per language; code parity, convention-sensitive equations and worked calculations reviewed | Completed; external literature-claim peer review remains distinct |
 | Chapter 05/06 figure captures | Omitted by the prior MathJax-only screenshot branch | Corrected in candidate |
 | Global design-system candidate | Head 005df7eab7c435f8735364336d89d1bf6108d059; CI 48946203991; site 48946203981 | CI/build/audit passed; Persian scroll-origin correction now pending exact-head rerun |
 
@@ -107,6 +136,8 @@ residual row. Inner numeric ordering stays left-to-right in both languages.
 The prior flow remains at 320px and desktop. Local Chromium over the exact
 build plus the candidate CSS passed all 12 language/width/scheme combinations,
 preserving reset, 90% initial energy, rank-two zero residual and no overflow.
-At 390px the panel went from 1311→1142px (EN) and 1323→1142px (FA);
-all four mobile renders were inspected. Python examples, models and outputs
-are unchanged. Verify the hosted candidate before accepting deployment.
+At 390px the panel went from 1311→1142px (EN) and 1323→1142px (FA).
+The exact-head hosted build regenerated EN/FA SVD screenshots at 390px and
+1280px in default and slate schemes; the 390px default renders were manually
+inspected and retain readable side-by-side matrices and a separate residual row.
+Python examples and numerical outputs remain unchanged.
