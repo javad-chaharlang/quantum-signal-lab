@@ -626,7 +626,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
         graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-        if language == "fa" and number in (1, 8, 17):
+        if language == "fa" and number in (1, 7, 8, 9, 17):
             circuit_figure = article.locator('p.circuit-ltr:has(> img[src$=".svg"])')
             expect(circuit_figure).to_have_count(1)
             expect(circuit_figure).to_have_attribute("tabindex", "0")
@@ -640,6 +640,22 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 circuit_figure.press("ArrowRight")
                 handle = circuit_figure.element_handle()
                 page.wait_for_function("el => el.scrollLeft > 0", arg=handle)
+                # Let native smooth scrolling settle before reversing direction.
+                settled = circuit_figure.evaluate("""
+                    async el => {
+                        let previous = el.scrollLeft;
+                        let stableFrames = 0;
+                        for (let i = 0; i < 180; i++) {
+                            await new Promise(requestAnimationFrame);
+                            const current = el.scrollLeft;
+                            stableFrames = current > 0 && current === previous ? stableFrames + 1 : 0;
+                            if (stableFrames >= 6) return true;
+                            previous = current;
+                        }
+                        return false;
+                    }
+                """)
+                assert settled, (url, "keyboard scrolling did not settle")
                 circuit_figure.press("ArrowLeft")
                 page.wait_for_function("el => Math.abs(el.scrollLeft) < 1", arg=handle)
                 circuit_figure.evaluate("el => el.blur()")
