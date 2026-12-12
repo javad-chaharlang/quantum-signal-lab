@@ -2372,8 +2372,23 @@ def main():
                             # article in both schemes for human visual review.
                             page.screenshot(path=str(target / f"{language}-{kind}-{width}.png"))
                             page.goto(url, wait_until="load")
+                            # A same-URL navigation can restore the prior tested scroll
+                            # position. Reset explicitly so "initial" captures include
+                            # the page title rather than clipping it behind the fixed header.
+                            page.evaluate(
+                                "() => { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); }"
+                            )
+                            assert page.evaluate("window.scrollY === 0"), (url, width)
                             article = page.locator("article").first
-                            expect(article.locator("h1").first).to_be_visible()
+                            heading = article.locator("h1").first
+                            expect(heading).to_be_visible()
+                            heading_box = heading.bounding_box()
+                            assert heading_box and heading_box["y"] >= 48, (
+                                "initial article heading is clipped by the fixed header",
+                                url,
+                                width,
+                                heading_box,
+                            )
                             expect(article.locator("[data-ready='1']").first).to_be_visible()
                             for scheme in ("default", "slate"):
                                 page.locator("body").evaluate(
