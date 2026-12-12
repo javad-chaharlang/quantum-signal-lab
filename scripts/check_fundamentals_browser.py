@@ -626,7 +626,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
         graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-        if language == "fa" and number in (1, 7, 8, 9, 17):
+        if language == "fa" and number in (1, 7, 8, 9, 11, 12, 14, 15, 17, 18):
             circuit_figure = article.locator('p.circuit-ltr:has(> img[src$=".svg"])')
             expect(circuit_figure).to_have_count(1)
             expect(circuit_figure).to_have_attribute("tabindex", "0")
