@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 820" role="img" aria-labelledby="t d">
+  <title id="t">From fundamentals to specialist evidence-based projects</title>
+  <desc id="d">Quantum foundations lead to three paired paths: audio and quantum for AI; images and AI for quantum; signal operations and information hiding. All use matched baselines and report reproducibility, uncertainty and limitations.</desc>
+  <rect width="360" height="820" rx="14" fill="#f3f8fc"/>
+  <g stroke="#3985b3" stroke-width="2.5" fill="none">
+    <path d="M180 94V101H22V533 M338 241V686H180V700"/>
+    <path d="M22 147H48 M180 183V205 M312 241H338"/>
+    <path d="M22 340H48 M180 376V398 M312 434H338"/>
+    <path d="M22 533H48 M180 569V591 M312 627H338"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle">
+    <rect x="12" y="12" width="336" height="82" rx="8" fill="#132c46"/>
+    <text x="180" y="42" fill="#fff" font-size="19">Quantum foundations</text>
+    <text x="180" y="74" fill="#73f4ee" font-size="17">States · circuits · algorithms · noise</text>
+    <rect x="48" y="111" width="264" height="72" rx="8" fill="#147d82"/>
+    <text x="180" y="136" fill="#fff" font-size="19">Audio</text>
+    <text x="180" y="168" fill="#fff" font-size="17">QRDA · FRQA · QRDS</text>
+    <rect x="48" y="205" width="264" height="72" rx="8" fill="#147d82"/>
+    <text x="180" y="230" fill="#fff" font-size="19">Quantum for AI</text>
+    <text x="180" y="262" fill="#fff" font-size="17">Features · kernels</text>
+    <rect x="48" y="304" width="264" height="72" rx="8" fill="#147d82"/>
+    <text x="180" y="329" fill="#fff" font-size="19">Images</text>
+    <text x="180" y="361" fill="#fff" font-size="17">FRQI · NEQR</text>
+    <rect x="48" y="398" width="264" height="72" rx="8" fill="#147d82"/>
+    <text x="180" y="423" fill="#fff" font-size="19">AI for Quantum</text>
+    <text x="180" y="455" fill="#fff" font-size="17">Circuit selection</text>
+    <rect x="48" y="497" width="264" height="72" rx="8" fill="#147d82"/>
+    <text x="180" y="522" fill="#fff" font-size="19">Signal operations</text>
+    <text x="180" y="554" fill="#fff" font-size="17">Coherent transforms</text>
+    <rect x="48" y="591" width="264" height="72" rx="8" fill="#147d82"/>
+    <text x="180" y="616" fill="#fff" font-size="19">Information hiding</text>
+    <text x="180" y="648" fill="#fff" font-size="17">Payload · distortion</text>
+    <rect x="12" y="700" width="336" height="108" rx="8" fill="#132c46"/>
+    <text x="180" y="737" fill="#73f4ee" font-size="17">Matched baselines · reproducibility ·</text>
+    <text x="180" y="769" fill="#dbeaf4" font-size="17">uncertainty · limitations</text>
+  </g>
+</svg>

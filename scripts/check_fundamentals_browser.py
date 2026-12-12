@@ -321,7 +321,7 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
 def check_visual_system(page, article, language, chapter, width):
     """Audit and load the shared figure and interactive-panel design on every chapter route."""
     figure_cards = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-    if chapter in (13, 19):
+    if chapter in (13, 19, 20):
         prefix = f"p.ch{chapter}"
         frames = article.locator(f"{prefix}-desktop, {prefix}-mobile")
         expect(frames).to_have_count(2)
@@ -349,8 +349,12 @@ def check_visual_system(page, article, language, chapter, width):
         }"""
     )
     assert image_box["width"] > 0 and image_box["height"] > 0, (language, chapter, width, image_box)
-    if chapter in (13, 19):
-        stem = {13: "algorithm-families", 19: "resource-accounting"}[chapter]
+    if chapter in (13, 19, 20):
+        stem = {
+            13: "algorithm-families",
+            19: "resource-accounting",
+            20: "specialization-bridge",
+        }[chapter]
         asset = f"{stem}-mobile.svg" if width <= 640 else f"{stem}.svg"
         assert image_box["source"].endswith("/" + asset), (language, width, image_box)
         if width <= 640:
@@ -439,7 +443,8 @@ def check_visual_system(page, article, language, chapter, width):
                     meta.figureSelector + ", figure.lab-figure"
                 )
             ].filter(figure => !figure.matches(
-                "p.ch13-desktop, p.ch13-mobile, p.ch19-desktop, p.ch19-mobile"
+                "p.ch13-desktop, p.ch13-mobile, p.ch19-desktop, p.ch19-mobile, "
+                + "p.ch20-desktop, p.ch20-mobile"
             ) || figure.getClientRects().length > 0);
             figures.forEach((figure, index) => {
                 const style = getComputedStyle(figure);
@@ -641,13 +646,13 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
         graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-        if number in (13, 19):
+        if number in (13, 19, 20):
             frame_prefix = f"p.ch{number}"
             graphics = article.locator(
                 f"{frame_prefix}-mobile:visible, {frame_prefix}-desktop:visible"
             )
             expect(graphics).to_have_count(1)
-        if language == "fa" and number != 4 and (number not in (13, 19) or width > 640):
+        if language == "fa" and number != 4 and (number not in (13, 19, 20) or width > 640):
             diagram_frame = article.locator('p.figure-ltr:has(> img[src$=".svg"])')
             expect(diagram_frame).to_have_count(1)
             expect(diagram_frame).to_have_attribute("tabindex", "0")
@@ -2225,9 +2230,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             audio.locator(".qip-reset").click()
             expect(audio.locator(".qip-current-value")).to_have_text("-3")
             hosts = (audio, image, toggle, hiding, kernel, selection, security, quality)
-            bridge = page.locator('article img[src$="specialization-bridge.svg"]')
+            bridge = page.locator('article img[src$="specialization-bridge.svg"]:visible')
             expect(bridge).to_have_count(1)
-            figure_response = page.request.get(bridge.evaluate("img => img.src"))
+            figure_response = page.request.get(bridge.evaluate("img => img.currentSrc"))
             assert figure_response.ok, url
             if language == "fa":
                 for label in ("مبانی کوانتومی", "کوانتوم برای هوش مصنوعی", "خط پایهٔ همسان"):

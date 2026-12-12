@@ -165,3 +165,37 @@ def test_ch13_algorithm_mobile_is_an_accessible_reflow(locale):
         " ".join(mobile[footer + 2 :]),
     ]
     assert normalized == desktop
+
+
+@pytest.mark.parametrize("locale", ("en", "fa"))
+def test_ch20_specialization_mobile_is_an_accessible_reflow(locale):
+    chapters = CHAPTERS.parents[1] / locale / "fundamentals"
+    lesson = (chapters / "20.md").read_text(encoding="utf-8")
+    (picture,) = re.findall(
+        r'<p class="ch20-mobile">\s*(<picture>.*?</picture>)\s*</p>', lesson, re.DOTALL
+    )
+    tag_parser = _PictureTags()
+    tag_parser.feed(picture)
+    tag_parser.close()
+    assert [tag for tag, _ in tag_parser.tags] == ["picture", "source", "img"]
+    _, source, fallback = [attributes for _, attributes in tag_parser.tags]
+    assert source["media"] == "(max-width: 40rem)"
+    assert source["srcset"] == "../assets/specialization-bridge-mobile.svg"
+    assert fallback["src"] == "../assets/specialization-bridge.svg"
+    assert fallback["alt"].strip()
+    assert lesson.count(".ch20-desktop") == 1
+    if locale == "fa":
+        assert PERSIAN.search(fallback["alt"])
+        _check_localized_svg(chapters / "assets/specialization-bridge-mobile.svg", 20)
+
+    def labels(asset):
+        svg = ElementTree.parse(chapters / asset).getroot()
+        return ["".join(node.itertext()) for node in svg.iter(f"{SVG}text")]
+
+    desktop = labels("assets/specialization-bridge.svg")
+    mobile = labels("assets/specialization-bridge-mobile.svg")
+    assert len(desktop) == 15
+    assert len(mobile) == 16
+    # Desktop reads row-by-row. Mobile reads each of the three paired paths as a unit.
+    row_order = [0, 1, 2, 3, 6, 7, 10, 11, 4, 5, 8, 9, 12, 13]
+    assert [mobile[index] for index in row_order] + [" ".join(mobile[14:])] == desktop

@@ -18,7 +18,7 @@ PROSE_AUDIT_JS = """
     (article, {alignment, lastAlignment, direction}) => {
         const paragraphs = [...article.querySelectorAll(
             ":scope > p:not(:has(> img:only-child), .bloch-responsive, "
-            + ".ch13-mobile, .ch19-mobile), "
+            + ".ch13-mobile, .ch19-mobile, .ch20-mobile), "
             + ":scope > blockquote p"
         )];
         const mismatched = paragraphs.flatMap(p => {
@@ -132,11 +132,14 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
             el => {
                 const images = [...el.querySelectorAll(
                     'p > img[src^="../assets/"][src$=".svg"], '
-                    + 'p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) > picture > img'
+                    + 'p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, '
+                    + '.ch20-mobile) > picture > img'
                 )].filter(img => !img.closest(
-                    'p.ch13-mobile, p.ch13-desktop, p.ch19-mobile, p.ch19-desktop'
+                    'p.ch13-mobile, p.ch13-desktop, p.ch19-mobile, p.ch19-desktop, '
+                    + 'p.ch20-mobile, p.ch20-desktop'
                 ) || img.getClientRects().length > 0);
-                if (el.querySelector('p.ch13-mobile, p.ch19-mobile') && images.length !== 1) {
+                const responsive = el.querySelector('p.ch13-mobile, p.ch19-mobile, p.ch20-mobile');
+                if (responsive && images.length !== 1) {
                     return true;
                 }
                 return images.some(img => {

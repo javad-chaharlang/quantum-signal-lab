@@ -539,7 +539,7 @@ html[lang="fa"] .md-typeset ol { list-style-type:persian; }
 
 /* V2 editorial typography: isolate mathematical content, justify prose only,
    and bound instructional graphics without stretching their intrinsic proportions. */
-article.md-typeset > p:not(:has(> img:only-child), :is(.bloch-responsive, .ch13-mobile, .ch19-mobile)),
+article.md-typeset > p:not(:has(> img:only-child), :is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile)),
 article.md-typeset > blockquote p {
   text-align:justify; text-align-last:start; text-justify:inter-word;
   overflow-wrap:break-word;
@@ -558,7 +558,7 @@ html[lang="en"] article.md-typeset > p { hyphens:auto; }
 .md-typeset mjx-container { direction:ltr; unicode-bidi:isolate; }
 .md-typeset mjx-container[display="true"] { margin:.3em 0; }
 article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]),
-article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) {
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) {
   text-align:center; text-align-last:center; margin:1rem auto;
 }
 article.md-typeset > p > img[src^="../assets/"][src$=".svg"] {
@@ -664,7 +664,7 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 /* Mobile prose: avoid stretched word spaces around inline mathematics.
    Keep figures centered and preserve justified reading on wider screens. */
 @media (max-width: 40rem) {
-  article.md-typeset > p:not(:has(> img:only-child), :is(.bloch-responsive, .ch13-mobile, .ch19-mobile)),
+  article.md-typeset > p:not(:has(> img:only-child), :is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile)),
   article.md-typeset > blockquote p {
     text-align: start;
     text-align-last: start;
@@ -795,7 +795,7 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 
 /* Treat instructional SVGs as figures, not unframed paragraphs. */
 article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]),
-article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) {
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) {
   box-sizing: border-box;
   width: 100%;
   max-width: 42rem;
@@ -811,7 +811,7 @@ article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) {
   scrollbar-width: thin;
 }
 article.md-typeset > p > img[src^="../assets/"][src$=".svg"],
-article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) img {
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) img {
   display: block;
   inline-size: auto;
   min-inline-size: 40rem;
@@ -821,14 +821,14 @@ article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) img {
   object-fit: contain;
   border-radius: .45rem;
 }
-article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) > picture {
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) > picture {
   display: contents;
 }
-article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) img {
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) img {
   margin-inline: auto;
 }
 @media (max-width: 40rem) {
-  article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) img {
+  article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) img {
     inline-size: 100%;
     min-inline-size: 0;
     max-inline-size: 100%;
@@ -900,4 +900,11 @@ article.md-typeset > p.ch13-mobile { display: none; }
 @media (max-width: 40rem) {
   article.md-typeset > p.ch13-desktop { display: none; }
   article.md-typeset > p.ch13-mobile { display: block; }
+}
+
+/* Chapter 20: keep one specialization rendition visible at each viewport. */
+article.md-typeset > p.ch20-mobile { display: none; }
+@media (max-width: 40rem) {
+  article.md-typeset > p.ch20-desktop { display: none; }
+  article.md-typeset > p.ch20-mobile { display: block; }
 }
