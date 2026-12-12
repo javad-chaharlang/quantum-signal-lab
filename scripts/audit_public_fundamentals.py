@@ -17,7 +17,9 @@ MOBILE_PROSE_MAX_WIDTH = 640  # Matches the 40rem media query at the default fon
 PROSE_AUDIT_JS = """
     (article, {alignment, lastAlignment, direction}) => {
         const paragraphs = [...article.querySelectorAll(
-            ":scope > p:not(:has(> img:only-child)), :scope > blockquote p"
+            ":scope > p:not(:has(> img:only-child), .bloch-responsive, "
+            + ".ch13-mobile, .ch19-mobile, .ch20-mobile), "
+            + ":scope > blockquote p"
         )];
         const mismatched = paragraphs.flatMap(p => {
             const style = getComputedStyle(p);
@@ -127,12 +129,36 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
                 f"{prose['mismatched']}"
             )
         if await article.evaluate("""
-            el => [...el.querySelectorAll('p > img[src^="../assets/"][src$=".svg"]')]
-                .some(img => !img.complete || !img.naturalWidth ||
-                    img.getBoundingClientRect().width >
-                    img.parentElement.getBoundingClientRect().width + 2)
+            el => {
+                const images = [...el.querySelectorAll(
+                    'p > img[src^="../assets/"][src$=".svg"], '
+                    + 'p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, '
+                    + '.ch20-mobile) > picture > img'
+                )].filter(img => !img.closest(
+                    'p.ch13-mobile, p.ch13-desktop, p.ch19-mobile, p.ch19-desktop, '
+                    + 'p.ch20-mobile, p.ch20-desktop'
+                ) || img.getClientRects().length > 0);
+                const responsive = el.querySelector('p.ch13-mobile, p.ch19-mobile, p.ch20-mobile');
+                if (responsive && images.length !== 1) {
+                    return true;
+                }
+                return images.some(img => {
+                    const rect = img.getBoundingClientRect();
+                    const frameElement = img.closest("p");
+                    const frame = frameElement.getBoundingClientRect();
+                    const overflow = getComputedStyle(frameElement).overflowX;
+                    const contained = ["auto", "scroll"].includes(overflow);
+                    return !img.complete || !img.currentSrc || rect.width <= 0 ||
+                        rect.height <= 0 ||
+                        (rect.width > frame.width + 2 && !contained) ||
+                        (contained && frameElement.scrollWidth + 2 < rect.width);
+                });
+            }
         """):
-            result["errors"].append("instructional graphic missing or overflows prose")
+            result["errors"].append(
+                "instructional graphic failed to load, has no rendered size, "
+                "or exceeds its frame without a valid scroll container"
+            )
         if await page.evaluate("document.documentElement.scrollWidth > innerWidth + 2"):
             result["errors"].append("page-level horizontal overflow")
         links = article.locator(f'a[href$="assets/notebooks/{slug}.ipynb"]')

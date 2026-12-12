@@ -539,7 +539,7 @@ html[lang="fa"] .md-typeset ol { list-style-type:persian; }
 
 /* V2 editorial typography: isolate mathematical content, justify prose only,
    and bound instructional graphics without stretching their intrinsic proportions. */
-article.md-typeset > p:not(:has(> img:only-child)),
+article.md-typeset > p:not(:has(> img:only-child), :is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile)),
 article.md-typeset > blockquote p {
   text-align:justify; text-align-last:start; text-justify:inter-word;
   overflow-wrap:break-word;
@@ -557,7 +557,8 @@ html[lang="en"] article.md-typeset > p { hyphens:auto; }
 }
 .md-typeset mjx-container { direction:ltr; unicode-bidi:isolate; }
 .md-typeset mjx-container[display="true"] { margin:.3em 0; }
-article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]) {
+article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]),
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) {
   text-align:center; text-align-last:center; margin:1rem auto;
 }
 article.md-typeset > p > img[src^="../assets/"][src$=".svg"] {
@@ -663,7 +664,7 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 /* Mobile prose: avoid stretched word spaces around inline mathematics.
    Keep figures centered and preserve justified reading on wider screens. */
 @media (max-width: 40rem) {
-  article.md-typeset > p:not(:has(> img:only-child)),
+  article.md-typeset > p:not(:has(> img:only-child), :is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile)),
   article.md-typeset > blockquote p {
     text-align: start;
     text-align-last: start;
@@ -688,3 +689,234 @@ body:has(#chapter-02-start, #chapter-03-start, #chapter-04-start, #chapter-05-st
 
 :where(body:has(#chapter-20-start)) .md-typeset [id^="cap-"].qip-panel .md-button.qip-reset { color:var(--md-default-fg-color); background:var(--lab-surface); transition:none; }
 :where(body:has(#chapter-20-start)) .md-typeset [id^="cap-"].qip-panel .md-button.qip-reset:hover { color:var(--lab-surface); background:var(--md-default-fg-color); }
+
+/* QSL Visual Excellence V1 — shared figure and interactive-lab components.
+   Presentation only: scientific models, inputs, outputs and notebook examples are unchanged. */
+[data-md-color-scheme="default"] {
+  --lab-plot-secondary: #3985d3;
+}
+[data-md-color-scheme="slate"] {
+  --lab-plot-secondary: #8abfff;
+}
+.md-typeset .qip-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 34rem;
+  padding: clamp(.85rem, 2vw, 1.05rem);
+  border: 1px solid var(--lab-border);
+  border-block-start: 3px solid var(--lab-plot-accent);
+  border-radius: .9rem;
+  background: var(--lab-surface);
+  box-shadow: var(--lab-shadow);
+}
+.md-typeset .qip-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: stretch;
+  gap: .65rem;
+  margin: .65rem 0 .85rem;
+}
+.md-typeset .qip-controls label {
+  box-sizing: border-box;
+  align-content: start;
+  gap: .4rem;
+  min-width: 0;
+  min-height: 3.75rem;
+  padding: .55rem .65rem;
+  border: 1px solid var(--lab-border);
+  border-radius: .55rem;
+  background: var(--lab-soft);
+  color: var(--md-default-fg-color);
+  font-size: .73rem;
+  font-weight: 620;
+  line-height: 1.55;
+}
+.md-typeset .qip-controls select,
+.md-typeset .qip-controls input:not([type="range"]) {
+  box-sizing: border-box;
+  min-height: 2.35rem;
+  padding: .45rem .55rem;
+  border: 1px solid var(--lab-border);
+  border-radius: .4rem;
+  background: var(--lab-surface);
+  color: var(--md-default-fg-color);
+}
+.md-typeset .qip-controls input[type="range"] {
+  min-height: 1.8rem;
+  padding: 0;
+  accent-color: var(--lab-plot-accent);
+}
+.md-typeset .qip-panel .qip-result {
+  box-sizing: border-box;
+  width: 100%;
+  margin: .6rem 0;
+  padding: .7rem .8rem;
+  border: 1px solid var(--lab-border);
+  border-inline-start: 3px solid var(--lab-plot-accent);
+  border-radius: .55rem;
+  background: var(--lab-soft);
+  line-height: 1.65;
+}
+.md-typeset .qip-panel p.qip-insight {
+  padding: .5rem .7rem;
+  border-inline-start: 3px solid var(--lab-plot-secondary);
+  border-radius: .45rem;
+  background: var(--lab-soft);
+  line-height: 1.65;
+}
+.md-typeset .qip-panel .md-button.qip-reset {
+  min-height: 2.25rem;
+  padding: .4rem .8rem;
+  border-radius: .45rem;
+  font-size: .7rem;
+  font-weight: 650;
+}
+.md-typeset .qip-panel .qip-plot { max-width: min(100%, 21rem); }
+.md-typeset .qip-panel .qip-circuit { max-width: min(100%, 16rem); }
+.md-typeset .qip-bars { max-width: 26rem; gap: .45rem; }
+.md-typeset .qip-track { height: .62rem; }
+.md-typeset .qip-track > div { background: var(--lab-plot-accent); }
+.md-typeset .qip-bar-row:nth-child(even) .qip-track > div {
+  background: var(--lab-plot-secondary);
+}
+.md-typeset .qip-panel svg [stroke="#168a98"],
+.md-typeset .qip-panel svg [stroke="#147d82"] {
+  stroke: var(--lab-plot-accent);
+}
+.md-typeset .qip-panel svg [fill="#168a98"],
+.md-typeset .qip-panel svg [fill="#147d82"] {
+  fill: var(--lab-plot-accent);
+}
+.md-typeset .qip-panel svg [stroke="#3985d3"] {
+  stroke: var(--lab-plot-secondary);
+}
+.md-typeset .qip-panel svg [fill="#3985d3"] {
+  fill: var(--lab-plot-secondary);
+}
+
+/* Treat instructional SVGs as figures, not unframed paragraphs. */
+article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"]),
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: clamp(.45rem, 1.4vw, .75rem);
+  border: 1px solid var(--lab-border);
+  border-radius: .85rem;
+  background: var(--lab-surface);
+  box-shadow: var(--lab-shadow);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+article.md-typeset > p > img[src^="../assets/"][src$=".svg"],
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) img {
+  display: block;
+  inline-size: auto;
+  min-inline-size: 40rem;
+  max-inline-size: 42rem;
+  block-size: auto;
+  max-block-size: none;
+  object-fit: contain;
+  border-radius: .45rem;
+}
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) > picture {
+  display: contents;
+}
+article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) img {
+  margin-inline: auto;
+}
+@media (max-width: 40rem) {
+  article.md-typeset > p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile, .ch20-mobile) img {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+@media (max-width: 40rem) {
+  article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"])::after {
+    content: "Swipe horizontally to inspect the full diagram";
+    display: block;
+    padding-top: .35rem;
+    color: var(--lab-muted);
+    font-size: .65rem;
+    text-align: center;
+  }
+  html[lang="fa"] article.md-typeset > p:has(> img[src^="../assets/"][src$=".svg"])::after {
+    content: "برای مشاهده کامل شکل، افقی پیمایش کنید";
+  }
+}
+/* These annotated circuits read from input (left) to output (right).
+   Keep the localized hint in Persian and visible in the scroll frame. */
+article.md-typeset > p.figure-ltr:focus-visible {
+  outline: 2px solid var(--lab-plot-accent);
+  outline-offset: -3px;
+}
+html[lang="fa"] article.md-typeset > p.figure-ltr::after {
+  direction: rtl;
+  unicode-bidi: isolate;
+  position: sticky;
+  left: 0;
+}
+.md-typeset figure.lab-figure {
+  border-radius: .85rem;
+  box-shadow: var(--lab-shadow);
+}
+.md-typeset figure.lab-figure figcaption {
+  font-size: .72rem;
+  line-height: 1.6;
+}
+
+/* Two-column mobile controls shorten dense panels; sliders retain a full row. */
+@media (min-width: 22.5rem) and (max-width: 40rem) {
+  .md-typeset .qip-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .md-typeset .qip-controls label:has(input[type="range"]) {
+    grid-column: 1 / -1;
+  }
+  .md-typeset .qip-panel { padding: .75rem; }
+}
+@media (max-width: 22.5rem) {
+  .md-typeset .qip-controls { grid-template-columns: 1fr; }
+}
+
+/* Compare the two source/approximation matrices before reading the residual.
+   Keep the default single-column flow on phones narrower than 360px. */
+@media (min-width: 22.5rem) and (max-width: 40rem) {
+  #math-svd .qip-math-views:has([data-math-view="original"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #math-svd .qip-math-tile:has([data-math-view="residual"]) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    column-gap: .45rem;
+  }
+  #math-svd .qip-math-tile:has([data-math-view="residual"]) h4 {
+    margin: 0;
+  }
+}
+
+/* Chapter 19: only one accounting rendition is exposed at each viewport. */
+article.md-typeset > p.ch19-mobile { display: none; }
+@media (max-width: 40rem) {
+  article.md-typeset > p.ch19-desktop { display: none; }
+  article.md-typeset > p.ch19-mobile { display: block; }
+}
+
+/* Chapter 13: only one algorithm-family rendition is exposed per viewport. */
+article.md-typeset > p.ch13-mobile { display: none; }
+@media (max-width: 40rem) {
+  article.md-typeset > p.ch13-desktop { display: none; }
+  article.md-typeset > p.ch13-mobile { display: block; }
+}
+
+/* Chapter 20: keep one specialization rendition visible at each viewport. */
+article.md-typeset > p.ch20-mobile { display: none; }
+@media (max-width: 40rem) {
+  article.md-typeset > p.ch20-desktop { display: none; }
+  article.md-typeset > p.ch20-mobile { display: block; }
+}

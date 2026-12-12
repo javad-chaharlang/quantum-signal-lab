@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 622" role="img" aria-labelledby="t d">
+  <title id="t">Quantum algorithm families and resource accounting</title>
+  <desc id="d">An access model feeds three parallel algorithm families before a shared readout and cost accounting. Queries, decomposed gates and end-to-end runtime are different.</desc>
+  <rect width="360" height="622" rx="14" fill="#f3f8fc"/>
+  <g stroke="#3985b3" stroke-width="2.5" fill="none">
+    <path d="M180 115V128H20V338 M20 160H39 M20 249H39 M20 338H39 M321 160H340V385H180V401 M321 249H340 M321 338H340"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle">
+    <rect x="12" y="10" width="336" height="105" rx="8" fill="#132c46"/>
+    <text x="180" y="35" fill="#fff" font-size="19">Problem and access model</text>
+    <text x="180" y="67" fill="#73f4ee" font-size="17">Oracle · state preparation ·</text>
+    <text x="180" y="99" fill="#73f4ee" font-size="17">unitary</text>
+    <rect x="39" y="123" width="282" height="70" rx="8" fill="#147d82"/>
+    <text x="180" y="151" fill="#fff" font-size="19">Interference</text>
+    <text x="180" y="183" fill="#fff" font-size="17">Deutsch · BV · Simon</text>
+    <rect x="39" y="212" width="282" height="70" rx="8" fill="#147d82"/>
+    <text x="180" y="240" fill="#fff" font-size="19">Amplitude amplification</text>
+    <text x="180" y="272" fill="#fff" font-size="17">Grover · QAE</text>
+    <rect x="39" y="301" width="282" height="70" rx="8" fill="#147d82"/>
+    <text x="180" y="329" fill="#fff" font-size="19">Phase and Fourier</text>
+    <text x="180" y="361" fill="#fff" font-size="17">QFT · QPE · Shor</text>
+    <rect x="12" y="401" width="336" height="211" rx="8" fill="#132c46"/>
+    <text x="180" y="428" fill="#fff" font-size="19">Readout and classical</text>
+    <text x="180" y="460" fill="#fff" font-size="19">postprocessing</text>
+    <text x="180" y="496" fill="#73f4ee" font-size="17">Queries ≠ decomposed gates</text>
+    <text x="180" y="528" fill="#73f4ee" font-size="17">≠ end-to-end runtime</text>
+    <text x="180" y="564" fill="#dbeaf4" font-size="17">Include accuracy, preparation,</text>
+    <text x="180" y="596" fill="#dbeaf4" font-size="17">repetitions and noise</text>
+  </g>
+</svg>

@@ -35,6 +35,16 @@ close(q.norm,10);close(q.probabilities[0],.36);close(q.angleP,1);
 q=calculate(0,0,0);
 assert.equal(q.amplitude,null);assert.equal(q.probabilities,null);
 close(q.angleP,0);
+for(const scale of [Number.MIN_VALUE,1e-200,1,10]){
+    q=calculate(scale,-scale,.5);
+    assert.equal(q.norm,Math.hypot(scale,scale));
+    close(q.amplitude[0],Math.SQRT1_2);
+    close(q.amplitude[1],-Math.SQRT1_2);
+    close(q.probabilities.reduce((s,v)=>s+v,0),1);
+    close(q.xmean,-1);
+}
+q=calculate(0,Number.MIN_VALUE,.5);
+close(q.amplitude[1],1);close(q.probabilities[1],1);close(q.xmean,0);
 for(const a of [-10,-3,0,3,10])
 for(const b of [-10,-4,0,4,10]){
     q=calculate(a,b,.25);

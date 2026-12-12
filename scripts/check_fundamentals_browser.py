@@ -9,6 +9,7 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+INSTRUCTIONAL_FIGURE_SELECTOR = 'p:has(> img[src$=".svg"], > picture > img[src$=".svg"])'
 
 
 def check_page(page, url, language, kind):
@@ -172,6 +173,7 @@ def check_page(page, url, language, kind):
         state = page.locator("#ve-state")
         expect(state).to_contain_text("E = -1.0000")
         expect(state).to_contain_text("E_ground = -1.1180")
+        expect(state).to_contain_text("E − E_ground = 0.1180")
         page.locator("#ve-angle").press("Home")
         expect(state).to_contain_text("E = 1.0000")
         page.locator("#ve-angle").press("End")
@@ -317,8 +319,234 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
     expect(sidebar.get_by_role("link", name=curriculum, exact=True)).to_be_visible()
 
 
+def check_visual_system(page, article, language, chapter, width):
+    """Audit and load the shared figure and interactive-panel design on every chapter route."""
+    figure_cards = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
+    if chapter in (13, 19, 20):
+        prefix = f"p.ch{chapter}"
+        frames = article.locator(f"{prefix}-desktop, {prefix}-mobile")
+        expect(frames).to_have_count(2)
+        expect(frames.get_by_role("img")).to_have_count(1)
+        view = "mobile" if width <= 640 else "desktop"
+        figure_cards = article.locator(f"{prefix}-{view}:visible")
+    assert figure_cards.count() == 1, (
+        language,
+        chapter,
+        width,
+        "expected exactly one instructional SVG figure",
+    )
+    figure = figure_cards.first
+    figure.scroll_into_view_if_needed()
+    image = figure.locator("img").first
+    page.wait_for_function(
+        "img => img.complete && img.currentSrc && img.naturalWidth > 0",
+        arg=image.element_handle(),
+        timeout=15000,
+    )
+    image_box = image.evaluate(
+        """img => {
+            const rect = img.getBoundingClientRect();
+            return {width: rect.width, height: rect.height, source: img.currentSrc};
+        }"""
+    )
+    assert image_box["width"] > 0 and image_box["height"] > 0, (language, chapter, width, image_box)
+    if chapter in (13, 19, 20):
+        stem = {
+            13: "algorithm-families",
+            19: "resource-accounting",
+            20: "specialization-bridge",
+        }[chapter]
+        asset = f"{stem}-mobile.svg" if width <= 640 else f"{stem}.svg"
+        assert image_box["source"].endswith("/" + asset), (language, width, image_box)
+        if width <= 640:
+            assert figure.evaluate(
+                "el => el.scrollWidth <= el.clientWidth + 2 && el.tabIndex < 0"
+            ), (language, width, "Responsive mobile figure must not scroll or take focus")
+    if chapter == 4:
+        assert figure.get_attribute("class") == "bloch-responsive"
+        expect(figure.get_by_role("img")).to_have_count(1)
+        assert image.get_attribute("alt"), (language, width)
+        image_asset = "bloch-mobile.svg" if width <= 640 else "bloch.svg"
+        assert image_box["source"].endswith("/" + image_asset), (language, width, image_box)
+        if width <= 640:
+            assert figure.evaluate(
+                "el => el.scrollWidth <= el.clientWidth + 2 && el.tabIndex < 0"
+            ), (language, width, "unnecessary figure scrolling or keyboard stop")
+
+    audit = article.evaluate(
+        """(node, meta) => {
+            const px = value => Number.parseFloat(value) || 0;
+            const transparent = value => value === "transparent" || value === "rgba(0, 0, 0, 0)";
+            const issues = [];
+            const panels = [...node.querySelectorAll(".qip-panel")];
+            if (!panels.length) issues.push("no shared interactive panel found");
+            panels.forEach((panel, index) => {
+                const style = getComputedStyle(panel);
+                if (px(style.borderBlockStartWidth) < 2) {
+                    issues.push("panel " + index + ": missing accent edge");
+                }
+                if (px(style.borderRadius) < 10) {
+                    issues.push("panel " + index + ": corner radius too small");
+                }
+                if (px(style.paddingTop) < 12) {
+                    issues.push("panel " + index + ": insufficient inner spacing");
+                }
+                if (style.boxShadow === "none") {
+                    issues.push("panel " + index + ": missing surface elevation");
+                }
+                if (panel.getBoundingClientRect().width > node.clientWidth + 2) {
+                    issues.push("panel " + index + ": exceeds article width");
+                }
+                const controls = panel.querySelector(".qip-controls");
+                const labels = controls ? [...controls.querySelectorAll("label")] : [];
+                if (labels.length) {
+                    const labelStyle = getComputedStyle(labels[0]);
+                    if (px(labelStyle.borderTopWidth) < 1 ||
+                        px(labelStyle.borderRadius) < 6 ||
+                        px(labelStyle.paddingTop) < 8 ||
+                        transparent(labelStyle.backgroundColor)) {
+                        issues.push(
+                            "panel " + index + ": control labels lack grouped field styling"
+                        );
+                    }
+                    if (meta.width >= 360 && meta.width <= 640 && labels.length >= 2 &&
+                        getComputedStyle(controls).gridTemplateColumns.split(" ").length < 2) {
+                        issues.push(
+                            "panel " + index + ": mobile controls did not use "
+                            + "the compact two-column layout"
+                        );
+                    }
+                }
+                const result = panel.querySelector(".qip-result");
+                if (!result) {
+                    issues.push("panel " + index + ": missing result surface");
+                } else {
+                    const resultStyle = getComputedStyle(result);
+                    if (px(resultStyle.borderInlineStartWidth) < 2 ||
+                        px(resultStyle.paddingTop) < 8 ||
+                        transparent(resultStyle.backgroundColor)) {
+                        issues.push("panel " + index + ": result hierarchy is not visible");
+                    }
+                }
+                const reset = panel.querySelector(".qip-reset");
+                if (!reset || px(getComputedStyle(reset).minHeight) < 34) {
+                    issues.push("panel " + index + ": reset target is missing or too small");
+                }
+                for (const svg of panel.querySelectorAll("svg")) {
+                    if (svg.closest(".qip-circuit-scroll")) continue;
+                    if (svg.getBoundingClientRect().width > panel.clientWidth + 2) {
+                        issues.push("panel " + index + ": graphic exceeds its panel");
+                    }
+                }
+            });
+            const figures = [
+                ...node.querySelectorAll(
+                    meta.figureSelector + ", figure.lab-figure"
+                )
+            ].filter(figure => !figure.matches(
+                "p.ch13-desktop, p.ch13-mobile, p.ch19-desktop, p.ch19-mobile, "
+                + "p.ch20-desktop, p.ch20-mobile"
+            ) || figure.getClientRects().length > 0);
+            figures.forEach((figure, index) => {
+                const style = getComputedStyle(figure);
+                if (px(style.borderTopWidth) < 1 || px(style.borderRadius) < 8 ||
+                    style.boxShadow === "none" || transparent(style.backgroundColor)) {
+                    issues.push("figure " + index + ": missing shared figure-card treatment");
+                }
+                if (figure.getBoundingClientRect().width > node.clientWidth + 2) {
+                    issues.push("figure " + index + ": exceeds article width");
+                }
+                const image = figure.querySelector("img");
+                if (image) {
+                    const imageWidth = image.getBoundingClientRect().width;
+                    const frameStyle = getComputedStyle(figure);
+                    if (imageWidth > figure.clientWidth + 2 &&
+                        !["auto", "scroll"].includes(frameStyle.overflowX)) {
+                        issues.push("figure " + index + ": wide image has no horizontal scroll");
+                    }
+                    if (figure.scrollWidth + 2 < imageWidth) {
+                        issues.push("figure " + index + ": scroll frame clips its image");
+                    }
+                }
+            });
+            return {panels: panels.length, figures: figures.length, issues};
+        }""",
+        {
+            "language": language,
+            "chapter": chapter,
+            "width": width,
+            "figureSelector": INSTRUCTIONAL_FIGURE_SELECTOR,
+        },
+    )
+    assert audit["panels"] > 0, (language, chapter, width, audit)
+    assert audit["figures"] == 1, (language, chapter, width, audit)
+    assert not audit["issues"], (language, chapter, width, audit)
+
+
+def capture_whole_svg(asset_page, image, frame, filename):
+    # An img in an overflow frame is clipped even in an element screenshot.
+    # Use an isolated document with an ample viewport for artwork-only evidence.
+    width = round(image.evaluate("img => img.getBoundingClientRect().width"))
+    background = frame.evaluate("el => getComputedStyle(el).backgroundColor")
+    src = image.evaluate("img => img.currentSrc")
+    asset_page.set_viewport_size({"width": width + 32, "height": 900})
+    asset_page.set_content('<img alt="" />')
+    asset_page.evaluate(
+        """({src, width, background}) => {
+            document.body.style.cssText = 'margin:0';
+            document.body.style.backgroundColor = background;
+            const img = document.querySelector('img');
+            img.style.cssText = 'display:block;height:auto;max-width:none';
+            img.style.width = width + 'px';
+            img.src = src;
+        }""",
+        {"src": src, "width": width, "background": background},
+    )
+    artwork = asset_page.locator("img")
+    expect(artwork).to_have_js_property("complete", True)
+    assert artwork.evaluate("img => img.naturalWidth > 0"), src
+    box = artwork.bounding_box()
+    assert box and abs(box["width"] - width) <= 1 and box["height"] > 0, (src, box)
+    asset_page.set_viewport_size({"width": width + 32, "height": round(box["height"]) + 32})
+    assert artwork.evaluate(
+        """img => {
+            const r = img.getBoundingClientRect();
+            return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+        }"""
+    ), src
+    artwork.screenshot(path=str(filename))
+
+
+def capture_figure_frame(item, page, target, stem, style):
+    # Use physical endpoints; Chromium's RTL scrollLeft range is negative.
+    state = item.evaluate(
+        """el => {
+            const overflow = el.scrollWidth - el.clientWidth;
+            const before = el.scrollLeft;
+            const rtl = getComputedStyle(el).direction === 'rtl';
+            return {overflow, before, rtl};
+        }"""
+    )
+    page.mouse.move(0, 0)
+    item.screenshot(path=str(target / f"{stem}-initial.png"), style=style)
+    if state["overflow"] > 2:
+        endpoints = (
+            (("left", -state["overflow"]), ("right", 0))
+            if state["rtl"]
+            else (("left", 0), ("right", state["overflow"]))
+        )
+        for side, offset in endpoints:
+            actual = item.evaluate(
+                "(el, x) => { el.scrollLeft = x; return el.scrollLeft; }", offset
+            )
+            assert abs(actual - offset) <= 2, (stem, side, offset, actual)
+            item.screenshot(path=str(target / f"{stem}-{side}.png"), style=style)
+        item.evaluate("(el, x) => { el.scrollLeft = x; }", state["before"])
+
+
 def check_all_chapter_pages(page, base, prefix, language, width, target):
     """Check all chapter routes, directions, local notebook links and rendered layouts."""
+    asset_page = page.context.browser.new_page()
     for number in range(1, 21):
         slug = f"{number:02d}"
         url = f"{base}{prefix}/fundamentals/{slug}/"
@@ -328,6 +556,8 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         expect(page.locator("article h1").first).to_be_visible()
         direction = page.locator("article").evaluate("(el) => getComputedStyle(el).direction")
         assert direction == ("rtl" if language == "fa" else "ltr"), (url, direction)
+        article = page.locator("article").first
+        check_visual_system(page, article, language, number, width)
         notebook_link = page.locator(f'article a[href$="assets/notebooks/{slug}.ipynb"]')
         expect(notebook_link.first).to_be_visible()
         panels = page.locator("article .lab-execution")
@@ -353,6 +583,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                 });
             }
         """), url
+        body = page.locator("body")
+        original_scheme = body.get_attribute("data-md-color-scheme") or "default"
+        capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
         # Verify the reported prose/equation defect in both languages and viewports.
         if number in (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20):
             article = page.locator("article").first
@@ -373,15 +606,11 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(prose).to_have_css("text-align-last", expected_last_alignment)
             # Preserve visual evidence of prose, tables and instructional diagrams.
             # Do not hide or alter actual content; hide fixed navigation only in captures.
-            capture_style = ".md-header, .md-tabs { visibility: hidden !important; }"
             blocks = article.locator(":scope > p").filter(has=page.locator(".arithmatex"))
-            graphics = article.locator(':scope > p > img[src$=".svg"]')
             tables = article.locator(":scope table").filter(has=page.locator(".arithmatex"))
-            body = page.locator("body")
-            original_scheme = body.get_attribute("data-md-color-scheme") or "default"
             for scheme in ("default", "slate"):
                 body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
-                for kind, group in (("prose", blocks), ("figure", graphics), ("table", tables)):
+                for kind, group in (("prose", blocks), ("table", tables)):
                     for index in range(group.count()):
                         item = group.nth(index)
                         if not item.is_visible():
@@ -390,7 +619,6 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         page.mouse.move(0, 0)
                         name = f"{language}-ch{slug}-{kind}-{index}-{width}-{scheme}.png"
                         item.screenshot(path=str(target / name), style=capture_style)
-            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
             if number == 7:
                 # The original U matrix plus four new exchange/interaction equations.
                 rendered = article.locator('div.arithmatex mjx-container[display="true"]')
@@ -416,6 +644,77 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                             path=str(target / filename),
                             style=".md-header, .md-tabs { visibility: hidden !important; }",
                         )
+        # Capture every chapter's SVG independently of whether that chapter contains
+        # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
+        graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
+        if number in (13, 19, 20):
+            frame_prefix = f"p.ch{number}"
+            graphics = article.locator(
+                f"{frame_prefix}-mobile:visible, {frame_prefix}-desktop:visible"
+            )
+            expect(graphics).to_have_count(1)
+        if language == "fa" and number != 4 and (number not in (13, 19, 20) or width > 640):
+            diagram_frame = article.locator('p.figure-ltr:has(> img[src$=".svg"])')
+            expect(diagram_frame).to_have_count(1)
+            expect(diagram_frame).to_have_attribute("tabindex", "0")
+            expect(diagram_frame).to_have_attribute("role", "region")
+            expect(diagram_frame).to_have_attribute("dir", "ltr")
+            expect(diagram_frame).to_have_attribute(
+                "aria-label", "پیمایش افقی شکل از آغاز به پایان"
+            )
+            expect(diagram_frame).to_have_css("direction", "ltr")
+            expect(diagram_frame).to_have_js_property("scrollLeft", 0)
+            expect(article).to_have_css("direction", "rtl")
+            overflow = diagram_frame.evaluate("el => el.scrollWidth - el.clientWidth")
+            if overflow > 2:
+                diagram_frame.focus()
+                diagram_frame.press("ArrowRight")
+                handle = diagram_frame.element_handle()
+                page.wait_for_function("el => el.scrollLeft > 0", arg=handle)
+                # Let native smooth scrolling settle before reversing direction.
+                settled = diagram_frame.evaluate("""
+                    async el => {
+                        let previous = el.scrollLeft;
+                        let stableFrames = 0;
+                        for (let i = 0; i < 180; i++) {
+                            await new Promise(requestAnimationFrame);
+                            const current = el.scrollLeft;
+                            const stationary = current > 0 && current === previous;
+                            stableFrames = stationary ? stableFrames + 1 : 0;
+                            if (stableFrames >= 6) return true;
+                            previous = current;
+                        }
+                        return false;
+                    }
+                """)
+                assert settled, (url, "keyboard scrolling did not settle")
+                diagram_frame.press("ArrowLeft")
+                page.wait_for_function("el => Math.abs(el.scrollLeft) < 1", arg=handle)
+                diagram_frame.evaluate("el => el.blur()")
+        for scheme in ("default", "slate"):
+            body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
+            for index in range(graphics.count()):
+                item = graphics.nth(index)
+                item.scroll_into_view_if_needed()
+                image = item.locator("img").first
+                expect(image).to_have_js_property("complete", True)
+                image_box = image.evaluate(
+                    """img => {
+                        const rect = img.getBoundingClientRect();
+                        return {width: rect.width, height: rect.height};
+                    }"""
+                )
+                assert image_box["width"] > 0 and image_box["height"] > 0, (
+                    url,
+                    "figure",
+                    index,
+                    image_box,
+                )
+                expect(item).to_be_visible()
+                stem = f"{language}-ch{slug}-figure-{index}-{width}-{scheme}"
+                capture_figure_frame(item, page, target, stem, capture_style)
+                capture_whole_svg(asset_page, image, item, target / f"{stem}-artwork.png")
+        body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", original_scheme)
         if number in (1, 20):
             summary = solutions.locator("summary")
             summary.press("Enter")
@@ -823,9 +1122,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             slider("paired").press("Home")
             result("paired", "Matched tasks = 5")
             result("paired", "Mean paired improvement = 0.340000")
-            resource_figure = page.locator('article img[src$="resource-accounting.svg"]')
+            resource_figure = page.locator('article img[src$="resource-accounting.svg"]:visible')
             expect(resource_figure).to_have_count(1)
-            figure_response = page.request.get(resource_figure.evaluate("img => img.src"))
+            figure_response = page.request.get(resource_figure.evaluate("img => img.currentSrc"))
             assert figure_response.ok, url
             if language == "fa":
                 for label in ("حسابداری سرتاسری منابع", "آماده‌سازی", "خط پایهٔ همسان"):
@@ -952,6 +1251,21 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             stats.locator('[data-field="n"]').select_option("256")
             expect(stats.locator(".qip-result")).to_contain_text("SE(mean) = 0.0541")
             svd = page.locator("#math-svd")
+            original_tile = svd.locator('.qip-math-tile:has([data-math-view="original"])')
+            approximation_tile = svd.locator('.qip-math-tile:has([data-math-view="approx"])')
+            residual_tile = svd.locator('.qip-math-tile:has([data-math-view="residual"])')
+            if width == 390:
+                original_box = original_tile.bounding_box()
+                approximation_box = approximation_tile.bounding_box()
+                residual_box = residual_tile.bounding_box()
+                assert original_box and approximation_box and residual_box, url
+                assert abs(original_box["y"] - approximation_box["y"]) <= 2, url
+                assert residual_box["y"] > original_box["y"], url
+                assert residual_box["width"] > original_box["width"], url
+            for key in ("original", "approx", "residual"):
+                matrix = svd.locator(f'[data-math-view="{key}"] .qip-math-heat')
+                expect(matrix).to_have_css("direction", "ltr")
+                expect(matrix.locator("span")).to_have_count(4)
             expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 1.0000")
             svd.locator('[data-field="k"]').select_option("2")
             expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 0.0000")
@@ -1405,11 +1719,26 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             basis.locator('[data-field="axis"]').select_option("X")
             expect(basis.locator(".qip-result")).to_contain_text("⟨X⟩ = 0.0000")
             partial = page.locator("#ms-partial")
+            result = partial.locator(".qip-result")
+            nonselective_label = (
+                "قطر ماتریس چگالی پس از اندازه‌گیریِ غیرگزینشی"
+                if language == "fa"
+                else "Nonselective post-measurement density diagonal"
+            )
+            conditional_label = (
+                "قطر ماتریس چگالی شرطی پس از اندازه‌گیری"
+                if language == "fa"
+                else "Conditional post-measurement density diagonal"
+            )
+            expect(result).to_contain_text(nonselective_label)
             partial.locator('[data-field="p"]').press("End")
             partial.locator('[data-field="branch"]').select_option("1")
-            expect(partial.locator(".qip-result")).to_contain_text("undefined")
+            expect(result).to_contain_text(conditional_label)
+            expect(result).to_contain_text("undefined")
+            expect(partial.locator(".qip-bar-row")).to_have_count(0)
             partial.locator(".qip-reset").click()
-            expect(partial.locator(".qip-result")).to_contain_text("0.5000")
+            expect(result).to_contain_text(nonselective_label)
+            expect(result).to_contain_text("0.5000")
             trine = page.locator("#ms-trine")
             expect(trine.locator(".qip-bar-row").first).to_contain_text("66.7%")
             shots = page.locator("#ms-shots")
@@ -1702,6 +2031,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             expect(panels.first).to_contain_text("Optimized energy:")
             vqe = page.locator("#adv-vqe")
             expect(vqe.locator(".qip-result")).to_contain_text("E = -1.0000")
+            expect(vqe.locator(".qip-result")).to_contain_text("E − E_ground = 0.1180")
             vqe.locator('[data-field="theta"]').press("Home")
             expect(vqe.locator(".qip-result")).to_contain_text("E = 1.0000")
             vqe.locator('[data-field="theta"]').fill("90")
@@ -1917,9 +2247,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             audio.locator(".qip-reset").click()
             expect(audio.locator(".qip-current-value")).to_have_text("-3")
             hosts = (audio, image, toggle, hiding, kernel, selection, security, quality)
-            bridge = page.locator('article img[src$="specialization-bridge.svg"]')
+            bridge = page.locator('article img[src$="specialization-bridge.svg"]:visible')
             expect(bridge).to_have_count(1)
-            figure_response = page.request.get(bridge.evaluate("img => img.src"))
+            figure_response = page.request.get(bridge.evaluate("img => img.currentSrc"))
             assert figure_response.ok, url
             if language == "fa":
                 for label in ("مبانی کوانتومی", "کوانتوم برای هوش مصنوعی", "خط پایهٔ همسان"):
@@ -1990,6 +2320,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         if number in (1, 10, 20):
             page.screenshot(path=str(target / f"{language}-chapter-{slug}-{width}.png"))
     print(f"All 20 chapter pages passed: {language} {width}px")
+    asset_page.close()
 
 
 def check_homepage(page, base, prefix, language, width, target):
@@ -2084,8 +2415,24 @@ def main():
                             # article in both schemes for human visual review.
                             page.screenshot(path=str(target / f"{language}-{kind}-{width}.png"))
                             page.goto(url, wait_until="load")
+                            # A same-URL navigation can restore the prior tested scroll
+                            # position. Reset explicitly so "initial" captures include
+                            # the page title rather than clipping it behind the fixed header.
+                            page.evaluate(
+                                "() => { history.scrollRestoration = 'manual'; "
+                                "window.scrollTo(0, 0); }"
+                            )
+                            assert page.evaluate("window.scrollY === 0"), (url, width)
                             article = page.locator("article").first
-                            expect(article.locator("h1").first).to_be_visible()
+                            heading = article.locator("h1").first
+                            expect(heading).to_be_visible()
+                            heading_box = heading.bounding_box()
+                            assert heading_box and heading_box["y"] >= 48, (
+                                "initial article heading is clipped by the fixed header",
+                                url,
+                                width,
+                                heading_box,
+                            )
                             expect(article.locator("[data-ready='1']").first).to_be_visible()
                             for scheme in ("default", "slate"):
                                 page.locator("body").evaluate(

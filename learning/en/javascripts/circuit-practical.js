@@ -66,9 +66,9 @@
       h.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",refresh));
       h.querySelector(".qip-reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([n,v])=>get(h,n).value=v);refresh();});refresh();
     }
-    setup("cd-compose",select("word",t("Gate sequence","توالی گیت"),["HZH","XH","HX"],"HZH")+bit("input",0)+select("inverse",t("Append: 0 none, 1 inverse, 2 same order (wrong)","افزودن: ۰ هیچ، ۱ معکوس، ۲ همان ترتیب (نادرست)"),[0,1,2],0),plot,{word:"HZH",input:0,inverse:0},h=>{
+    setup("cd-compose",select("word",t("Gate sequence","توالی گیت"),["HZH","XH","HX"],"HZH")+bit("input",0)+select("inverse",t("Append: 0 none, 1 inverse, 2 same order (compare)","افزودن: ۰ هیچ، ۱ معکوس، ۲ همان ترتیب (مقایسه)"),[0,1,2],0),plot,{word:"HZH",input:0,inverse:0},h=>{
       const r=sequence(get(h,"word").value,num(h,"input"),!!num(h,"inverse"),num(h,"inverse")===2);show(h,r.p,bits(1));view(h).innerHTML=circuit(r.gates)+amplitude(r.v,bits(1));
-      return ["Circuit order: "+r.gates.join(" → ")+"\nAmplitudes = ["+r.v.map(fmt).join(", ")+"]",t("Matrix multiplication is in reverse circuit order. H, X and Z are self-adjoint.","ضرب ماتریسی به ترتیب معکوس مدار است. H، X و Z خودمزدوج‌اند.")];
+      return ["Circuit order: "+r.gates.join(" → ")+"\nAmplitudes = ["+r.v.map(fmt).join(", ")+"]",t("Matrix multiplication follows reverse circuit order. H, X and Z are self-adjoint, so reverse the gate sequence to undo it. HZH reads the same backward; appending XH or HX in the same order does not undo it.","ضرب ماتریسی به ترتیب معکوس مدار است. H، X و Z خودمزدوج‌اند؛ پس برای واگردانی، توالی گیت‌ها را وارونه کنید. HZH از دو سو یکسان خوانده می‌شود، اما افزودن XH یا HX به همان ترتیب، اثر توالی را خنثی نمی‌کند.")];
     });
     setup("cd-adder",bit("a",1)+bit("b",1)+bit("s",0)+bit("c",0)+select("undo",t("After inverse (0/1)","پس از معکوس (۰/۱)"),[0,1],0),"",{a:1,b:1,s:0,c:0,undo:0},h=>{
       const a=num(h,"a"),b=num(h,"b"),r=adder(a,b,num(h,"s"),num(h,"c"),!!num(h,"undo"));

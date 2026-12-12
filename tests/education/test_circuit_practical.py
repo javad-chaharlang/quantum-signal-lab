@@ -29,6 +29,15 @@ close(m.sequence("HX",0,false).v[1],Math.SQRT1_2);
 for(const word of ["HZH","XH","HX"])for(const i of [0,1]){
     close(m.sequence(word,i,true).p[i],1);
 }
+// Appending the same sequence is accidentally correct for the palindrome only.
+for(const i of [0,1]){
+    const palindrome=m.sequence("HZH",i,true,true);
+    close(palindrome.v[i],1);
+    close(palindrome.v[1-i],0);
+    const nonpalindrome=m.sequence("XH",i,true,true);
+    close(nonpalindrome.v[i],0);
+    close(nonpalindrome.v[1-i],i===0?-1:1);
+}
 for(const a of [0,1])for(const b of [0,1])
 for(const s of [0,1])for(const c of [0,1]){
     const r=m.adder(a,b,s,c,false);

@@ -7,7 +7,15 @@
   const fmt=x=>Math.abs(x)<1e-10?"0.0000":x.toFixed(4);
   const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]],cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
   function word(w,n){integer(n,1,6);integer(w,0,2**n-1);return {label:w.toString(2).padStart(n,"0"),gates:Array.from({length:n},(_,i)=>i).filter(i=>(w>>i)&1)};}
-  function amplitude(a,b,c){for(const x of [a,b,c])bound(x,-5,5);const norm=Math.hypot(a,b,c);if(!norm)return {norm,v:null,p:null,xmean:null};const v=[[a/norm,0],[b/norm,0],[0,c/norm],[0,0]];return {norm,v,p:v.map(([r,i])=>r*r+i*i),xmean:2*a*b/(norm*norm)};}
+  function amplitude(a,b,c){
+    for(const x of [a,b,c])bound(x,-5,5);
+    const norm=Math.hypot(a,b,c),scale=Math.max(Math.abs(a),Math.abs(b),Math.abs(c));
+    if(!scale)return {norm,v:null,p:null,xmean:null};
+    // Normalize in scaled coordinates; the reported original norm can be subnormal.
+    const scaled=[a/scale,b/scale,c/scale],scaledNorm=Math.hypot(...scaled);
+    const [u,w,y]=scaled.map(x=>x/scaledNorm),v=[[u,0],[w,0],[0,y],[0,0]];
+    return {norm,v,p:v.map(([r,i])=>r*r+i*i),xmean:2*u*w};
+  }
   function angle(x){bound(x,0,1);const t=Math.PI*x/2,p=Math.sin(t)**2;return {p,decoded:2*Math.asin(Math.sqrt(p))/Math.PI};}
   function phase(phi){bound(phi,0,360);const v=[[.5,0],[.5*Math.cos(rad(phi)),.5*Math.sin(rad(phi))],[-.5,0],[0,-.5]];
     const p=v.map(([a,b])=>a*a+b*b);
