@@ -67,8 +67,8 @@ LTR_DIAGRAM_CHAPTERS = tuple(chapter for chapter in range(1, 21) if chapter != 4
 def test_persian_instructional_diagram_has_ltr_keyboard_scroll_frame(chapter):
     lesson = (CHAPTERS / f"{chapter:02}.md").read_text(encoding="utf-8")
     frame = re.search(
-        r"!\\[[^\\]]+\\]\\(assets/[^)]+\\.svg\\)\\s*\\n"
-        r"\\{:\\s*\\.figure-ltr(?P<attributes>[^}]*)\\}",
+        r"!\[[^\]]+\]\(assets/[^)]+\.svg\)\s*\n"
+        r"\{:\s*\.figure-ltr(?P<attributes>[^}]*)\}",
         lesson,
     )
     assert frame is not None, f"Chapter {chapter:02} must expose an LTR figure frame"
