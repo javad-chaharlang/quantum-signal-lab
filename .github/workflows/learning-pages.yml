@@ -95,6 +95,11 @@ jobs:
           done
       - name: Install Chromium browser test dependencies
         run: |
+          # The hosted runner's optional Microsoft feed can return 403 and break apt.
+          # It is not required for Playwright's Chromium runtime dependencies.
+          for source in $(grep -Rl "packages.microsoft.com" /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo rm -f "$source"
+          done
           python -m pip install "playwright>=1.50,<2"
           python -m playwright install --with-deps chromium
       - name: Exercise fundamentals browser controls
