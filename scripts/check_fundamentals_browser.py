@@ -321,6 +321,13 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
 def check_visual_system(page, article, language, chapter, width):
     """Audit and load the shared figure and interactive-panel design on every chapter route."""
     figure_cards = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
+    if chapter == 19:
+        frames = article.locator("p.ch19-desktop, p.ch19-mobile")
+        expect(frames).to_have_count(2)
+        expect(frames.get_by_role("img")).to_have_count(1)
+        figure_cards = article.locator(
+            "p.ch19-mobile:visible" if width <= 640 else "p.ch19-desktop:visible"
+        )
     assert figure_cards.count() == 1, (
         language,
         chapter,
@@ -331,10 +338,8 @@ def check_visual_system(page, article, language, chapter, width):
     figure.scroll_into_view_if_needed()
     image = figure.locator("img").first
     page.wait_for_function(
-        """() => {
-            const img = document.querySelector('article img[src$=".svg"]');
-            return Boolean(img && img.complete && img.currentSrc);
-        }""",
+        "img => img.complete && img.currentSrc && img.naturalWidth > 0",
+        arg=image.element_handle(),
         timeout=15000,
     )
     image_box = image.evaluate(
@@ -344,6 +349,13 @@ def check_visual_system(page, article, language, chapter, width):
         }"""
     )
     assert image_box["width"] > 0 and image_box["height"] > 0, (language, chapter, width, image_box)
+    if chapter == 19:
+        asset = "resource-accounting-mobile.svg" if width <= 640 else "resource-accounting.svg"
+        assert image_box["source"].endswith("/" + asset), (language, width, image_box)
+        if width <= 640:
+            assert figure.evaluate(
+                "el => el.scrollWidth <= el.clientWidth + 2 && el.tabIndex < 0"
+            ), (language, width, "Chapter 19 mobile figure must not scroll or take focus")
     if chapter == 4:
         assert figure.get_attribute("class") == "bloch-responsive"
         expect(figure.get_by_role("img")).to_have_count(1)
@@ -425,7 +437,8 @@ def check_visual_system(page, article, language, chapter, width):
                 ...node.querySelectorAll(
                     meta.figureSelector + ", figure.lab-figure"
                 )
-            ];
+            ].filter(figure => !figure.matches("p.ch19-desktop, p.ch19-mobile") ||
+                figure.getClientRects().length > 0);
             figures.forEach((figure, index) => {
                 const style = getComputedStyle(figure);
                 if (px(style.borderTopWidth) < 1 || px(style.borderRadius) < 8 ||
@@ -626,7 +639,10 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
         graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-        if language == "fa" and number != 4:
+        if number == 19:
+            graphics = article.locator("p.ch19-mobile:visible, p.ch19-desktop:visible")
+            expect(graphics).to_have_count(1)
+        if language == "fa" and number != 4 and (number != 19 or width > 640):
             diagram_frame = article.locator('p.figure-ltr:has(> img[src$=".svg"])')
             expect(diagram_frame).to_have_count(1)
             expect(diagram_frame).to_have_attribute("tabindex", "0")
@@ -1095,9 +1111,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             slider("paired").press("Home")
             result("paired", "Matched tasks = 5")
             result("paired", "Mean paired improvement = 0.340000")
-            resource_figure = page.locator('article img[src$="resource-accounting.svg"]')
+            resource_figure = page.locator('article img[src$="resource-accounting.svg"]:visible')
             expect(resource_figure).to_have_count(1)
-            figure_response = page.request.get(resource_figure.evaluate("img => img.src"))
+            figure_response = page.request.get(resource_figure.evaluate("img => img.currentSrc"))
             assert figure_response.ok, url
             if language == "fa":
                 for label in ("حسابداری سرتاسری منابع", "آماده‌سازی", "خط پایهٔ همسان"):

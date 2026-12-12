@@ -81,3 +81,42 @@ def test_persian_instructional_diagram_has_ltr_keyboard_scroll_frame(chapter):
         'aria-label="پیمایش افقی شکل از آغاز به پایان"',
     ):
         assert required in attributes
+
+
+@pytest.mark.parametrize("locale", ("en", "fa"))
+def test_ch19_accounting_mobile_is_an_accessible_reflow(locale):
+    chapters = CHAPTERS.parents[1] / locale / "fundamentals"
+    lesson = (chapters / "19.md").read_text(encoding="utf-8")
+    (picture,) = re.findall(
+        r'<p class="ch19-mobile">\s*(<picture>.*?</picture>)\s*</p>', lesson, re.DOTALL
+    )
+    tag_parser = _PictureTags()
+    tag_parser.feed(picture)
+    tag_parser.close()
+    assert [tag for tag, _ in tag_parser.tags] == ["picture", "source", "img"]
+    _, source, fallback = [attributes for _, attributes in tag_parser.tags]
+    assert source["media"] == "(max-width: 40rem)"
+    assert source["srcset"] == "../assets/resource-accounting-mobile.svg"
+    assert fallback["src"] == "../assets/resource-accounting.svg"
+    assert fallback["alt"].strip()
+    assert lesson.count(".ch19-desktop") == 1
+    if locale == "fa":
+        assert PERSIAN.search(fallback["alt"])
+        _check_localized_svg(chapters / "assets/resource-accounting-mobile.svg", 19)
+
+    def graphic_labels(path):
+        return [
+            "".join(node.itertext())
+            for node in ElementTree.parse(path).getroot().iter(f"{SVG}text")
+        ]
+
+    desktop = graphic_labels(chapters / "assets/resource-accounting.svg")
+    mobile = graphic_labels(chapters / "assets/resource-accounting-mobile.svg")
+    assert len(desktop) == 11
+    assert len(mobile) == 14
+    assert [
+        " ".join(mobile[:2]),
+        " ".join(mobile[2:4]),
+        *mobile[4:12],
+        " ".join(mobile[12:]),
+    ] == desktop

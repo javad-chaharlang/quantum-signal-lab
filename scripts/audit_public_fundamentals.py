@@ -17,7 +17,8 @@ MOBILE_PROSE_MAX_WIDTH = 640  # Matches the 40rem media query at the default fon
 PROSE_AUDIT_JS = """
     (article, {alignment, lastAlignment, direction}) => {
         const paragraphs = [...article.querySelectorAll(
-            ":scope > p:not(:has(> img:only-child), .bloch-responsive), :scope > blockquote p"
+            ":scope > p:not(:has(> img:only-child), .bloch-responsive, .ch19-mobile), "
+            + ":scope > blockquote p"
         )];
         const mismatched = paragraphs.flatMap(p => {
             const style = getComputedStyle(p);
@@ -127,10 +128,14 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
                 f"{prose['mismatched']}"
             )
         if await article.evaluate("""
-            el => [...el.querySelectorAll(
-                'p > img[src^="../assets/"][src$=".svg"], p.bloch-responsive > picture > img'
-            )]
-                .some(img => {
+            el => {
+                const images = [...el.querySelectorAll(
+                    'p > img[src^="../assets/"][src$=".svg"], '
+                    + 'p:is(.bloch-responsive, .ch19-mobile) > picture > img'
+                )].filter(img => !img.closest('p.ch19-mobile, p.ch19-desktop') ||
+                    img.getClientRects().length > 0);
+                if (el.querySelector('p.ch19-mobile') && images.length !== 1) return true;
+                return images.some(img => {
                     const rect = img.getBoundingClientRect();
                     const frameElement = img.closest("p");
                     const frame = frameElement.getBoundingClientRect();
@@ -140,7 +145,8 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
                         rect.height <= 0 ||
                         (rect.width > frame.width + 2 && !contained) ||
                         (contained && frameElement.scrollWidth + 2 < rect.width);
-                })
+                });
+            }
         """):
             result["errors"].append(
                 "instructional graphic failed to load, has no rendered size, "
