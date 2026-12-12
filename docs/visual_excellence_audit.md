@@ -92,3 +92,16 @@ viewports and two schemes using the exact previously built site with only the
 candidate stylesheet and Markdown-rendered attributes applied. Manually
 reviewed the Persian mobile start/end captures. Rebuild and inspect the exact
 hosted candidate before accepting the visual gate.
+
+### Chapter 02 matrix comparison at phone widths
+
+The exact 4268032 screenshot showed the SVD panel's three 2×2 matrices as tall
+separate cards, obscuring the comparison. At 360–640px, show the original and
+approximation next to each other in reading order, followed by a shallow
+residual row. Inner numeric ordering stays left-to-right in both languages.
+The prior flow remains at 320px and desktop. Local Chromium over the exact
+build plus the candidate CSS passed all 12 language/width/scheme combinations,
+preserving reset, 90% initial energy, rank-two zero residual and no overflow.
+At 390px the panel went from 1311→1142px (EN) and 1323→1142px (FA);
+all four mobile renders were inspected. Python examples, models and outputs
+are unchanged. Verify the hosted candidate before accepting deployment.

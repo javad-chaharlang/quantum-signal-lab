@@ -865,3 +865,21 @@ html[lang="fa"] article.md-typeset > p.circuit-ltr::after {
 @media (max-width: 22.5rem) {
   .md-typeset .qip-controls { grid-template-columns: 1fr; }
 }
+
+/* Compare the two source/approximation matrices before reading the residual.
+   Keep the default single-column flow on phones narrower than 360px. */
+@media (min-width: 22.5rem) and (max-width: 40rem) {
+  #math-svd .qip-math-views:has([data-math-view="original"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #math-svd .qip-math-tile:has([data-math-view="residual"]) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    column-gap: .45rem;
+  }
+  #math-svd .qip-math-tile:has([data-math-view="residual"]) h4 {
+    margin: 0;
+  }
+}

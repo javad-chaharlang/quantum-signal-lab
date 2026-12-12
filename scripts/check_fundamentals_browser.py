@@ -1186,6 +1186,21 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
             stats.locator('[data-field="n"]').select_option("256")
             expect(stats.locator(".qip-result")).to_contain_text("SE(mean) = 0.0541")
             svd = page.locator("#math-svd")
+            original_tile = svd.locator('.qip-math-tile:has([data-math-view="original"])')
+            approximation_tile = svd.locator('.qip-math-tile:has([data-math-view="approx"])')
+            residual_tile = svd.locator('.qip-math-tile:has([data-math-view="residual"])')
+            if width == 390:
+                original_box = original_tile.bounding_box()
+                approximation_box = approximation_tile.bounding_box()
+                residual_box = residual_tile.bounding_box()
+                assert original_box and approximation_box and residual_box, url
+                assert abs(original_box["y"] - approximation_box["y"]) <= 2, url
+                assert residual_box["y"] > original_box["y"], url
+                assert residual_box["width"] > original_box["width"], url
+            for key in ("original", "approx", "residual"):
+                matrix = svd.locator(f'[data-math-view="{key}"] .qip-math-heat')
+                expect(matrix).to_have_css("direction", "ltr")
+                expect(matrix.locator("span")).to_have_count(4)
             expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 1.0000")
             svd.locator('[data-field="k"]').select_option("2")
             expect(svd.locator(".qip-result")).to_contain_text("Frobenius error = 0.0000")
