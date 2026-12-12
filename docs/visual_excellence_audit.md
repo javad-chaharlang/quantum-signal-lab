@@ -82,3 +82,13 @@ an isolated viewport which must contain every edge. The standalone image is
 not proof of the integrated reading order. In particular, some Persian circuit
 frames still reveal the right/output end first; directional artwork needs its
 own scroll-order check and correction.
+
+Three verified left-to-right Persian circuits (Chapters 01, 08 and 17) now
+start at the input even in the RTL edition. Only those frames are annotated;
+article prose remains RTL and the in-frame hint remains Persian and pinned
+while scrolling. The frame exposes a labeled keyboard focus target. Local
+Chromium verified 24 combinations over three chapters, two languages, two
+viewports and two schemes using the exact previously built site with only the
+candidate stylesheet and Markdown-rendered attributes applied. Manually
+reviewed the Persian mobile start/end captures. Rebuild and inspect the exact
+hosted candidate before accepting the visual gate.

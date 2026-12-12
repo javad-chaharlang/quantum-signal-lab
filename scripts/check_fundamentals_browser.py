@@ -492,8 +492,10 @@ def capture_figure_frame(item, page, target, stem, style):
     page.mouse.move(0, 0)
     item.screenshot(path=str(target / f"{stem}-initial.png"), style=style)
     if state["overflow"] > 2:
-        endpoints = (("left", -state["overflow"]), ("right", 0)) if state["rtl"] else (
-            ("left", 0), ("right", state["overflow"])
+        endpoints = (
+            (("left", -state["overflow"]), ("right", 0))
+            if state["rtl"]
+            else (("left", 0), ("right", state["overflow"]))
         )
         for side, offset in endpoints:
             actual = item.evaluate(
@@ -607,6 +609,23 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
         graphics = article.locator('p:has(> img[src$=".svg"])')
+        if language == "fa" and number in (1, 8, 17):
+            circuit_figure = article.locator('p.circuit-ltr:has(> img[src$=".svg"])')
+            expect(circuit_figure).to_have_count(1)
+            expect(circuit_figure).to_have_attribute("tabindex", "0")
+            expect(circuit_figure).to_have_attribute("role", "region")
+            expect(circuit_figure).to_have_css("direction", "ltr")
+            expect(circuit_figure).to_have_js_property("scrollLeft", 0)
+            expect(article).to_have_css("direction", "rtl")
+            overflow = circuit_figure.evaluate("el => el.scrollWidth - el.clientWidth")
+            if overflow > 2:
+                circuit_figure.focus()
+                circuit_figure.press("ArrowRight")
+                handle = circuit_figure.element_handle()
+                page.wait_for_function("el => el.scrollLeft > 0", arg=handle)
+                circuit_figure.press("ArrowLeft")
+                page.wait_for_function("el => Math.abs(el.scrollLeft) < 1", arg=handle)
+                circuit_figure.evaluate("el => el.blur()")
         for scheme in ("default", "slate"):
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
             for index in range(graphics.count()):

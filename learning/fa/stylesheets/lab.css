@@ -831,6 +831,18 @@ article.md-typeset > p > img[src^="../assets/"][src$=".svg"] {
     content: "برای مشاهده کامل شکل، افقی پیمایش کنید";
   }
 }
+/* These annotated circuits read from input (left) to output (right).
+   Keep the localized hint in Persian and visible in the scroll frame. */
+article.md-typeset > p.circuit-ltr:focus-visible {
+  outline: 2px solid var(--lab-plot-accent);
+  outline-offset: -3px;
+}
+html[lang="fa"] article.md-typeset > p.circuit-ltr::after {
+  direction: rtl;
+  unicode-bidi: isolate;
+  position: sticky;
+  left: 0;
+}
 .md-typeset figure.lab-figure {
   border-radius: .85rem;
   box-shadow: var(--lab-shadow);
