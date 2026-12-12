@@ -9,6 +9,7 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+INSTRUCTIONAL_FIGURE_SELECTOR = 'p:has(> img[src$=".svg"], > picture > img[src$=".svg"])'
 
 
 def check_page(page, url, language, kind):
@@ -319,7 +320,7 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
 
 def check_visual_system(page, article, language, chapter, width):
     """Audit and load the shared figure and interactive-panel design on every chapter route."""
-    figure_cards = article.locator('p:has(> img[src$=".svg"], > picture > img[src$=".svg"])')
+    figure_cards = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
     assert figure_cards.count() == 1, (
         language,
         chapter,
@@ -422,7 +423,7 @@ def check_visual_system(page, article, language, chapter, width):
             });
             const figures = [
                 ...node.querySelectorAll(
-                    'p:has(> img[src$=".svg"]), figure.lab-figure'
+                    meta.figureSelector + ", figure.lab-figure"
                 )
             ];
             figures.forEach((figure, index) => {
@@ -449,7 +450,12 @@ def check_visual_system(page, article, language, chapter, width):
             });
             return {panels: panels.length, figures: figures.length, issues};
         }""",
-        {"language": language, "chapter": chapter, "width": width},
+        {
+            "language": language,
+            "chapter": chapter,
+            "width": width,
+            "figureSelector": INSTRUCTIONAL_FIGURE_SELECTOR,
+        },
     )
     assert audit["panels"] > 0, (language, chapter, width, audit)
     assert audit["figures"] == 1, (language, chapter, width, audit)
@@ -619,7 +625,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         )
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
-        graphics = article.locator('p:has(> img[src$=".svg"], > picture > img[src$=".svg"])')
+        graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
         if language == "fa" and number in (1, 8, 17):
             circuit_figure = article.locator('p.circuit-ltr:has(> img[src$=".svg"])')
             expect(circuit_figure).to_have_count(1)

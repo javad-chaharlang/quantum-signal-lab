@@ -1,4 +1,5 @@
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -9,11 +10,17 @@ PERSIAN = re.compile(r"[\u0621-\u064a\u067e\u0686\u0698\u06a9\u06af\u06cc]")
 SVG = "{http://www.w3.org/2000/svg}"
 
 
-@pytest.mark.parametrize("chapter", range(1, 21))
-def test_persian_primary_figure_has_localized_accessible_name_and_labels(chapter):
-    lesson = (CHAPTERS / f"{chapter:02}.md").read_text(encoding="utf-8")
-    (figure,) = re.findall(r"!\[[^\]]+\]\((assets/[^)]+\.svg)\)", lesson)
-    svg = ElementTree.parse(CHAPTERS / figure).getroot()
+class _PictureTags(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+
+def _check_localized_svg(path, chapter):
+    svg = ElementTree.parse(path).getroot()
     names = {node.attrib.get("id"): node for node in svg if node.tag == f"{SVG}title"}
     described_by = svg.attrib["aria-labelledby"].split()
     assert any(
@@ -26,3 +33,29 @@ def test_persian_primary_figure_has_localized_accessible_name_and_labels(chapter
         assert PERSIAN.search("".join(description.itertext()))
     if chapter >= 4:
         assert any(PERSIAN.search("".join(node.itertext())) for node in svg.iter(f"{SVG}text"))
+
+
+@pytest.mark.parametrize("chapter", range(1, 21))
+def test_persian_primary_figure_has_localized_accessible_name_and_labels(chapter):
+    lesson = (CHAPTERS / f"{chapter:02}.md").read_text(encoding="utf-8")
+    markdown_figures = re.findall(r"!\[[^\]]+\]\((assets/[^)]+\.svg)\)", lesson)
+    if chapter != 4:
+        (figure,) = markdown_figures
+        _check_localized_svg(CHAPTERS / figure, chapter)
+        return
+
+    assert not markdown_figures
+    (picture,) = re.findall(
+        r'<p class="bloch-responsive">\s*(<picture>.*?</picture>)\s*</p>', lesson, re.DOTALL
+    )
+    parsed = _PictureTags()
+    parsed.feed(picture)
+    parsed.close()
+    assert [tag for tag, _ in parsed.tags] == ["picture", "source", "img"]
+    _, source, fallback = [attrs for _, attrs in parsed.tags]
+    assert source["media"] == "(max-width: 40rem)"
+    assert source["srcset"] == "../assets/bloch-mobile.svg"
+    assert fallback["src"] == "../assets/bloch.svg"
+    assert PERSIAN.search(fallback["alt"])
+    for src in (source["srcset"], fallback["src"]):
+        _check_localized_svg(CHAPTERS / src.removeprefix("../"), chapter)
