@@ -626,22 +626,26 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
         graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-        if language == "fa" and number in (1, 7, 8, 9, 11, 12, 14, 15, 17, 18):
-            circuit_figure = article.locator('p.circuit-ltr:has(> img[src$=".svg"])')
-            expect(circuit_figure).to_have_count(1)
-            expect(circuit_figure).to_have_attribute("tabindex", "0")
-            expect(circuit_figure).to_have_attribute("role", "region")
-            expect(circuit_figure).to_have_css("direction", "ltr")
-            expect(circuit_figure).to_have_js_property("scrollLeft", 0)
+        if language == "fa" and number != 4:
+            diagram_frame = article.locator('p.figure-ltr:has(> img[src$=".svg"])')
+            expect(diagram_frame).to_have_count(1)
+            expect(diagram_frame).to_have_attribute("tabindex", "0")
+            expect(diagram_frame).to_have_attribute("role", "region")
+            expect(diagram_frame).to_have_attribute("dir", "ltr")
+            expect(diagram_frame).to_have_attribute(
+                "aria-label", "پیمایش افقی شکل از آغاز به پایان"
+            )
+            expect(diagram_frame).to_have_css("direction", "ltr")
+            expect(diagram_frame).to_have_js_property("scrollLeft", 0)
             expect(article).to_have_css("direction", "rtl")
-            overflow = circuit_figure.evaluate("el => el.scrollWidth - el.clientWidth")
+            overflow = diagram_frame.evaluate("el => el.scrollWidth - el.clientWidth")
             if overflow > 2:
-                circuit_figure.focus()
-                circuit_figure.press("ArrowRight")
-                handle = circuit_figure.element_handle()
+                diagram_frame.focus()
+                diagram_frame.press("ArrowRight")
+                handle = diagram_frame.element_handle()
                 page.wait_for_function("el => el.scrollLeft > 0", arg=handle)
                 # Let native smooth scrolling settle before reversing direction.
-                settled = circuit_figure.evaluate("""
+                settled = diagram_frame.evaluate("""
                     async el => {
                         let previous = el.scrollLeft;
                         let stableFrames = 0;
@@ -657,9 +661,9 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                     }
                 """)
                 assert settled, (url, "keyboard scrolling did not settle")
-                circuit_figure.press("ArrowLeft")
+                diagram_frame.press("ArrowLeft")
                 page.wait_for_function("el => Math.abs(el.scrollLeft) < 1", arg=handle)
-                circuit_figure.evaluate("el => el.blur()")
+                diagram_frame.evaluate("el => el.blur()")
         for scheme in ("default", "slate"):
             body.evaluate("(el, s) => el.setAttribute('data-md-color-scheme', s)", scheme)
             for index in range(graphics.count()):
