@@ -321,13 +321,13 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
 def check_visual_system(page, article, language, chapter, width):
     """Audit and load the shared figure and interactive-panel design on every chapter route."""
     figure_cards = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-    if chapter == 19:
-        frames = article.locator("p.ch19-desktop, p.ch19-mobile")
+    if chapter in (13, 19):
+        prefix = f"p.ch{chapter}"
+        frames = article.locator(f"{prefix}-desktop, {prefix}-mobile")
         expect(frames).to_have_count(2)
         expect(frames.get_by_role("img")).to_have_count(1)
-        figure_cards = article.locator(
-            "p.ch19-mobile:visible" if width <= 640 else "p.ch19-desktop:visible"
-        )
+        view = "mobile" if width <= 640 else "desktop"
+        figure_cards = article.locator(f"{prefix}-{view}:visible")
     assert figure_cards.count() == 1, (
         language,
         chapter,
@@ -349,13 +349,14 @@ def check_visual_system(page, article, language, chapter, width):
         }"""
     )
     assert image_box["width"] > 0 and image_box["height"] > 0, (language, chapter, width, image_box)
-    if chapter == 19:
-        asset = "resource-accounting-mobile.svg" if width <= 640 else "resource-accounting.svg"
+    if chapter in (13, 19):
+        stem = {13: "algorithm-families", 19: "resource-accounting"}[chapter]
+        asset = f"{stem}-mobile.svg" if width <= 640 else f"{stem}.svg"
         assert image_box["source"].endswith("/" + asset), (language, width, image_box)
         if width <= 640:
             assert figure.evaluate(
                 "el => el.scrollWidth <= el.clientWidth + 2 && el.tabIndex < 0"
-            ), (language, width, "Chapter 19 mobile figure must not scroll or take focus")
+            ), (language, width, "Responsive mobile figure must not scroll or take focus")
     if chapter == 4:
         assert figure.get_attribute("class") == "bloch-responsive"
         expect(figure.get_by_role("img")).to_have_count(1)
@@ -437,8 +438,9 @@ def check_visual_system(page, article, language, chapter, width):
                 ...node.querySelectorAll(
                     meta.figureSelector + ", figure.lab-figure"
                 )
-            ].filter(figure => !figure.matches("p.ch19-desktop, p.ch19-mobile") ||
-                figure.getClientRects().length > 0);
+            ].filter(figure => !figure.matches(
+                "p.ch13-desktop, p.ch13-mobile, p.ch19-desktop, p.ch19-mobile"
+            ) || figure.getClientRects().length > 0);
             figures.forEach((figure, index) => {
                 const style = getComputedStyle(figure);
                 if (px(style.borderTopWidth) < 1 || px(style.borderRadius) < 8 ||
@@ -639,10 +641,13 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
         graphics = article.locator(INSTRUCTIONAL_FIGURE_SELECTOR)
-        if number == 19:
-            graphics = article.locator("p.ch19-mobile:visible, p.ch19-desktop:visible")
+        if number in (13, 19):
+            frame_prefix = f"p.ch{number}"
+            graphics = article.locator(
+                f"{frame_prefix}-mobile:visible, {frame_prefix}-desktop:visible"
+            )
             expect(graphics).to_have_count(1)
-        if language == "fa" and number != 4 and (number != 19 or width > 640):
+        if language == "fa" and number != 4 and (number not in (13, 19) or width > 640):
             diagram_frame = article.locator('p.figure-ltr:has(> img[src$=".svg"])')
             expect(diagram_frame).to_have_count(1)
             expect(diagram_frame).to_have_attribute("tabindex", "0")

@@ -17,7 +17,8 @@ MOBILE_PROSE_MAX_WIDTH = 640  # Matches the 40rem media query at the default fon
 PROSE_AUDIT_JS = """
     (article, {alignment, lastAlignment, direction}) => {
         const paragraphs = [...article.querySelectorAll(
-            ":scope > p:not(:has(> img:only-child), .bloch-responsive, .ch19-mobile), "
+            ":scope > p:not(:has(> img:only-child), .bloch-responsive, "
+            + ".ch13-mobile, .ch19-mobile), "
             + ":scope > blockquote p"
         )];
         const mismatched = paragraphs.flatMap(p => {
@@ -131,10 +132,13 @@ async def chapter_check(page, base, language, chapter, width, candidate_css):
             el => {
                 const images = [...el.querySelectorAll(
                     'p > img[src^="../assets/"][src$=".svg"], '
-                    + 'p:is(.bloch-responsive, .ch19-mobile) > picture > img'
-                )].filter(img => !img.closest('p.ch19-mobile, p.ch19-desktop') ||
-                    img.getClientRects().length > 0);
-                if (el.querySelector('p.ch19-mobile') && images.length !== 1) return true;
+                    + 'p:is(.bloch-responsive, .ch13-mobile, .ch19-mobile) > picture > img'
+                )].filter(img => !img.closest(
+                    'p.ch13-mobile, p.ch13-desktop, p.ch19-mobile, p.ch19-desktop'
+                ) || img.getClientRects().length > 0);
+                if (el.querySelector('p.ch13-mobile, p.ch19-mobile') && images.length !== 1) {
+                    return true;
+                }
                 return images.some(img => {
                     const rect = img.getBoundingClientRect();
                     const frameElement = img.closest("p");
