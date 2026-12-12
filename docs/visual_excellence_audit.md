@@ -39,7 +39,7 @@ The current branch introduces presentation-only changes to the identical English
 
 No quantum model, numerical calculation, scientific claim, Python example, notebook output, route, or homepage category is changed.
 
-The browser regression checks computed styles for every chapter's interactive panels and its single instructional SVG figure in both languages and at 390px/1280px. Dense SVGs retain a readable 40rem minimum canvas inside a horizontally scrollable figure card; the mobile card includes a bilingual swipe hint. The test verifies positive rendered image dimensions, frame scroll coverage, panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. It captures both the visible frame and the complete vector figure, including Chapters 05 and 06. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
+The browser regression checks computed styles for every chapter's interactive panels and its single instructional SVG figure in both languages and at 390px/1280px. Dense SVGs retain a readable 40rem minimum canvas inside a horizontally scrollable figure card; the mobile card includes a bilingual swipe hint. All 19 scrollable Persian instructional diagrams have an explicit LTR frame, while Persian article prose remains RTL; keyboard navigation and the initial left-origin position are checked. The test verifies positive rendered image dimensions, frame scroll coverage, panel/figure boundaries, result and control hierarchy, reset target size, and the compact mobile control layout. It captures both the visible frame and the complete vector figure, including Chapters 05 and 06. The existing interaction, notebook, equation, typography, and page-overflow checks remain intact.
 
 ## Mathematical-integrity audit status
 
@@ -64,11 +64,11 @@ Initial targeted spot-check only: Chapter 09's Y-basis example is internally con
 | Baseline screenshot archive | artifact 16546360241; 4,900 PNGs generated | Downloaded |
 | Previous manual figure review | Figure screenshots were absent because of lazy-load capture ordering | Superseded; harness corrected |
 | Representative panel review | 10 captures, including mobile dense-panel examples | Reviewed |
-| Candidate per-chapter figure capture | 20 SVG figures × 2 languages × 2 viewports × 2 schemes; frame + full image | Awaiting corrected browser run |
-| Public SVG readiness gate | Completed source + positive rendered dimensions + bounded frame | Candidate corrected; exact-head run pending |
+| Candidate per-chapter figure capture | Run 48946203981, artifact 16604952575; 5,388 PNG captures including frame/endpoints/full artwork | Captured; 390px default-scheme visual review completed, remaining schemes/viewports pending |
+| Public SVG readiness gate | Run 48946203981, artifact 16604882853 | Passed: 80/80 chapter/viewport checks |
 | All 20 chapters' mathematical notation | No full independent audit yet | Pending |
 | Chapter 05/06 figure captures | Omitted by the prior MathJax-only screenshot branch | Corrected in candidate |
-| Global design-system candidate | Branch education/visual-excellence-v1-design-system | Awaiting exact-head CI and visual review |
+| Global design-system candidate | Head 005df7eab7c435f8735364336d89d1bf6108d059; CI 48946203991; site 48946203981 | CI/build/audit passed; Persian scroll-origin correction now pending exact-head rerun |
 
 ### Distinguish the scroll frame from the full artwork
 
@@ -83,15 +83,20 @@ not proof of the integrated reading order. In particular, some Persian circuit
 frames still reveal the right/output end first; directional artwork needs its
 own scroll-order check and correction.
 
-Three verified left-to-right Persian circuits (Chapters 01, 08 and 17) now
-start at the input even in the RTL edition. Only those frames are annotated;
-article prose remains RTL and the in-frame hint remains Persian and pinned
-while scrolling. The frame exposes a labeled keyboard focus target. Local
-Chromium verified 24 combinations over three chapters, two languages, two
-viewports and two schemes using the exact previously built site with only the
-candidate stylesheet and Markdown-rendered attributes applied. Manually
-reviewed the Persian mobile start/end captures. Rebuild and inspect the exact
-hosted candidate before accepting the visual gate.
+Manual review of the exact-head 390px default-scheme captures found a
+direction defect beyond the originally annotated circuit subset: nine Persian
+figures (Chapters 02, 03, 05, 06, 10, 13, 16, 19 and 20) opened at the physical
+right/output edge. This was visible by comparing each initial frame against
+its independently captured left and right endpoints. The correction extends
+the explicit left-to-right, keyboard-focusable frame to all 19 scrollable
+Persian instructional diagrams (Chapters 01–03 and 05–20); Chapter 04 remains
+a responsive, non-scrolling Bloch figure. The generic localized region label
+now describes horizontal figure navigation rather than incorrectly calling
+every item a circuit. English remains LTR and Persian article prose remains
+RTL. The browser regression is expanded from 10 to all 19 Persian frames and
+checks the frame direction, accessible label, initial left-origin position,
+and native ArrowRight/ArrowLeft scrolling. This correction is awaiting a new
+exact-head browser run and visual review; it is not yet marked accepted.
 
 ### Chapter 02 matrix comparison at phone widths
 
