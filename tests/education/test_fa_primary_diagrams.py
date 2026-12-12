@@ -60,6 +60,7 @@ def test_persian_primary_figure_has_localized_accessible_name_and_labels(chapter
     for src in (source["srcset"], fallback["src"]):
         _check_localized_svg(CHAPTERS / src.removeprefix("../"), chapter)
 
+
 LTR_DIAGRAM_CHAPTERS = tuple(chapter for chapter in range(1, 21) if chapter != 4)
 
 
