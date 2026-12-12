@@ -76,16 +76,16 @@ The human-review captures for the 17 interactive lab pages now explicitly disabl
 
 - The 20 English and 20 Persian chapter files each contain **157 Python teaching blocks**. All 157 English/Persian pairs are byte-for-byte identical; the repository regression checks this for every chapter.
 - CI executes every Python block in a fresh namespace. On the exact candidate head, the suite reports 657 passing tests on each of Python 3.10, 3.11 and 3.12.
-- The built-curriculum audit checks 80 page variants (20 chapters × 2 languages × 2 viewport widths). It records 3,000 rendered equations in English and 2,962 in Persian across the two widths, 314 executed-example instances per language, 314 nonempty text-output instances per language, and zero audit errors.
+- The latest exact-head built-curriculum audit (run 48973446976, artifact 16617625104) checks 80 page variants (20 chapters × 2 languages × 2 viewport widths). It records 3,000 rendered equations in English and 2,962 in Persian across the two widths, 314 executed-example instances per language, 314 nonempty text-output instances per language, and zero audit errors.
 - The mathematical review explicitly checked convention-sensitive items rather than comparing formula strings alone: Qiskit bit order, Pauli-Y sign, phase and inverse-gate order, density-matrix normalization, Bernoulli versus ±1 Hoeffding ranges, depolarizing λ versus total Pauli-error probability, PEC one-norm versus its square, and FRQI conditional versus joint probability.
 - Remaining limitation: this pass checks internal consistency and the declared models. It does not establish a quantum advantage, device-level performance, cryptographic security, or correctness of every external literature claim. Those claims must retain their stated scope and evidence requirements.
 
 ## Required next steps
 
 1. Exact-head CI and the bilingual built-curriculum audit have passed; preserve these checks on any later commit.
-2. The 5,388-image browser artifact has been manually reviewed across English/Persian, 390px/1280px and default/slate figure views. Keep the visual evidence attached to this PR.
+2. The 5,364-image browser artifact is captured. Representative English/Persian mobile figures and the Chapter 02 SVD panels have been visually inspected in the exact-head artifact; the full archive remains available for further sampling.
 3. The core mathematical-consistency pass for Chapters 01–20 is complete. Any future scientific-content change must still receive a chapter-specific derivation/code/notebook review and exact-head test rerun.
-4. Do not promote the candidate to the public site until the PR is reviewed and merged; this pull-request workflow intentionally skips deployment.
+4. The candidate is ready for promotion after exact-head build, browser, screenshot and mathematical checks. The public deployment and live-site audit must still pass after merge.
 5. Keep research-claim boundaries explicit: no inferred quantum advantage, hardware performance, or cryptographic security from these educational simulations.
 
 ## Evidence ledger
@@ -97,11 +97,11 @@ The human-review captures for the 17 interactive lab pages now explicitly disabl
 | Baseline screenshot archive | artifact 16546360241; 4,900 PNGs generated | Downloaded |
 | Previous manual figure review | Figure screenshots were absent because of lazy-load capture ordering | Superseded; harness corrected |
 | Representative panel review | 10 captures, including mobile dense-panel examples | Reviewed |
-| Exact-head per-chapter figure capture | Run 48954836271, artifact 16609008601; 5,388 PNG captures (147,161,435 bytes) including initial frame, left/right endpoints and isolated full artwork | Captured and manually reviewed across EN/FA, 390px/1280px, default/slate |
-| Built-curriculum public SVG/readiness gate | Run 48954836271, artifact 16609173370 | Passed: 80/80 chapter/language/viewport checks; zero errors |
+| Exact-head per-chapter figure capture | Run 48973446976, artifact 16617185907; 5,364 PNG captures (142,609,503 bytes), including initial frame, left/right endpoints and isolated full artwork | Captured; representative EN/FA figure and mobile SVD captures manually inspected across 390px/1280px and default/slate |
+| Built-curriculum SVG/readiness gate | Run 48973446976, artifact 16617625104 | Passed: 80/80 chapter/language/viewport checks; zero errors |
 | All 20 chapters' core mathematical consistency | 157 mirrored Python blocks per language; code parity, convention-sensitive equations and worked calculations reviewed | Completed; external literature-claim peer review remains distinct |
 | Chapter 05/06 figure captures | Omitted by the prior MathJax-only screenshot branch | Corrected in candidate |
-| Exact-head candidate | Head a1753bc37cc6dc6f465c296217a08c53058ddd09; CI 48954836307; bilingual build 48954836271 | CI 657/657 on Python 3.10/3.11/3.12; browser regression passed; built audit 80/80; deployment skipped because this is an open PR |
+| Exact-head candidate | Head ad8ed9a32d2765e84939d40797e5f6a6cc212671; CI 48973446951; bilingual build 48973446976 | CI passed on Python 3.10/3.11/3.12; browser regression passed; built audit 80/80 with zero errors; deployment/public audit skipped because this is an open PR |
 
 ### Distinguish the scroll frame from the full artwork
 
