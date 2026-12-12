@@ -849,11 +849,11 @@ article.md-typeset > p.bloch-responsive img {
 }
 /* These annotated circuits read from input (left) to output (right).
    Keep the localized hint in Persian and visible in the scroll frame. */
-article.md-typeset > p.circuit-ltr:focus-visible {
+article.md-typeset > p.figure-ltr:focus-visible {
   outline: 2px solid var(--lab-plot-accent);
   outline-offset: -3px;
 }
-html[lang="fa"] article.md-typeset > p.circuit-ltr::after {
+html[lang="fa"] article.md-typeset > p.figure-ltr::after {
   direction: rtl;
   unicode-bidi: isolate;
   position: sticky;
