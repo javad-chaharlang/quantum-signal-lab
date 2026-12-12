@@ -319,7 +319,7 @@ def check_fundamentals_navigation(page, base, prefix, language, width, target):
 
 def check_visual_system(page, article, language, chapter, width):
     """Audit and load the shared figure and interactive-panel design on every chapter route."""
-    figure_cards = article.locator('p:has(> img[src$=".svg"])')
+    figure_cards = article.locator('p:has(> img[src$=".svg"], > picture > img[src$=".svg"])')
     assert figure_cards.count() == 1, (
         language,
         chapter,
@@ -343,6 +343,17 @@ def check_visual_system(page, article, language, chapter, width):
         }"""
     )
     assert image_box["width"] > 0 and image_box["height"] > 0, (language, chapter, width, image_box)
+    if chapter == 4:
+        assert figure.get_attribute("class") == "bloch-responsive"
+        expect(figure.get_by_role("img")).to_have_count(1)
+        assert image.get_attribute("alt"), (language, width)
+        image_asset = "bloch-mobile.svg" if width <= 640 else "bloch.svg"
+        assert image_box["source"].endswith("/" + image_asset), (language, width, image_box)
+        if width <= 640:
+            assert figure.evaluate(
+                "el => el.scrollWidth <= el.clientWidth + 2 && el.tabIndex < 0"
+            ), (language, width, "unnecessary figure scrolling or keyboard stop")
+
     audit = article.evaluate(
         """(node, meta) => {
             const px = value => Number.parseFloat(value) || 0;
@@ -608,7 +619,7 @@ def check_all_chapter_pages(page, base, prefix, language, width, target):
                         )
         # Capture every chapter's SVG independently of whether that chapter contains
         # MathJax prose. Chapters 05 and 06 must not be skipped by the equation gate.
-        graphics = article.locator('p:has(> img[src$=".svg"])')
+        graphics = article.locator('p:has(> img[src$=".svg"], > picture > img[src$=".svg"])')
         if language == "fa" and number in (1, 8, 17):
             circuit_figure = article.locator('p.circuit-ltr:has(> img[src$=".svg"])')
             expect(circuit_figure).to_have_count(1)
