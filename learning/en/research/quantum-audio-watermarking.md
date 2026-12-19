@@ -5,8 +5,8 @@
 Imagine hiding a small ownership mark in a recording. Moving a few bits to different wavelet coefficients might preserve the waveform more closely, yet leave more errors in the recovered image after a disturbance. **For a fixed message length, which positions offer the best balance between audio fidelity and image recovery?**
 
 <figure style="max-width:760px;margin:1.6rem auto;text-align:center">
-<a href="assets/watermarking.svg" target="_blank" rel="noopener"><img src="assets/watermarking.svg" width="1254" height="1254" style="display:block;width:100%;height:auto;border-radius:14px" alt="QRDS audio and NEQR watermark, NSGA-II mask selection, embedding and image recovery"></a>
-<figcaption>Follow the audio in turquoise and the watermark in gold. The highlighted point on the conceptual Pareto front selects the mask shared by embedding and extraction. <a href="assets/watermarking.svg" target="_blank" rel="noopener">View full size</a></figcaption>
+<a href="https://javad-chaharlang.github.io/quantum-signal-lab/research/assets/watermarking.svg" target="_blank" rel="noopener"><img src="https://javad-chaharlang.github.io/quantum-signal-lab/research/assets/watermarking.svg" width="1254" height="1254" style="display:block;width:100%;height:auto;border-radius:14px" alt="QRDS audio and NEQR watermark, NSGA-II mask selection, embedding and image recovery"></a>
+<figcaption>Follow the audio in turquoise and the watermark in gold. The highlighted point on the conceptual Pareto front selects the mask shared by embedding and extraction. <a href="https://javad-chaharlang.github.io/quantum-signal-lab/research/assets/watermarking.svg" target="_blank" rel="noopener">View full size</a></figcaption>
 </figure>
 
 ## 1. Prepare the two inputs
