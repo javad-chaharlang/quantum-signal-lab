@@ -8,6 +8,16 @@
 
 <div class="lab-card" markdown>
 
+### واترمارکینگ صوتی کوانتومی
+
+انتخاب محل جاسازی در حوزهٔ موجک با الگوریتم چندهدفهٔ NSGA-II.
+
+[معرفی روش](quantum-audio-watermarking.md){ .lab-link }
+
+</div>
+
+<div class="lab-card" markdown>
+
 ### مرکز ارزیابی
 
 مقایسه منابع و بازسازی.

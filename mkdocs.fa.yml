@@ -165,6 +165,7 @@ nav:
       - "مقایسه تصاویر FRQI و NEQR": workshops/image.md
   - "پژوهش":
       - "معرفی پژوهش و ارزیابی": research/index.md
+      - "واترمارکینگ صوتی کوانتومی": research/quantum-audio-watermarking.md
       - "مرکز ارزیابی": research/center.md
       - "آزمایش‌های مقایسه‌ای": research/benchmarks.md
       - "نقشه راه": research/roadmap.md

@@ -8,6 +8,16 @@ Inspect reproducible evidence, comparative metrics, limitations and the research
 
 <div class="lab-card" markdown>
 
+### Quantum audio watermarking
+
+How NSGA-II selects wavelet coefficients for embedding a watermark.
+
+[Explore the method](quantum-audio-watermarking.md){ .lab-link }
+
+</div>
+
+<div class="lab-card" markdown>
+
 ### Benchmark center
 
 Resource and reconstruction comparisons.

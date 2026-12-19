@@ -165,6 +165,7 @@ nav:
       - "Matched FRQI and NEQR images": workshops/image.md
   - "Research":
       - "Research overview": research/index.md
+      - "Quantum audio watermarking": research/quantum-audio-watermarking.md
       - "Benchmark center": research/center.md
       - "Benchmarks": research/benchmarks.md
       - "Roadmap": research/roadmap.md
