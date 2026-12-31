@@ -55,6 +55,23 @@ print(circuit.draw(output="text"))
 print(reconstruct_frqa_signal(simulate_frqa_counts(circuit, shots=4096), spec))
 ```
 
+### What to check in the audio example
+
+Compare the decoded samples against the five input values in their original order. Check the negative values and zero separately. The example uses finite sampling, so inspect the counts if a sample is missing or unexpected.
+
+For a reproducible comparison, keep the input and amplitude precision fixed, vary the shot budget and record the reconstruction error across repeated runs. Report circuit depth and gate counts separately from the reconstruction error.
+
+### Run the source tests
+
+From the repository root in a fresh Python environment (Python 3.10 or later):
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest tests
+```
+
+[Source modules](src/qseb) · [Examples](examples) · [Test suite](tests) · [Benchmark artifacts](results)
+
 ## Research laboratory
 
 - [Research software reference](docs/research_reference.md) — technical usage, experiments and validation.
