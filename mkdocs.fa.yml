@@ -155,6 +155,7 @@ nav:
       - "معرفی و مسیر مطالعه": image/index.md
       - "FRQI — زاویه‌ای": image/frqi.md
       - "NEQR — دودویی": image/neqr.md
+      - "آزمایشگاه بینایی کوانتومی": image/vision.md
   - "پردازش":
       - "معرفی پردازش سیگنال": processing/index.md
       - "عملگرهای همدوس": processing/operations.md

@@ -39,6 +39,10 @@ Continue with [coherent operations](learning/en/processing/operations.md), [rese
 
 Two additional reproducible notebooks sweep four shot budgets across three seeds; compare coverage and reconstruction separately, and download raw measured counts and generated figures.
 
+## Quantum Vision Lab
+
+[Compare a CNN, fixed quanvolution and a trainable patch QCNN](learning/en/image/vision.md) on noisy line images. Install from source for this experiment. [Five-seed results](results/vision/bars.json) include simulated readout errors and logical circuit costs.
+
 ## Run the scientific software
 
 The validated package distribution retains its original name and import namespace for compatibility. Install the published release directly:
@@ -79,6 +83,6 @@ python -m pytest tests
 - [Releases and machine-readable evidence](https://github.com/javad-chaharlang/quantum-signal-lab/releases) — preserved scientific milestones.
 - [Contribution guide](CONTRIBUTING.md) · [Citation](CITATION.cff) · [License](LICENSE).
 
-The existing scientific code, tests, results and releases remain in this repository. Small simulator examples establish functional correctness under declared conditions, not hardware performance, security or quantum advantage. QRMA-inspired is an independent baseline, not a full reproduction of the primary paper. Security and QML research remain planned stages.
+The existing scientific code, tests, results and releases remain in this repository. Small simulator examples establish functional correctness under declared conditions, not hardware performance, security or quantum advantage. QRMA-inspired is an independent baseline, not a full reproduction of the primary paper. The security-oriented QML roadmap remains separate from the educational vision example.
 
 Maintainer: Javad Chaharlang.
