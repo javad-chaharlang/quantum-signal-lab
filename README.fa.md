@@ -19,6 +19,10 @@
 
 مسیر پژوهش: نمایش → پردازش → پنهان‌نگاری و نهان‌نگاری → ML/QML و نهان‌کاوی → AI for Quantum. پژوهش یادگیری کوانتومی برای امنیت از مثال آموزشی بینایی جداست. آزمایش‌ها کوچک و شبیه‌سازی‌شده‌اند. [رودمپ](ROADMAP.md) · [انتشارها](https://github.com/javad-chaharlang/quantum-signal-lab/releases) · [مجوز](LICENSE) · [استناد](CITATION.cff).
 
+## یادگیری ماشین کوانتومی
+
+[مقایسه معماری‌ها](learning/fa/qml/architectures.md) · [کد و مسیر یادگیری](learning/fa/qml/index.md) · [JSON](results/qml/architectures.json)
+
 ## آزمایشگاه بینایی کوانتومی
 
 [مقایسه CNN، فیلتر کوانتومی ثابت و QCNN آموزش‌پذیر](learning/fa/image/vision.md) روی تصاویر نویزی با [نتایج پنج اجرا](results/vision/bars.json). برای این آزمایش از کد منبع استفاده کنید.

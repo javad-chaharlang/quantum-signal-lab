@@ -39,6 +39,10 @@ Continue with [coherent operations](learning/en/processing/operations.md), [rese
 
 Two additional reproducible notebooks sweep four shot budgets across three seeds; compare coverage and reconstruction separately, and download raw measured counts and generated figures.
 
+## Quantum machine learning
+
+[Architecture comparison](learning/en/qml/architectures.md) · [Learning path](learning/en/qml/index.md) · [JSON](results/qml/architectures.json)
+
 ## Quantum Vision Lab
 
 [Compare a CNN, fixed quanvolution and a trainable patch QCNN](learning/en/image/vision.md) on noisy line images. Install from source for this experiment. [Five-seed results](results/vision/bars.json) include simulated readout errors and logical circuit costs.

@@ -156,6 +156,9 @@ nav:
       - "FRQI": image/frqi.md
       - "NEQR": image/neqr.md
       - "Quantum Vision Lab": image/vision.md
+  - "Quantum machine learning":
+      - "Learning path": qml/index.md
+      - "Architecture comparison": qml/architectures.md
   - "Processing":
       - "Processing overview": processing/index.md
       - "Coherent operations": processing/operations.md

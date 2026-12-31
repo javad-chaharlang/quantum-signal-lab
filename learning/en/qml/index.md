@@ -1,0 +1,11 @@
+# Quantum machine learning
+
+Which part of the model learns from the data? With a fixed feature map only the classifier adapts. In the trainable patch QCNN the prediction error also updates circuit angles.
+
+1. Start with [Quantum Vision Lab](../image/vision.md) to compare a CNN, fixed quanvolution and a patch QCNN under finite sampling.
+2. Explore the [architecture comparison](architectures.md) to isolate the effect of pixel pairing and the placement of a quantum layer.
+3. Choose a task-specific classical control before fitting a new model.
+
+## Next experiments
+
+For [audio](../audio/index.md), separate source recordings before splitting them into frames. For steganalysis, keep each cover and its stego derivatives in the same split. These are future experiments beyond the current image benchmark.
