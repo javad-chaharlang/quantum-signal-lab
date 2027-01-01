@@ -1,5 +1,7 @@
 # Quantum computing fundamentals
 
+[01–05 · Principles](01.md) · [06–10 · Circuits and measurement](06.md) · [11–15 · Algorithms and hardware](11.md) · [16–20 · Reliability and programming](16.md)
+
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/fundamentals/)
 
 A university-oriented path from mathematics to circuit design and resource analysis, tailored to audio, imaging and machine learning. Prerequisites: introductory programming and high-school mathematics; Chapter 2 develops linear algebra.
