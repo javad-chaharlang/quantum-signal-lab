@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://javad-chaharlang.github.io/quantum-signal-lab/sitemap.xml
