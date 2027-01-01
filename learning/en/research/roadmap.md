@@ -4,7 +4,7 @@
 
 ## Available now
 
-Version 0.6.0 covers audio, images and controlled operations. The [QML lab](../../qml/index.md) uses newer source code. On noisy 4×4 bars, a classical contrast rule averaged 97.5% accuracy across five seeds. The diagonal quantum layout averaged 91%. These are simulation results on a small teaching task.
+Version 0.6.0 covers audio, images and controlled operations. The [QML lab](../qml/index.md) uses newer source code. On noisy 4×4 bars, a classical contrast rule averaged 97.5% accuracy across five seeds. The diagonal quantum layout averaged 91%. These are simulation results on a small teaching task.
 
 ## Next steps
 
