@@ -14,8 +14,8 @@ hide:
 
 محاسبات کوانتومی را با پردازش سیگنال، تصویر و یادگیری ماشین بیاموزید.
 
-[شروع یادگیری](fundamentals/index.md){ .md-button .md-button--primary }
-[آزمایشگاه‌ها](workshops/index.md){ .md-button }
+[شروع یادگیری](start/index.md){ .md-button .md-button--primary }
+[آزمایشگاه‌ها](labs/index.md){ .md-button }
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/)
 
@@ -29,7 +29,7 @@ hide:
 
 </div>
 
-## مسیرهای یادگیری
+## مسیرهای یادگیری و پژوهش
 
 <div class="lab-home-categories" markdown>
 
@@ -67,7 +67,7 @@ hide:
 
 روش‌های نمایش و پردازش کوانتومی سیگنال را بررسی کنید.
 
-[ورود به مسیر](processing/index.md){ .lab-link }
+[ورود به مسیر](signals/index.md){ .lab-link }
 
 </div>
 
@@ -88,6 +88,66 @@ hide:
 مدل‌های یادگیری کلاسیک و ترکیبی را مقایسه کنید.
 
 [ورود به مسیر](qml/index.md){ .lab-link }
+
+</div>
+
+</div>
+
+<div class="lab-home-category" markdown>
+
+<div class="lab-category-art" markdown>
+
+![](assets/brand/areas.webp)
+
+</div>
+
+<div class="lab-category-copy" markdown>
+
+### امنیت کوانتومی
+
+واترمارکینگ، پنهان‌نگاری و اصالت‌سنجی را بررسی کنید.
+
+[ورود به مسیر](security/index.md){ .lab-link }
+
+</div>
+
+</div>
+
+<div class="lab-home-category" markdown>
+
+<div class="lab-category-art" markdown>
+
+![](assets/brand/areas.webp)
+
+</div>
+
+<div class="lab-category-copy" markdown>
+
+### آزمایشگاه‌های تعاملی
+
+پارامترهای مدار را تغییر دهید و نتایج اندازه‌گیری را ببینید.
+
+[ورود به مسیر](labs/index.md){ .lab-link }
+
+</div>
+
+</div>
+
+<div class="lab-home-category" markdown>
+
+<div class="lab-category-art" markdown>
+
+![](assets/brand/areas.webp)
+
+</div>
+
+<div class="lab-category-copy" markdown>
+
+### پژوهش و ارزیابی
+
+نتایج شبیه‌سازی، محدودیت‌ها و کد پژوهش را بررسی کنید.
+
+[ورود به مسیر](research/index.md){ .lab-link }
 
 </div>
 
@@ -125,6 +185,14 @@ hide:
 [بینایی کوانتومی](image/vision.md){ .model-chip }
 
 </div>
+
+## مطالب تازه و منتخب
+
+<!-- qsl:updates -->
+
+**پژوهش‌های جاری** · [پروژه‌ها و پرسش‌های باز](research/projects.md) · [نتایج ارزیابی](research/center.md) · [مقالات](research/publications.md)
+
+**دکتر جواد چهارلنگ** · بنیان‌گذار و پژوهشگر مستقل · [معرفی و همکاری](about/index.md)
 
 <div class="lab-home-utility" markdown>
 

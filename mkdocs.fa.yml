@@ -100,12 +100,14 @@ extra:
     - name: فارسی
       link: https://javad-chaharlang.github.io/quantum-signal-lab/fa/
       lang: fa
+hooks:
+  - learning/catalog.py
 nav:
   - "خانه": index.md
-  - "شروع":
+  - "آموزش":
+      - "انتخاب مسیر یادگیری": start/index.md
       - "نصب و اجرا": start/install.md
       - "مرجع API": api.md
-  - "مبانی کوانتوم":
       - "مسیر جامع و فهرست ۲۰ فصل": fundamentals/index.md
       - "مرور سریع برای نمایش سیگنال": start/fundamentals.md
       - "فصل ۱ — آشنایی با کوانتوم": fundamentals/01.md
@@ -146,7 +148,8 @@ nav:
           - "کاوشگر شبیه‌سازی و نمونه‌برداری": fundamentals/simulation-explorer.md
           - "کاوشگر منابع کوانتومی": fundamentals/resource-explorer.md
           - "کاوشگر کیفیت بازسازی": fundamentals/capstone-explorer.md
-  - "سیگنال و تصویر":
+  - "سیگنال‌های کوانتومی":
+      - "سیگنال و تصویر کوانتومی": signals/index.md
       - "صوت کوانتومی":
           - "معرفی و مسیر مطالعه": audio/index.md
           - "QRDA — بدون علامت": audio/qrda.md
@@ -161,18 +164,26 @@ nav:
       - "پردازش":
           - "معرفی پردازش سیگنال": processing/index.md
           - "عملگرهای همدوس": processing/operations.md
-  - "یادگیری کوانتومی":
+  - "هوش مصنوعی کوانتومی":
       - "مسیر یادگیری": qml/index.md
-      - "آزمایشگاه تعاملی QML": qml/lab-plan.md
+      - "نقشهٔ راه آزمایشگاه QML": qml/lab-plan.md
       - "مقایسه معماری‌ها": qml/architectures.md
+  - "امنیت کوانتومی":
+      - "امنیت چندرسانه‌ای کوانتومی": security/index.md
   - "آزمایشگاه‌ها":
+      - "مرکز آزمایشگاه‌ها": labs/index.md
       - "آزمایشگاه تعاملی": interactive/index.md
-      - "فهرست آزمایشگاه‌ها": workshops/index.md
+      - "کارگاه‌ها": workshops/index.md
       - "صوت دوره‌ای و نمونه‌برداری": workshops/audio.md
       - "مقایسه تصاویر FRQI و NEQR": workshops/image.md
   - "پژوهش":
       - "معرفی پژوهش و ارزیابی": research/index.md
       - "واترمارکینگ صوتی کوانتومی": research/quantum-audio-watermarking.md
       - "مرکز ارزیابی": research/center.md
-      - "آزمایش‌های مقایسه‌ای": research/benchmarks.md
+      - "شواهد نسخه‌ها": research/benchmarks.md
       - "نقشه راه": research/roadmap.md
+      - "پروژه‌ها و پرسش‌های باز": research/projects.md
+      - "مقالات منتخب": research/publications.md
+      - "بازتولید آزمایش": research/reproduce.md
+  - "درباره":
+      - "دربارهٔ آزمایشگاه سیگنال کوانتومی": about/index.md

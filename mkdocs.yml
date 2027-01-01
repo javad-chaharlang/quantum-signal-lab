@@ -100,12 +100,14 @@ extra:
     - name: فارسی
       link: https://javad-chaharlang.github.io/quantum-signal-lab/fa/
       lang: fa
+hooks:
+  - learning/catalog.py
 nav:
   - "Home": index.md
-  - "Start here":
+  - "Learn":
+      - "Choose a learning path": start/index.md
       - "Installation": start/install.md
       - "API": api.md
-  - "Quantum fundamentals":
       - "Curriculum and 20-chapter map": fundamentals/index.md
       - "Quick review for signal representation": start/fundamentals.md
       - "01 — Introduction": fundamentals/01.md
@@ -146,7 +148,8 @@ nav:
           - "Simulation and Sampling Explorer": fundamentals/simulation-explorer.md
           - "Quantum Resource Explorer": fundamentals/resource-explorer.md
           - "Reconstruction Quality Explorer": fundamentals/capstone-explorer.md
-  - "Signals and images":
+  - "Quantum Signals":
+      - "Quantum signals and images": signals/index.md
       - "Quantum audio":
           - "Overview and learning path": audio/index.md
           - "QRDA": audio/qrda.md
@@ -161,18 +164,26 @@ nav:
       - "Processing":
           - "Processing overview": processing/index.md
           - "Coherent operations": processing/operations.md
-  - "Quantum ML":
+  - "Quantum AI":
       - "Learning path": qml/index.md
-      - "Interactive QML Lab": qml/lab-plan.md
+      - "QML lab roadmap": qml/lab-plan.md
       - "Architecture comparison": qml/architectures.md
+  - "Quantum Security":
+      - "Quantum multimedia security": security/index.md
   - "Labs":
+      - "Laboratory directory": labs/index.md
       - "Interactive lab": interactive/index.md
-      - "Laboratory directory": workshops/index.md
+      - "Workshops": workshops/index.md
       - "Periodic audio and sampling": workshops/audio.md
       - "Matched FRQI and NEQR images": workshops/image.md
   - "Research":
       - "Research overview": research/index.md
       - "Quantum audio watermarking": research/quantum-audio-watermarking.md
       - "Benchmark center": research/center.md
-      - "Benchmarks": research/benchmarks.md
+      - "Release evidence": research/benchmarks.md
       - "Roadmap": research/roadmap.md
+      - "Projects and open questions": research/projects.md
+      - "Selected publications": research/publications.md
+      - "Reproduce an experiment": research/reproduce.md
+  - "About":
+      - "About Quantum Signal Lab": about/index.md

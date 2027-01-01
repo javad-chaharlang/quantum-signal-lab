@@ -8,14 +8,14 @@ hide:
 
 <div class="lab-home-copy" markdown>
 
-<span class="lab-kicker">OPEN RESEARCH & EDUCATION</span>
+<span class="lab-kicker">OPEN EDUCATION · REPRODUCIBLE RESEARCH</span>
 
 # Quantum Signal Lab
 
 Explore quantum computing through signals, images and machine learning.
 
-[Start learning](fundamentals/index.md){ .md-button .md-button--primary }
-[Explore labs](workshops/index.md){ .md-button }
+[Start learning](start/index.md){ .md-button .md-button--primary }
+[Explore labs](labs/index.md){ .md-button }
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/)
 
@@ -29,7 +29,7 @@ Explore quantum computing through signals, images and machine learning.
 
 </div>
 
-## Learning paths
+## Learning paths and research
 
 <div class="lab-home-categories" markdown>
 
@@ -67,7 +67,7 @@ Build circuits and learn how measurement works.
 
 Explore quantum representations and signal processing.
 
-[Explore](processing/index.md){ .lab-link }
+[Explore](signals/index.md){ .lab-link }
 
 </div>
 
@@ -88,6 +88,66 @@ Explore quantum representations and signal processing.
 Compare classical and hybrid learning models.
 
 [Explore](qml/index.md){ .lab-link }
+
+</div>
+
+</div>
+
+<div class="lab-home-category" markdown>
+
+<div class="lab-category-art" markdown>
+
+![](assets/brand/areas.webp)
+
+</div>
+
+<div class="lab-category-copy" markdown>
+
+### Quantum Security
+
+Study watermarking, information hiding and authentication.
+
+[Explore](security/index.md){ .lab-link }
+
+</div>
+
+</div>
+
+<div class="lab-home-category" markdown>
+
+<div class="lab-category-art" markdown>
+
+![](assets/brand/areas.webp)
+
+</div>
+
+<div class="lab-category-copy" markdown>
+
+### Interactive Labs
+
+Change circuit parameters and inspect measurement outcomes.
+
+[Explore](labs/index.md){ .lab-link }
+
+</div>
+
+</div>
+
+<div class="lab-home-category" markdown>
+
+<div class="lab-category-art" markdown>
+
+![](assets/brand/areas.webp)
+
+</div>
+
+<div class="lab-category-copy" markdown>
+
+### Research & Benchmarks
+
+Inspect simulation results, limitations and reproducible code.
+
+[Explore](research/index.md){ .lab-link }
 
 </div>
 
@@ -125,6 +185,14 @@ Compare classical and hybrid learning models.
 [Quantum Vision Lab](image/vision.md){ .model-chip }
 
 </div>
+
+## New and featured
+
+<!-- qsl:updates -->
+
+**Research in progress** · [Projects and open questions](research/projects.md) · [Benchmark results](research/center.md) · [Publications](research/publications.md)
+
+**Javad Chaharlang, PhD** · Founder and independent researcher · [About and collaboration](about/index.md)
 
 <div class="lab-home-utility" markdown>
 

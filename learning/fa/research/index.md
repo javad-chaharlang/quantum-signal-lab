@@ -6,6 +6,8 @@
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/research/)
 
+[پروژه‌ها](projects.md) · [مقالات](publications.md) · [راهنمای بازتولید](reproduce.md) · [همکاری](../about/index.md)
+
 <div class="lab-grid" markdown>
 
 <div class="lab-card" markdown>

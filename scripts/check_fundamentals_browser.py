@@ -2328,7 +2328,7 @@ def check_homepage(page, base, prefix, language, width, target):
     page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")
     expect(page.locator("html")).to_have_attribute("lang", language)
     cards = page.locator(".lab-home-categories .lab-home-category")
-    expect(cards).to_have_count(3)
+    expect(cards).to_have_count(6)
     directory = page.locator(".academic-directory a")
     expect(directory).to_have_count(9)
     sections = (
@@ -2353,7 +2353,7 @@ def check_homepage(page, base, prefix, language, width, target):
         "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
     )
     assert columns == (1 if width == 390 else 3), columns
-    slugs = ("fundamentals", "processing", "qml")
+    slugs = ("fundamentals", "signals", "qml", "security", "labs", "research")
     for index, slug in enumerate(slugs):
         card = cards.nth(index)
         link = card.locator("a.lab-link")
@@ -2361,7 +2361,8 @@ def check_homepage(page, base, prefix, language, width, target):
         expect(icon).to_be_visible()
         expect(icon).to_have_js_property("complete", True)
         assert icon.evaluate("(image) => image.naturalWidth > 0")
-        assert icon.get_attribute("src").endswith("academic.webp")
+        asset = "academic.webp" if index < 3 else "areas.webp"
+        assert icon.get_attribute("src").endswith(asset)
         expect(link).to_be_visible()
         assert link.evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{slug}/"
     assert page.locator(".lab-home-categories .lab-card").count() == 0
@@ -2394,6 +2395,7 @@ def check_homepage(page, base, prefix, language, width, target):
     routes = [(cards.nth(i).locator("a.lab-link"), slug) for i, slug in enumerate(slugs)]
     routes.extend((directory.nth(i), sections[i]) for i in (1, 2, 4, 5))
     routes.append((page.locator(".academic-plan a"), "qml/lab-plan"))
+    routes.extend((directory.nth(i), sections[i]) for i in (0, 3, 6, 7, 8))
     for link, slug in routes:
         link.click()
         expect(page).to_have_url(f"{base}{prefix}/{slug}/")

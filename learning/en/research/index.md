@@ -6,6 +6,8 @@ Inspect reproducible evidence, comparative metrics, limitations and the research
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/research/)
 
+[Projects](projects.md) · [Publications](publications.md) · [Reproduction guide](reproduce.md) · [Collaboration](../about/index.md)
+
 <div class="lab-grid" markdown>
 
 <div class="lab-card" markdown>
@@ -30,7 +32,7 @@ Resource and reconstruction comparisons.
 
 <div class="lab-card" markdown>
 
-### Research benchmarks
+### Release evidence
 
 Protocols and scientific results.
 

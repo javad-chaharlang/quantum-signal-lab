@@ -1,0 +1,707 @@
+{
+  "sections": [
+    "home",
+    "learn",
+    "signals",
+    "ai",
+    "security",
+    "labs",
+    "research",
+    "about"
+  ],
+  "labs": [
+    {
+      "en": "Fundamentals",
+      "fa": "مبانی"
+    },
+    {
+      "en": "Circuit design",
+      "fa": "طراحی مدار"
+    },
+    {
+      "en": "Encoding",
+      "fa": "کدگذاری"
+    },
+    {
+      "en": "Audio",
+      "fa": "صوت"
+    },
+    {
+      "en": "Images",
+      "fa": "تصویر"
+    },
+    {
+      "en": "Transforms",
+      "fa": "تبدیل‌ها"
+    },
+    {
+      "en": "Signal operations",
+      "fa": "عملیات سیگنال"
+    },
+    {
+      "en": "Interactive QML",
+      "fa": "یادگیری ماشین کوانتومی تعاملی"
+    },
+    {
+      "en": "Quantum vision",
+      "fa": "بینایی کوانتومی"
+    },
+    {
+      "en": "Multimedia security",
+      "fa": "امنیت چندرسانه‌ای"
+    },
+    {
+      "en": "Noise and hardware",
+      "fa": "نویز و سخت‌افزار"
+    },
+    {
+      "en": "AI for Quantum",
+      "fa": "هوش مصنوعی برای کوانتوم"
+    },
+    {
+      "en": "Benchmarks",
+      "fa": "ارزیابی تطبیقی"
+    }
+  ],
+  "modes": {
+    "browser": {
+      "en": "Interactive browser model",
+      "fa": "مدل تعاملی مرورگر"
+    },
+    "report": {
+      "en": "Recorded simulation report",
+      "fa": "گزارش شبیه‌سازی ثبت‌شده"
+    }
+  },
+  "pages": {
+    "index.md": {
+      "en": "Quantum Signal Lab",
+      "fa": "آزمایشگاه سیگنال کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "start/install.md": {
+      "en": "Installation and execution",
+      "fa": "نصب و اجرای مثال‌ها",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "api.md": {
+      "en": "API reference and source",
+      "fa": "مرجع توابع و کد منبع",
+      "related": [
+        "research/reproduce.md"
+      ],
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "fundamentals/index.md": {
+      "en": "Quantum computing fundamentals",
+      "fa": "مبانی جامع محاسبات کوانتومی",
+      "related": [
+        "labs/index.md",
+        "start/index.md"
+      ],
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "start/fundamentals.md": {
+      "en": "Quantum fundamentals",
+      "fa": "مبانی کوانتوم برای نمایش سیگنال",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "fundamentals/01.md": {
+      "en": "Chapter 1 — Introduction to quantum computing",
+      "fa": "فصل ۱ — آشنایی با محاسبات کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "beginner"
+    },
+    "fundamentals/02.md": {
+      "en": "Chapter 2 — Mathematical foundations",
+      "fa": "فصل ۲ — مبانی ریاضی محاسبات کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "beginner"
+    },
+    "fundamentals/03.md": {
+      "en": "Chapter 3 — Quantum mechanics for computation",
+      "fa": "فصل ۳ — اصول مکانیک کوانتومی برای محاسبات",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "beginner"
+    },
+    "fundamentals/04.md": {
+      "en": "Chapter 4 — Qubit and state representation",
+      "fa": "فصل ۴ — کیوبیت و نمایش حالت",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "beginner"
+    },
+    "fundamentals/05.md": {
+      "en": "Chapter 5 — Quantum phenomena",
+      "fa": "فصل ۵ — پدیده‌های کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "beginner"
+    },
+    "fundamentals/06.md": {
+      "en": "Chapter 6 — Multi-qubit systems and registers",
+      "fa": "فصل ۶ — سیستم‌های چندکیوبیتی و رجیسترها",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "intermediate"
+    },
+    "fundamentals/07.md": {
+      "en": "Chapter 7 — Quantum gates",
+      "fa": "فصل ۷ — گیت‌های کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "intermediate"
+    },
+    "fundamentals/08.md": {
+      "en": "Chapter 8 — Quantum circuit design",
+      "fa": "فصل ۸ — طراحی مدارهای کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "intermediate"
+    },
+    "fundamentals/09.md": {
+      "en": "Chapter 9 — Quantum measurement and readout",
+      "fa": "فصل ۹ — اندازه‌گیری و خوانش کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "intermediate"
+    },
+    "fundamentals/10.md": {
+      "en": "Chapter 10 — Quantum information theory",
+      "fa": "فصل ۱۰ — نظریه اطلاعات کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "intermediate"
+    },
+    "fundamentals/11.md": {
+      "en": "Chapter 11 — Quantum communication protocols",
+      "fa": "فصل ۱۱ — پروتکل‌های ارتباط کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "intermediate"
+    },
+    "fundamentals/12.md": {
+      "en": "Chapter 12 — Quantum data encoding",
+      "fa": "فصل ۱۲ — کدگذاری داده کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "intermediate"
+    },
+    "fundamentals/13.md": {
+      "en": "Chapter 13 — Fundamental quantum algorithms",
+      "fa": "فصل ۱۳ — الگوریتم‌های بنیادی کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/14.md": {
+      "en": "Chapter 14 — Advanced and hybrid quantum algorithms",
+      "fa": "فصل ۱۴ — الگوریتم‌های پیشرفته و هیبریدی کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/15.md": {
+      "en": "Chapter 15 — Quantum hardware and architecture",
+      "fa": "فصل ۱۵ — سخت‌افزار و معماری محاسبات کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/16.md": {
+      "en": "Chapter 16 — Quantum noise and error channels",
+      "fa": "فصل ۱۶ — نویز و کانال‌های خطای کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/17.md": {
+      "en": "Chapter 17 — Quantum error mitigation and correction",
+      "fa": "فصل ۱۷ — کاهش و تصحیح خطای کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/18.md": {
+      "en": "Chapter 18 — Quantum programming and software tools",
+      "fa": "فصل ۱۸ — برنامه‌نویسی و ابزارهای محاسبات کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/19.md": {
+      "en": "Chapter 19 — Quantum complexity and resource analysis",
+      "fa": "فصل ۱۹ — تحلیل پیچیدگی و منابع کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/20.md": {
+      "en": "Chapter 20 — Bridge to Quantum Signal Lab specializations",
+      "fa": "فصل ۲۰ — ورود به مسیرهای تخصصی Quantum Signal Lab",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "advanced"
+    },
+    "fundamentals/qubit-explorer.md": {
+      "en": "Qubit Explorer",
+      "fa": "کاوشگر تعاملی کیوبیت",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/interference-explorer.md": {
+      "en": "Interference and Coherence Explorer",
+      "fa": "آزمایشگاه تداخل و همدوسی",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/schmidt-explorer.md": {
+      "en": "Schmidt and Bell Explorer",
+      "fa": "کاوشگر اشمیت و بل",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/gate-explorer.md": {
+      "en": "Quantum Gate Explorer",
+      "fa": "کاوشگر گیت کوانتومی",
+      "lab": 2,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/circuit-builder.md": {
+      "en": "Interactive Quantum Circuit Builder",
+      "fa": "سازنده تعاملی مدار کوانتومی",
+      "lab": 2,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/measurement-explorer.md": {
+      "en": "Measurement and Shot Explorer",
+      "fa": "کاوشگر اندازه‌گیری و شات",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/information-explorer.md": {
+      "en": "State Information Explorer",
+      "fa": "کاوشگر اطلاعات حالت کوانتومی",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/teleportation-explorer.md": {
+      "en": "Quantum Teleportation Explorer",
+      "fa": "کاوشگر دورنوردی کوانتومی",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/encoding-explorer.md": {
+      "en": "Quantum Data Encoding Explorer",
+      "fa": "کاوشگر کدگذاری داده",
+      "lab": 3,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/grover-explorer.md": {
+      "en": "Grover Search Explorer",
+      "fa": "کاوشگر جست‌وجوی گروور",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/variational-explorer.md": {
+      "en": "Variational Energy Explorer",
+      "fa": "کاوشگر انرژی تغییراتی",
+      "lab": 1,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/routing-explorer.md": {
+      "en": "Topology and Routing Explorer",
+      "fa": "کاوشگر توپولوژی و مسیریابی",
+      "lab": 11,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/noise-explorer.md": {
+      "en": "Quantum Noise Explorer",
+      "fa": "کاوشگر نویز کوانتومی",
+      "lab": 11,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/qec-explorer.md": {
+      "en": "Syndrome and Logical Error Explorer",
+      "fa": "کاوشگر سندرم و خطای منطقی",
+      "lab": 11,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/simulation-explorer.md": {
+      "en": "Simulation and Sampling Explorer",
+      "fa": "کاوشگر شبیه‌سازی و نمونه‌برداری",
+      "lab": 11,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/resource-explorer.md": {
+      "en": "Quantum Resource Explorer",
+      "fa": "کاوشگر منابع کوانتومی",
+      "lab": 11,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "fundamentals/capstone-explorer.md": {
+      "en": "Reconstruction Quality Explorer",
+      "fa": "کاوشگر کیفیت بازسازی",
+      "lab": 13,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": null
+    },
+    "audio/index.md": {
+      "en": "Quantum audio",
+      "fa": "صوت کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "audio/qrda.md": {
+      "en": "QRDA — Quantum Representation of Digital Audio",
+      "fa": "QRDA — نمایش کوانتومی صوت دیجیتال",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "audio/frqa.md": {
+      "en": "FRQA — Flexible Representation of Quantum Audio",
+      "fa": "FRQA — نمایش انعطاف‌پذیر صوت کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "audio/qrds.md": {
+      "en": "QRDS — Quantum Representation of Digital Signals",
+      "fa": "QRDS — نمایش کوانتومی سیگنال دیجیتال",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "audio/qrma.md": {
+      "en": "QRMA-inspired multichannel encoding",
+      "fa": "نمایش صوت چندکاناله مبتنی بر QRMA",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "image/index.md": {
+      "en": "Quantum images",
+      "fa": "تصویر کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "image/frqi.md": {
+      "en": "FRQI — Flexible Representation of Quantum Images",
+      "fa": "FRQI — نمایش انعطاف‌پذیر تصاویر کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "image/neqr.md": {
+      "en": "NEQR — Novel Enhanced Quantum Representation",
+      "fa": "NEQR — نمایش بهبودیافته تصاویر کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "image/vision.md": {
+      "en": "Quantum Vision Lab",
+      "fa": "آزمایشگاه بینایی کوانتومی",
+      "lab": 9,
+      "mode": "report",
+      "featured": true,
+      "related": [
+        "qml/architectures.md",
+        "research/reproduce.md"
+      ],
+      "status": "available",
+      "validation": "experimental",
+      "release": null
+    },
+    "processing/index.md": {
+      "en": "Quantum signal processing",
+      "fa": "پردازش سیگنال کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "processing/operations.md": {
+      "en": "Coherent operations",
+      "fa": "عملگرهای همدوس و برگشت‌پذیر",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "qml/index.md": {
+      "en": "Quantum machine learning",
+      "fa": "یادگیری ماشین کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "qml/lab-plan.md": {
+      "en": "Interactive QML Lab",
+      "fa": "آزمایشگاه تعاملی QML",
+      "status": "planned",
+      "validation": null,
+      "release": null
+    },
+    "qml/architectures.md": {
+      "en": "QCNN wiring and hybrid architectures",
+      "fa": "مقایسه معماری‌های QCNN و مدل‌های هیبریدی",
+      "lab": 9,
+      "mode": "report",
+      "featured": true,
+      "related": [
+        "qml/lab-plan.md",
+        "research/projects.md"
+      ],
+      "status": "available",
+      "validation": "experimental",
+      "release": null
+    },
+    "interactive/index.md": {
+      "en": "Interactive representation laboratory",
+      "fa": "آزمایشگاه تعاملی نمایش سیگنال",
+      "lab": 3,
+      "mode": "browser",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "workshops/index.md": {
+      "en": "Practical and interactive laboratories",
+      "fa": "آزمایشگاه‌های عملی و تعاملی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "workshops/audio.md": {
+      "en": "Audio lab: sampling, quantization and FRQA",
+      "fa": "آزمایشگاه صوت: نمونه‌برداری، کوانتیزه‌سازی و FRQA",
+      "lab": 4,
+      "mode": "report",
+      "status": "available",
+      "validation": "experimental",
+      "release": null
+    },
+    "workshops/image.md": {
+      "en": "Image lab: matched FRQI and NEQR comparison",
+      "fa": "آزمایشگاه تصویر: مقایسه کنترل‌شده FRQI و NEQR",
+      "lab": 5,
+      "mode": "report",
+      "status": "available",
+      "validation": "experimental",
+      "release": null
+    },
+    "research/index.md": {
+      "en": "Research and benchmarks",
+      "fa": "پژوهش و ارزیابی علمی",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "research"
+    },
+    "research/quantum-audio-watermarking.md": {
+      "en": "Where should a quantum audio watermark go?",
+      "fa": "واترمارک را در کدام بخش سیگنال صوتی جاسازی کنیم؟",
+      "featured": true,
+      "related": [
+        "security/index.md",
+        "research/publications.md"
+      ],
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "research"
+    },
+    "research/center.md": {
+      "en": "Quantum Benchmark Center",
+      "fa": "مرکز ارزیابی کوانتومی",
+      "lab": 13,
+      "mode": "report",
+      "status": "available",
+      "validation": "experimental",
+      "release": null,
+      "level": "research"
+    },
+    "research/benchmarks.md": {
+      "en": "Research evidence and limitations",
+      "fa": "شواهد پژوهشی و محدودیت‌ها",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "research"
+    },
+    "research/roadmap.md": {
+      "en": "Roadmap and contribution",
+      "fa": "نقشه راه و مشارکت",
+      "related": [
+        "qml/lab-plan.md",
+        "research/reproduce.md"
+      ],
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "research"
+    },
+    "start/index.md": {
+      "en": "Choose a learning path",
+      "fa": "انتخاب مسیر یادگیری",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "signals/index.md": {
+      "en": "Quantum signals and images",
+      "fa": "سیگنال و تصویر کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "security/index.md": {
+      "en": "Quantum multimedia security",
+      "fa": "امنیت چندرسانه‌ای کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "labs/index.md": {
+      "en": "Laboratory directory",
+      "fa": "مرکز آزمایشگاه‌ها",
+      "status": "available",
+      "validation": null,
+      "release": null
+    },
+    "research/projects.md": {
+      "en": "Projects and open questions",
+      "fa": "پروژه‌ها و پرسش‌های باز",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "research"
+    },
+    "research/publications.md": {
+      "en": "Selected publications",
+      "fa": "مقالات منتخب",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "research"
+    },
+    "research/reproduce.md": {
+      "en": "Reproduce an experiment",
+      "fa": "بازتولید آزمایش",
+      "status": "available",
+      "validation": null,
+      "release": null,
+      "level": "research"
+    },
+    "about/index.md": {
+      "en": "About Quantum Signal Lab",
+      "fa": "دربارهٔ آزمایشگاه سیگنال کوانتومی",
+      "status": "available",
+      "validation": null,
+      "release": null
+    }
+  }
+}

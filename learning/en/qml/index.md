@@ -13,3 +13,11 @@ Which part of the model learns from the data? With a fixed feature map only the 
 ## Next experiments
 
 For [audio](../audio/index.md), separate source recordings before splitting them into frames. For steganalysis, keep each cover and its stego derivatives in the same split. These are future experiments beyond the current image benchmark.
+
+
+## Quantum AI research paths
+
+- **Quantum machine learning** · [Feature encoding](../fundamentals/12.md) and [variational learning](../fundamentals/14.md). Kernel and QSVM lessons are planned.
+- **Deep and hybrid learning** · [Vision models](../image/vision.md) and [patch layouts](architectures.md). Follow the [training schedule](lab-plan.md) for loss, gradients and optimization.
+- **AI for Quantum** · [Measurement budget research](../research/projects.md). Resource prediction and circuit configuration selection are future labs.
+- **Applications** · [Image experiments](../image/vision.md) are available. Audio and [security](../security/index.md) extensions are planned.

@@ -1047,3 +1047,19 @@ body .md-typeset .academic-plan a:hover {text-decoration:underline}
   .md-typeset .academic-directory a::before {flex-basis:4.7rem}
   .md-typeset .section-model {max-width:12rem}
 }
+
+/* Second row uses three stacked models on a shared 1024 x 1536 canvas. */
+body .md-typeset .lab-home-category:nth-child(n+4) .lab-category-art {
+  --scale:100%; --x:0%; --y:-6%;
+}
+body .md-typeset .lab-home-category:nth-child(5) .lab-category-art {--y:-112%}
+body .md-typeset .lab-home-category:nth-child(6) .lab-category-art {--y:-211%}
+.md-typeset .area-security, .md-typeset .area-labs, .md-typeset .area-research {
+  background:white url("../assets/brand/areas.webp") center top / 100% auto no-repeat;
+  aspect-ratio:2/1;
+}
+.md-typeset .area-labs {background-position:center 50%}
+.md-typeset .area-research {background-position:center bottom}
+.md-tabs__list {overflow-x:auto;scrollbar-width:thin}
+.md-tabs .md-tabs__item {padding-inline:clamp(.24rem,.8vw,.65rem)}
+.md-tabs .md-tabs__link {white-space:nowrap}
