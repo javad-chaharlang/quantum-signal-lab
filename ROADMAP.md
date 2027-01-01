@@ -10,7 +10,24 @@ The project is organized around three broad technical themes:
 
 > **Project rule:** do not continue implementing or benchmarking a representation after it has provided the evidence needed for downstream research.
 
-## Laboratory completion cycle — current development status (2026-12-06)
+## Development priorities · 2027-01-01
+
+The [v0.6.0 release](https://github.com/javad-chaharlang/quantum-signal-lab/releases/tag/v0.6.0) covers signal representations and controlled operations. Use the source tree for newer teaching experiments. Record the commit when reproducing a run.
+
+### What the current experiments show
+
+The [vision lab](results/vision/bars.json) studies simulated readout error and logical costs. The separate [architecture comparison](results/qml/architectures.json) trains six models on noisy 4×4 bars. Across five seeds, the diagonal layout averaged 91% accuracy and a task-specific classical contrast rule averaged 97.5%. These small simulations motivate a test of patch geometry. They establish neither quantum advantage nor security.
+
+### Next deliverables and acceptance criteria
+
+1. **Interactive QML lesson.** Trace one patch through encoding, gates, measurement, classical prediction, loss and parameter update. Label simulated and replayed values. Export seed, circuit layout, shots, noise settings and loss history. Test the same fixture in English and Persian on desktop and mobile. Require matching predictions within a documented tolerance.
+2. **Paired comparison.** Freeze new train, validation and test splits before tuning. Give all models the same samples. Include contrast, a CNN and a matched classical patch model. Publish per-seed accuracy, paired differences, uncertainty, parameter counts, circuit depth, two-qubit gates and total shots. Rebuild the table from raw outputs in CI before expanding to MNIST or Fashion-MNIST.
+3. **Independent FRQI validation.** Freeze tolerance and confidence targets before testing. Compare empirical coverage, reconstruction error and shot cost with a fixed-budget reference on held-out images. Publish failures and an independent implementation check.
+4. **Security milestones.** For v0.7.0, define separate watermark detection and hidden-message recovery protocols. Report false positives, payload and distortion with paired controls. For v0.8.0, split by original image or audio recording before generating variants. Check for group overlap and compare classical and quantum models on the same held-out groups.
+
+Keep the teaching work independent of the scientific release schedule. Update both language pages and link the evidence when a milestone closes.
+
+## Laboratory milestones recorded on 2026-12-06
 
 The following development milestones have been merged, without changing the
 v0.6.0 scientific release:
@@ -260,8 +277,8 @@ PR #21 validated the initial benchmark and operations with 291 tests and 90% cov
 - [x] Rename the existing repository to quantum-signal-lab; retain scientific history and release artifacts.
 - [x] Validate the expanded curriculum and deploy at the new Pages path (PR #24; Pages run 47562556782).
 - [x] Validate and publish two practical labs: periodic audio quantization/reconstruction and matched 4×4 grayscale FRQI/NEQR shot sweeps (CI and Pages run 47565145959).
-- [ ] Validate and deploy a six-representation browser lab with analytic register mapping, angle/probability, exact occupancy recurrence and seeded sampling.
-- [ ] Validate and deploy a benchmark center using the actual 36 Aer workshop runs.
+- [x] Validate and deploy a six-representation browser lab with analytic register mapping, angle/probability, exact occupancy recurrence and seeded sampling.
+- [x] Validate and deploy a benchmark center using the actual 36 Aer workshop runs.
 - [ ] Add coherent transform demonstrations only with inverse and independent state checks.
 - [ ] Add research-paper pages with verified references; clearly separate article summary from reproduced experiments.
 - [ ] Extend API documentation and research-linked courses as evidence becomes available.
@@ -301,7 +318,7 @@ PR #21 validated the initial benchmark and operations with 291 tests and 90% cov
 
 Stages after validated baselines remain open until their gates pass; a teaching demonstration is not a scientific research release.
 
-The teaching edition remains pinned to v0.6.0. Scientific milestones and releases are unchanged.
+The installation example uses v0.6.0. Newer teaching labs run from source.
 
 ## Phase 4 — Quantum Information Hiding
 
@@ -386,7 +403,7 @@ Medical imaging is treated as an application domain for the mature information-h
 - **main after v0.3.0** — QRDS validated fixed-point baseline ✅
 - **v0.4.0** — Published 2026-12-05: audited QRDS + independently validated QRMA-inspired audio baseline; full primary-text reproduction remains open
 - **v0.5.0** — Published 2026-12-05: FRQI + NEQR independent grayscale baselines and matched mono-audio/image comparisons
-- **v0.6.0** — Controlled signal operations and task-driven cross-modal selection; publication gated by CI, packaging and evidence generation
+- **v0.6.0** — Released with controlled signal operations and task-driven cross-modal selection.
 - **v0.7.0** — Cross-modal representation suitability + information-hiding baselines
 - **v0.8.0** — QML for security-oriented signal analysis
 - **v0.9.0** — Quantum steganalysis framework

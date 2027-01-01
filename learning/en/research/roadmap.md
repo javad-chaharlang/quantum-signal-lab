@@ -2,7 +2,15 @@
 
 [نسخه فارسی این صفحه](https://javad-chaharlang.github.io/quantum-signal-lab/fa/research/roadmap/)
 
+## Available now
 
-Audio and image baselines and minimal coherent processing are released. The next research stage is information hiding, with distinct steganography and watermarking threat models; later ML/QML steganalysis and AI for Quantum are planned. Teaching examples will expand with validated releases. Do not equate simulation with a secure or advantageous system.
+Version 0.6.0 covers audio, images and controlled operations. The [QML lab](../../qml/index.md) uses newer source code. On noisy 4×4 bars, a classical contrast rule averaged 97.5% accuracy across five seeds. The diagonal quantum layout averaged 91%. These are simulation results on a small teaching task.
+
+## Next steps
+
+1. Trace one patch from encoding through measurement, loss and parameter updates. Export settings and compare both language versions.
+2. Repeat the comparison on fresh, identical splits with classical controls. Report uncertainty and circuit costs.
+3. Independently validate FRQI reconstruction accuracy and shot budgets.
+4. Evaluate watermark detection and message recovery separately before training security models. Keep all variants of each source in one data split.
 
 [Full research roadmap](https://github.com/javad-chaharlang/quantum-signal-lab/blob/main/ROADMAP.md) · [Contributing](https://github.com/javad-chaharlang/quantum-signal-lab/blob/main/CONTRIBUTING.md) · [Issues](https://github.com/javad-chaharlang/quantum-signal-lab/issues)
