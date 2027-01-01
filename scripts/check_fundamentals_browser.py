@@ -2331,7 +2331,18 @@ def check_homepage(page, base, prefix, language, width, target):
     expect(cards).to_have_count(3)
     directory = page.locator(".academic-directory a")
     expect(directory).to_have_count(9)
-    for i, path in enumerate(("fundamentals", "audio", "image", "processing", "workshops", "research", "interactive", "qml/architectures", "image/vision")):
+    sections = (
+        "fundamentals",
+        "audio",
+        "image",
+        "processing",
+        "workshops",
+        "research",
+        "interactive",
+        "qml/architectures",
+        "image/vision",
+    )
+    for i, path in enumerate(sections):
         expect(directory.nth(i)).to_be_visible()
         assert directory.nth(i).evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{path}/"
     expect(page.locator(".academic-plan a")).to_be_visible()
@@ -2362,9 +2373,12 @@ def check_homepage(page, base, prefix, language, width, target):
         paper = "rgb(245, 248, 252)" if light else "rgb(11, 30, 52)"
         expect(page.locator(".md-main")).to_have_css("background-color", paper)
         expect(page.locator(".lab-home-hero")).to_have_css("background-color", paper)
-        expect(cards.first).to_have_css("background-color", "rgb(255, 255, 255)" if light else "rgb(19, 44, 70)")
-        expect(cards.first.locator("h3")).to_have_css("color", "rgb(16, 42, 67)" if light else "rgb(238, 247, 255)")
-        expect(cards.first.locator("a.lab-link")).to_have_css("color", "rgb(0, 110, 114)" if light else "rgb(115, 244, 238)")
+        card = "rgb(255, 255, 255)" if light else "rgb(19, 44, 70)"
+        ink = "rgb(16, 42, 67)" if light else "rgb(238, 247, 255)"
+        action = "rgb(0, 110, 114)" if light else "rgb(115, 244, 238)"
+        expect(cards.first).to_have_css("background-color", card)
+        expect(cards.first.locator("h3")).to_have_css("color", ink)
+        expect(cards.first.locator("a.lab-link")).to_have_css("color", action)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
         filename = f"{language}-homepage-{width}-{scheme}.png"
         page.screenshot(path=str(target / filename), full_page=True)
@@ -2372,9 +2386,10 @@ def check_homepage(page, base, prefix, language, width, target):
         page.locator("body").evaluate(
             "(body, scheme) => body.setAttribute('data-md-color-scheme', scheme)", original_scheme
         )
-    for link, slug in ([(cards.nth(i).locator("a.lab-link"), slug) for i, slug in enumerate(slugs)]
-                       + [(directory.nth(i), slug) for i, slug in ((1, "audio"), (2, "image"), (4, "workshops"), (5, "research"))]
-                       + [(page.locator(".academic-plan a"), "qml/lab-plan")]):
+    routes = [(cards.nth(i).locator("a.lab-link"), slug) for i, slug in enumerate(slugs)]
+    routes.extend((directory.nth(i), sections[i]) for i in (1, 2, 4, 5))
+    routes.append((page.locator(".academic-plan a"), "qml/lab-plan"))
+    for link, slug in routes:
         link.click()
         expect(page).to_have_url(f"{base}{prefix}/{slug}/")
         expect(page.locator("article h1").first).to_be_visible()
