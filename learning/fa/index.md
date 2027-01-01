@@ -23,7 +23,7 @@ hide:
 
 <div class="lab-home-art" markdown>
 
-![کرهٔ بلوخ و سیگنال نمونه‌برداری‌شده](assets/brand/academic.webp)
+![تراشهٔ کوانتومی، موج سیگنال و کرهٔ بلوخ](assets/brand/quantum-hybrid.webp)
 
 </div>
 
@@ -37,7 +37,7 @@ hide:
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/academic.webp)
+![](assets/brand/quantum-hybrid.webp)
 
 </div>
 
@@ -57,7 +57,7 @@ hide:
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/academic.webp)
+![](assets/brand/quantum-hybrid.webp)
 
 </div>
 
@@ -77,7 +77,7 @@ hide:
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/academic.webp)
+![](assets/brand/quantum-hybrid.webp)
 
 </div>
 

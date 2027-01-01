@@ -23,7 +23,7 @@ Explore quantum computing through signals, images and machine learning.
 
 <div class="lab-home-art" markdown>
 
-![Bloch sphere and a sampled signal](assets/brand/academic.webp)
+![A quantum chip connected by a signal to a Bloch sphere](assets/brand/quantum-hybrid.webp)
 
 </div>
 
@@ -37,7 +37,7 @@ Explore quantum computing through signals, images and machine learning.
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/academic.webp)
+![](assets/brand/quantum-hybrid.webp)
 
 </div>
 
@@ -57,7 +57,7 @@ Build circuits and learn how measurement works.
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/academic.webp)
+![](assets/brand/quantum-hybrid.webp)
 
 </div>
 
@@ -77,7 +77,7 @@ Explore quantum representations and signal processing.
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/academic.webp)
+![](assets/brand/quantum-hybrid.webp)
 
 </div>
 

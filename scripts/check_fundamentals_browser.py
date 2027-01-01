@@ -2359,7 +2359,7 @@ def check_homepage(page, base, prefix, language, width, target):
         expect(icon).to_be_visible()
         expect(icon).to_have_js_property("complete", True)
         assert icon.evaluate("(image) => image.naturalWidth > 0")
-        assert icon.get_attribute("src").endswith("academic.webp")
+        assert icon.get_attribute("src").endswith("quantum-hybrid.webp")
         expect(link).to_be_visible()
         assert link.evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{slug}/"
     assert page.locator(".lab-home-categories .lab-card").count() == 0
@@ -2370,11 +2370,14 @@ def check_homepage(page, base, prefix, language, width, target):
             "(body, scheme) => body.setAttribute('data-md-color-scheme', scheme)", scheme
         )
         light = scheme == "default"
-        paper = "rgb(245, 248, 252)" if light else "rgb(11, 30, 52)"
+        paper = "rgb(255, 255, 255)" if light else "rgb(11, 30, 52)"
         expect(page.locator(".md-main")).to_have_css("background-color", paper)
-        expect(page.locator(".lab-home-hero")).to_have_css("background-color", paper)
+        banner = "rgb(214, 251, 252)" if light else paper
+        expect(page.locator(".lab-home-hero")).to_have_css("background-color", banner)
+        if light:
+            expect(page.locator(".md-header")).to_have_css("background-color", "rgb(4, 19, 51)")
         card = "rgb(255, 255, 255)" if light else "rgb(19, 44, 70)"
-        ink = "rgb(16, 42, 67)" if light else "rgb(238, 247, 255)"
+        ink = "rgb(7, 19, 49)" if light else "rgb(238, 247, 255)"
         action = "rgb(0, 110, 114)" if light else "rgb(115, 244, 238)"
         expect(cards.first).to_have_css("background-color", card)
         expect(cards.first.locator("h3")).to_have_css("color", ink)
