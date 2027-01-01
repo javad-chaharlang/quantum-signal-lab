@@ -2328,13 +2328,19 @@ def check_homepage(page, base, prefix, language, width, target):
     page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")
     expect(page.locator("html")).to_have_attribute("lang", language)
     cards = page.locator(".lab-home-categories .lab-home-category")
-    expect(cards).to_have_count(6)
+    expect(cards).to_have_count(3)
+    directory = page.locator(".academic-directory a")
+    expect(directory).to_have_count(9)
+    for i, path in enumerate(("fundamentals", "audio", "image", "processing", "workshops", "research", "interactive", "qml/architectures", "image/vision")):
+        expect(directory.nth(i)).to_be_visible()
+        assert directory.nth(i).evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{path}/"
+    expect(page.locator(".academic-plan a")).to_be_visible()
     expect(page.locator(".lab-home-hero .lab-home-art img")).to_be_visible()
     columns = page.locator(".lab-home-categories").evaluate(
         "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
     )
     assert columns == (1 if width == 390 else 3), columns
-    slugs = ("fundamentals", "audio", "image", "processing", "workshops", "research")
+    slugs = ("fundamentals", "processing", "qml")
     for index, slug in enumerate(slugs):
         card = cards.nth(index)
         link = card.locator("a.lab-link")
@@ -2342,7 +2348,7 @@ def check_homepage(page, base, prefix, language, width, target):
         expect(icon).to_be_visible()
         expect(icon).to_have_js_property("complete", True)
         assert icon.evaluate("(image) => image.naturalWidth > 0")
-        assert icon.get_attribute("src").endswith(f"category-{slug}.svg")
+        assert icon.get_attribute("src").endswith("academic.webp")
         expect(link).to_be_visible()
         assert link.evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{slug}/"
     assert page.locator(".lab-home-categories .lab-card").count() == 0
@@ -2352,19 +2358,24 @@ def check_homepage(page, base, prefix, language, width, target):
         page.locator("body").evaluate(
             "(body, scheme) => body.setAttribute('data-md-color-scheme', scheme)", scheme
         )
-        expect(page.locator(".md-main")).to_have_css("background-color", "rgb(11, 30, 52)")
-        expect(page.locator(".lab-home-hero")).to_have_css("background-color", "rgb(11, 30, 52)")
-        expect(cards.first).to_have_css("background-color", "rgb(19, 44, 70)")
-        expect(cards.first.locator("h3")).to_have_css("color", "rgb(238, 247, 255)")
-        expect(cards.first.locator("a.lab-link")).to_have_css("color", "rgb(7, 22, 41)")
+        light = scheme == "default"
+        paper = "rgb(245, 248, 252)" if light else "rgb(11, 30, 52)"
+        expect(page.locator(".md-main")).to_have_css("background-color", paper)
+        expect(page.locator(".lab-home-hero")).to_have_css("background-color", paper)
+        expect(cards.first).to_have_css("background-color", "rgb(255, 255, 255)" if light else "rgb(19, 44, 70)")
+        expect(cards.first.locator("h3")).to_have_css("color", "rgb(16, 42, 67)" if light else "rgb(238, 247, 255)")
+        expect(cards.first.locator("a.lab-link")).to_have_css("color", "rgb(0, 110, 114)" if light else "rgb(115, 244, 238)")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
         filename = f"{language}-homepage-{width}-{scheme}.png"
         page.screenshot(path=str(target / filename), full_page=True)
     if original_scheme:
         page.locator("body").evaluate(
             "(body, scheme) => body.setAttribute('data-md-color-scheme', scheme)", original_scheme
         )
-    for index, slug in enumerate(slugs):
-        cards.nth(index).locator("a.lab-link").click()
+    for link, slug in ([(cards.nth(i).locator("a.lab-link"), slug) for i, slug in enumerate(slugs)]
+                       + [(directory.nth(i), slug) for i, slug in ((1, "audio"), (2, "image"), (4, "workshops"), (5, "research"))]
+                       + [(page.locator(".academic-plan a"), "qml/lab-plan")]):
+        link.click()
         expect(page).to_have_url(f"{base}{prefix}/{slug}/")
         expect(page.locator("article h1").first).to_be_visible()
         page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")

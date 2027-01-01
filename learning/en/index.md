@@ -8,15 +8,14 @@ hide:
 
 <div class="lab-home-copy" markdown>
 
-<span class="lab-kicker">OPEN LEARNING & RESEARCH · QISKIT</span>
+<span class="lab-kicker">OPEN RESEARCH & EDUCATION</span>
 
 # Quantum Signal Lab
 
-Your gateway to university-level learning, quantum signal representations, interactive laboratories and reproducible research.
+Explore quantum computing through signals, images and machine learning.
 
-[Explore the curriculum](fundamentals/index.md){ .md-button .md-button--primary }
-[Explore laboratories](workshops/index.md){ .md-button }
-[Explore GitHub](https://github.com/javad-chaharlang/quantum-signal-lab){ .md-button }
+[Start learning](fundamentals/index.md){ .md-button .md-button--primary }
+[Explore labs](workshops/index.md){ .md-button }
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/)
 
@@ -24,21 +23,13 @@ Your gateway to university-level learning, quantum signal representations, inter
 
 <div class="lab-home-art" markdown>
 
-![Conceptual Bloch sphere](assets/brand/category-fundamentals.svg)
+![Bloch sphere and a sampled signal](assets/brand/academic.webp)
 
 </div>
 
 </div>
 
-## Quantum machine learning
-
-[Learning path](qml/index.md) · [Compare architectures](qml/architectures.md) · [Quantum Vision Lab](image/vision.md)
-
-[Interactive QML Lab · 24-day plan](qml/lab-plan.md){ .md-button }
-
-## Explore the lab
-
-Start with the foundations or choose a specialist area. Individual methods and experiments are organized inside their respective sections.
+## Learning paths
 
 <div class="lab-home-categories" markdown>
 
@@ -46,17 +37,17 @@ Start with the foundations or choose a specialist area. Individual methods and e
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/category-fundamentals.svg)
+![](assets/brand/academic.webp)
 
 </div>
 
 <div class="lab-category-copy" markdown>
 
-### Quantum computing fundamentals
+### Quantum Fundamentals
 
-A structured university curriculum, from mathematics to algorithms and architecture.
+Build circuits and learn how measurement works.
 
-[Explore section](fundamentals/index.md){ .lab-link }
+[Explore](fundamentals/index.md){ .lab-link }
 
 </div>
 
@@ -66,17 +57,17 @@ A structured university curriculum, from mathematics to algorithms and architect
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/category-audio.svg)
+![](assets/brand/academic.webp)
 
 </div>
 
 <div class="lab-category-copy" markdown>
 
-### Quantum audio
+### Signals & Images
 
-Represent, encode and reconstruct audio signals using quantum circuits.
+Explore quantum representations and signal processing.
 
-[Explore section](audio/index.md){ .lab-link }
+[Explore](processing/index.md){ .lab-link }
 
 </div>
 
@@ -86,81 +77,52 @@ Represent, encode and reconstruct audio signals using quantum circuits.
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/category-image.svg)
+![](assets/brand/academic.webp)
 
 </div>
 
 <div class="lab-category-copy" markdown>
 
-### Quantum images
+### Quantum Machine Learning
 
-Study quantum image representations, preparation and readout.
+Compare classical and hybrid learning models.
 
-[Explore section](image/index.md){ .lab-link }
-
-</div>
-
-</div>
-
-<div class="lab-home-category" markdown>
-
-<div class="lab-category-art" markdown>
-
-![](assets/brand/category-processing.svg)
-
-</div>
-
-<div class="lab-category-copy" markdown>
-
-### Quantum signal processing
-
-Explore coherent transformations, reversible operations and their costs.
-
-[Explore section](processing/index.md){ .lab-link }
+[Explore](qml/index.md){ .lab-link }
 
 </div>
 
 </div>
 
-<div class="lab-home-category" markdown>
+</div>
 
-<div class="lab-category-art" markdown>
+<div class="academic-plan" markdown>
 
-![](assets/brand/category-workshops.svg)
+**Interactive QML Lab**
+[View the 24-day roadmap →](qml/lab-plan.md)
 
 </div>
 
-<div class="lab-category-copy" markdown>
+## Explore the lab
 
-### Practical and interactive labs
+<div class="academic-directory" markdown>
 
-Experiment with analytical models, executable notebooks and simulator workshops.
+[Fundamentals](fundamentals/index.md)
 
-[Explore section](workshops/index.md){ .lab-link }
+[Quantum audio](audio/index.md)
 
-</div>
+[Quantum images](image/index.md)
 
-</div>
+[Signal processing](processing/index.md)
 
-<div class="lab-home-category" markdown>
+[Hands-on labs](workshops/index.md)
 
-<div class="lab-category-art" markdown>
+[Research and benchmarks](research/index.md)
 
-![](assets/brand/category-research.svg)
+[Interactive lab](interactive/index.md)
 
-</div>
+[Compare architectures](qml/architectures.md)
 
-<div class="lab-category-copy" markdown>
-
-### Research and benchmarks
-
-Explore reproducible benchmarks, evidence, limitations and the research roadmap.
-
-[Explore section](research/index.md){ .lab-link }
-
-</div>
-
-</div>
+[Quantum Vision Lab](image/vision.md)
 
 </div>
 
