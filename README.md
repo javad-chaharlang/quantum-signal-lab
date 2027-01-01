@@ -41,6 +41,8 @@ Two additional reproducible notebooks sweep four shot budgets across three seeds
 
 ## Quantum machine learning
 
+[Interactive QML Lab · 24-day plan](learning/en/qml/lab-plan.md)
+
 [Architecture comparison](learning/en/qml/architectures.md) · [Learning path](learning/en/qml/index.md) · [JSON](results/qml/architectures.json)
 
 ## Quantum Vision Lab

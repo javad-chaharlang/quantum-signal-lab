@@ -102,31 +102,36 @@ extra:
       lang: fa
 nav:
   - "خانه": index.md
-  - "شروع یادگیری":
+  - "شروع":
       - "نصب و اجرا": start/install.md
+      - "مرجع API": api.md
   - "مبانی کوانتوم":
       - "مسیر جامع و فهرست ۲۰ فصل": fundamentals/index.md
       - "مرور سریع برای نمایش سیگنال": start/fundamentals.md
-      - "فصل ۱ — آشنایی با کوانتوم": fundamentals/01.md
-      - "فصل ۲ — مبانی ریاضی": fundamentals/02.md
-      - "فصل ۳ — مکانیک کوانتومی": fundamentals/03.md
-      - "فصل ۴ — کیوبیت": fundamentals/04.md
-      - "فصل ۵ — پدیده‌های کوانتومی": fundamentals/05.md
-      - "فصل ۶ — سیستم‌های چندکیوبیتی": fundamentals/06.md
-      - "فصل ۷ — گیت‌های کوانتومی": fundamentals/07.md
-      - "فصل ۸ — طراحی مدار کوانتومی": fundamentals/08.md
-      - "فصل ۹ — اندازه‌گیری کوانتومی": fundamentals/09.md
-      - "فصل ۱۰ — نظریه اطلاعات کوانتومی": fundamentals/10.md
-      - "فصل ۱۱ — پروتکل‌های کوانتومی": fundamentals/11.md
-      - "فصل ۱۲ — کدگذاری داده کوانتومی": fundamentals/12.md
-      - "فصل ۱۳ — الگوریتم‌های بنیادی کوانتومی": fundamentals/13.md
-      - "فصل ۱۴ — الگوریتم‌های پیشرفته": fundamentals/14.md
-      - "فصل ۱۵ — سخت‌افزار و معماری": fundamentals/15.md
-      - "فصل ۱۶ — نویز کوانتومی": fundamentals/16.md
-      - "فصل ۱۷ — کاهش و تصحیح خطا": fundamentals/17.md
-      - "فصل ۱۸ — برنامه‌نویسی کوانتومی": fundamentals/18.md
-      - "فصل ۱۹ — تحلیل پیچیدگی و منابع": fundamentals/19.md
-      - "فصل ۲۰ — ورود به مسیرهای تخصصی": fundamentals/20.md
+      - "01–05 · اصول پایه":
+          - "فصل ۱ — آشنایی با کوانتوم": fundamentals/01.md
+          - "فصل ۲ — مبانی ریاضی": fundamentals/02.md
+          - "فصل ۳ — مکانیک کوانتومی": fundamentals/03.md
+          - "فصل ۴ — کیوبیت": fundamentals/04.md
+          - "فصل ۵ — پدیده‌های کوانتومی": fundamentals/05.md
+      - "06–10 · مدار و اندازه‌گیری":
+          - "فصل ۶ — سیستم‌های چندکیوبیتی": fundamentals/06.md
+          - "فصل ۷ — گیت‌های کوانتومی": fundamentals/07.md
+          - "فصل ۸ — طراحی مدار کوانتومی": fundamentals/08.md
+          - "فصل ۹ — اندازه‌گیری کوانتومی": fundamentals/09.md
+          - "فصل ۱۰ — نظریه اطلاعات کوانتومی": fundamentals/10.md
+      - "11–15 · الگوریتم و سخت‌افزار":
+          - "فصل ۱۱ — پروتکل‌های کوانتومی": fundamentals/11.md
+          - "فصل ۱۲ — کدگذاری داده کوانتومی": fundamentals/12.md
+          - "فصل ۱۳ — الگوریتم‌های بنیادی کوانتومی": fundamentals/13.md
+          - "فصل ۱۴ — الگوریتم‌های پیشرفته": fundamentals/14.md
+          - "فصل ۱۵ — سخت‌افزار و معماری": fundamentals/15.md
+      - "16–20 · پایداری و برنامه‌نویسی":
+          - "فصل ۱۶ — نویز کوانتومی": fundamentals/16.md
+          - "فصل ۱۷ — کاهش و تصحیح خطا": fundamentals/17.md
+          - "فصل ۱۸ — برنامه‌نویسی کوانتومی": fundamentals/18.md
+          - "فصل ۱۹ — تحلیل پیچیدگی و منابع": fundamentals/19.md
+          - "فصل ۲۰ — ورود به مسیرهای تخصصی": fundamentals/20.md
       - "آزمایشگاه‌های تعاملی":
           - "کاوشگر کیوبیت": fundamentals/qubit-explorer.md
           - "آزمایشگاه تداخل و همدوسی": fundamentals/interference-explorer.md
@@ -145,25 +150,27 @@ nav:
           - "کاوشگر شبیه‌سازی و نمونه‌برداری": fundamentals/simulation-explorer.md
           - "کاوشگر منابع کوانتومی": fundamentals/resource-explorer.md
           - "کاوشگر کیفیت بازسازی": fundamentals/capstone-explorer.md
-  - "صوت کوانتومی":
-      - "معرفی و مسیر مطالعه": audio/index.md
-      - "QRDA — بدون علامت": audio/qrda.md
-      - "FRQA — علامت‌دار": audio/frqa.md
-      - "QRDS — نقطه ثابت": audio/qrds.md
-      - "QRMA — چندکاناله": audio/qrma.md
-  - "تصویر کوانتومی":
-      - "معرفی و مسیر مطالعه": image/index.md
-      - "FRQI — زاویه‌ای": image/frqi.md
-      - "NEQR — دودویی": image/neqr.md
-      - "آزمایشگاه بینایی کوانتومی": image/vision.md
-  - "یادگیری ماشین کوانتومی":
+  - "سیگنال و تصویر":
+      - "صوت کوانتومی":
+          - "معرفی و مسیر مطالعه": audio/index.md
+          - "QRDA — بدون علامت": audio/qrda.md
+          - "FRQA — علامت‌دار": audio/frqa.md
+          - "QRDS — نقطه ثابت": audio/qrds.md
+          - "QRMA — چندکاناله": audio/qrma.md
+      - "تصویر کوانتومی":
+          - "معرفی و مسیر مطالعه": image/index.md
+          - "FRQI — زاویه‌ای": image/frqi.md
+          - "NEQR — دودویی": image/neqr.md
+          - "آزمایشگاه بینایی کوانتومی": image/vision.md
+      - "پردازش":
+          - "معرفی پردازش سیگنال": processing/index.md
+          - "عملگرهای همدوس": processing/operations.md
+  - "یادگیری کوانتومی":
       - "مسیر یادگیری": qml/index.md
+      - "آزمایشگاه تعاملی QML": qml/lab-plan.md
       - "مقایسه معماری‌ها": qml/architectures.md
-  - "پردازش":
-      - "معرفی پردازش سیگنال": processing/index.md
-      - "عملگرهای همدوس": processing/operations.md
-  - "آزمایشگاه تعاملی": interactive/index.md
-  - "آزمایشگاه عملی":
+  - "آزمایشگاه‌ها":
+      - "آزمایشگاه تعاملی": interactive/index.md
       - "فهرست آزمایشگاه‌ها": workshops/index.md
       - "صوت دوره‌ای و نمونه‌برداری": workshops/audio.md
       - "مقایسه تصاویر FRQI و NEQR": workshops/image.md
@@ -173,4 +180,3 @@ nav:
       - "مرکز ارزیابی": research/center.md
       - "آزمایش‌های مقایسه‌ای": research/benchmarks.md
       - "نقشه راه": research/roadmap.md
-  - "مرجع API": api.md

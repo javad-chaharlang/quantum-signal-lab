@@ -21,6 +21,8 @@
 
 ## یادگیری ماشین کوانتومی
 
+[برنامهٔ ۲۴ روزهٔ آزمایشگاه تعاملی QML](learning/fa/qml/lab-plan.md)
+
 [مقایسه معماری‌ها](learning/fa/qml/architectures.md) · [کد و مسیر یادگیری](learning/fa/qml/index.md) · [JSON](results/qml/architectures.json)
 
 ## آزمایشگاه بینایی کوانتومی

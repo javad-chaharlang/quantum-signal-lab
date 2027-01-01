@@ -30,6 +30,12 @@ Your gateway to university-level learning, quantum signal representations, inter
 
 </div>
 
+## Quantum machine learning
+
+[Learning path](qml/index.md) · [Compare architectures](qml/architectures.md) · [Quantum Vision Lab](image/vision.md)
+
+[Interactive QML Lab · 24-day plan](qml/lab-plan.md){ .md-button }
+
 ## Explore the lab
 
 Start with the foundations or choose a specialist area. Individual methods and experiments are organized inside their respective sections.

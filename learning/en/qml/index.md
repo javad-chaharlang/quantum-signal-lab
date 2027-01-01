@@ -1,5 +1,7 @@
 # Quantum machine learning
 
+[**Interactive lab roadmap and 24-day schedule**](lab-plan.md)
+
 Which part of the model learns from the data? With a fixed feature map only the classifier adapts. In the trainable patch QCNN the prediction error also updates circuit angles.
 
 1. Start with [Quantum Vision Lab](../image/vision.md) to compare a CNN, fixed quanvolution and a patch QCNN under finite sampling.

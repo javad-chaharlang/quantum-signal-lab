@@ -102,31 +102,36 @@ extra:
       lang: fa
 nav:
   - "Home": index.md
-  - "Getting started":
+  - "Start here":
       - "Installation": start/install.md
+      - "API": api.md
   - "Quantum fundamentals":
       - "Curriculum and 20-chapter map": fundamentals/index.md
       - "Quick review for signal representation": start/fundamentals.md
-      - "01 — Introduction": fundamentals/01.md
-      - "02 — Mathematical foundations": fundamentals/02.md
-      - "03 — Quantum mechanics": fundamentals/03.md
-      - "04 — Qubit": fundamentals/04.md
-      - "05 — Quantum phenomena": fundamentals/05.md
-      - "06 — Multi-qubit systems": fundamentals/06.md
-      - "07 — Quantum gates": fundamentals/07.md
-      - "08 — Quantum circuit design": fundamentals/08.md
-      - "09 — Quantum measurement": fundamentals/09.md
-      - "10 — Quantum information": fundamentals/10.md
-      - "11 — Quantum protocols": fundamentals/11.md
-      - "12 — Quantum data encoding": fundamentals/12.md
-      - "13 — Fundamental quantum algorithms": fundamentals/13.md
-      - "14 — Advanced and hybrid algorithms": fundamentals/14.md
-      - "15 — Quantum hardware and architecture": fundamentals/15.md
-      - "16 — Quantum noise and errors": fundamentals/16.md
-      - "17 — Error mitigation and correction": fundamentals/17.md
-      - "18 — Quantum programming": fundamentals/18.md
-      - "19 — Complexity and resources": fundamentals/19.md
-      - "20 — Specialization bridge": fundamentals/20.md
+      - "01–05 · Principles":
+          - "01 — Introduction": fundamentals/01.md
+          - "02 — Mathematical foundations": fundamentals/02.md
+          - "03 — Quantum mechanics": fundamentals/03.md
+          - "04 — Qubit": fundamentals/04.md
+          - "05 — Quantum phenomena": fundamentals/05.md
+      - "06–10 · Circuits and measurement":
+          - "06 — Multi-qubit systems": fundamentals/06.md
+          - "07 — Quantum gates": fundamentals/07.md
+          - "08 — Quantum circuit design": fundamentals/08.md
+          - "09 — Quantum measurement": fundamentals/09.md
+          - "10 — Quantum information": fundamentals/10.md
+      - "11–15 · Algorithms and hardware":
+          - "11 — Quantum protocols": fundamentals/11.md
+          - "12 — Quantum data encoding": fundamentals/12.md
+          - "13 — Fundamental quantum algorithms": fundamentals/13.md
+          - "14 — Advanced and hybrid algorithms": fundamentals/14.md
+          - "15 — Quantum hardware and architecture": fundamentals/15.md
+      - "16–20 · Reliability and programming":
+          - "16 — Quantum noise and errors": fundamentals/16.md
+          - "17 — Error mitigation and correction": fundamentals/17.md
+          - "18 — Quantum programming": fundamentals/18.md
+          - "19 — Complexity and resources": fundamentals/19.md
+          - "20 — Specialization bridge": fundamentals/20.md
       - "Interactive fundamentals labs":
           - "Qubit Explorer": fundamentals/qubit-explorer.md
           - "Interference Explorer": fundamentals/interference-explorer.md
@@ -145,25 +150,27 @@ nav:
           - "Simulation and Sampling Explorer": fundamentals/simulation-explorer.md
           - "Quantum Resource Explorer": fundamentals/resource-explorer.md
           - "Reconstruction Quality Explorer": fundamentals/capstone-explorer.md
-  - "Quantum audio":
-      - "Overview and learning path": audio/index.md
-      - "QRDA": audio/qrda.md
-      - "FRQA": audio/frqa.md
-      - "QRDS": audio/qrds.md
-      - "QRMA-inspired": audio/qrma.md
-  - "Quantum images":
-      - "Overview and learning path": image/index.md
-      - "FRQI": image/frqi.md
-      - "NEQR": image/neqr.md
-      - "Quantum Vision Lab": image/vision.md
-  - "Quantum machine learning":
+  - "Signals and images":
+      - "Quantum audio":
+          - "Overview and learning path": audio/index.md
+          - "QRDA": audio/qrda.md
+          - "FRQA": audio/frqa.md
+          - "QRDS": audio/qrds.md
+          - "QRMA-inspired": audio/qrma.md
+      - "Quantum images":
+          - "Overview and learning path": image/index.md
+          - "FRQI": image/frqi.md
+          - "NEQR": image/neqr.md
+          - "Quantum Vision Lab": image/vision.md
+      - "Processing":
+          - "Processing overview": processing/index.md
+          - "Coherent operations": processing/operations.md
+  - "Quantum ML":
       - "Learning path": qml/index.md
+      - "Interactive QML Lab": qml/lab-plan.md
       - "Architecture comparison": qml/architectures.md
-  - "Processing":
-      - "Processing overview": processing/index.md
-      - "Coherent operations": processing/operations.md
-  - "Interactive lab": interactive/index.md
-  - "Hands-on labs":
+  - "Labs":
+      - "Interactive lab": interactive/index.md
       - "Laboratory directory": workshops/index.md
       - "Periodic audio and sampling": workshops/audio.md
       - "Matched FRQI and NEQR images": workshops/image.md
@@ -173,4 +180,3 @@ nav:
       - "Benchmark center": research/center.md
       - "Benchmarks": research/benchmarks.md
       - "Roadmap": research/roadmap.md
-  - "API": api.md

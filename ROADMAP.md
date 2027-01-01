@@ -20,7 +20,9 @@ The [vision lab](results/vision/bars.json) studies simulated readout error and l
 
 ### Next deliverables and acceptance criteria
 
-1. **Interactive QML lesson.** Trace one patch through encoding, gates, measurement, classical prediction, loss and parameter update. Label simulated and replayed values. Export seed, circuit layout, shots, noise settings and loss history. Test the same fixture in English and Persian on desktop and mobile. Require matching predictions within a documented tolerance.
+1. **Interactive QML lesson.** [24-day plan](learning/en/qml/lab-plan.md) · [برنامهٔ فارسی](learning/fa/qml/lab-plan.md)
+
+   Trace one patch through encoding, gates, measurement, classical prediction, loss and parameter update. Label simulated and replayed values. Export seed, circuit layout, shots, noise settings and loss history. Test the same fixture in English and Persian on desktop and mobile. Require matching predictions within a documented tolerance.
 2. **Paired comparison.** Freeze new train, validation and test splits before tuning. Give all models the same samples. Include contrast, a CNN and a matched classical patch model. Publish per-seed accuracy, paired differences, uncertainty, parameter counts, circuit depth, two-qubit gates and total shots. Rebuild the table from raw outputs in CI before expanding to MNIST or Fashion-MNIST.
 3. **Independent FRQI validation.** Freeze tolerance and confidence targets before testing. Compare empirical coverage, reconstruction error and shot cost with a fixed-budget reference on held-out images. Publish failures and an independent implementation check.
 4. **Security milestones.** For v0.7.0, define separate watermark detection and hidden-message recovery protocols. Report false positives, payload and distortion with paired controls. For v0.8.0, split by original image or audio recording before generating variants. Check for group overlap and compare classical and quantum models on the same held-out groups.
