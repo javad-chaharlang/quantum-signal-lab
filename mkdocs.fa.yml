@@ -12,7 +12,7 @@ theme:
   direction: rtl
   font: false
   logo: assets/brand/lab-mark.svg
-  favicon: assets/brand/lab-mark.svg
+  favicon: assets/brand/lab-icon.svg
   palette:
     - scheme: default
       primary: custom

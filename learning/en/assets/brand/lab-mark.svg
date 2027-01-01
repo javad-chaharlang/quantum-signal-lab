@@ -1,16 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
   <title id="title">Quantum Signal Lab</title>
-  <desc id="desc">A cyan-to-blue letter Q crossed by a signal waveform ending in a measurement dot.</desc>
+  <desc id="desc">A turquoise to blue Q with a flowing signal and a gold measurement point.</desc>
   <defs>
-    <linearGradient id="q" x1="12" y1="15" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#73F4EE"/><stop offset=".40" stop-color="#15D8E5"/><stop offset="1" stop-color="#3985D3"/>
+    <linearGradient id="signal" x1="20" y1="26" x2="95" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#04f4cd"/>
+      <stop offset=".48" stop-color="#00c9ec"/>
+      <stop offset="1" stop-color="#0084ff"/>
     </linearGradient>
-    <linearGradient id="wave" x1="16" y1="60" x2="115" y2="76" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#75F7F1"/><stop offset="1" stop-color="#29B3E5"/>
-    </linearGradient>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="white"/>
+      <path d="M0 89 L12 79 C58 22 61 114 104 73 L108 71" fill="none" stroke="black" stroke-width="4"/>
+      <circle cx="108" cy="70" r="8" fill="black"/>
+    </mask>
   </defs>
-  <path d="M105 53A47 47 0 1 0 100 86" fill="none" stroke="url(#q)" stroke-width="15" stroke-linecap="butt"/>
-  <path d="M76 90L105 111H86L64 94Z" fill="#3985D3"/>
-  <path d="M16 79C29 76 41 55 51 55S65 77 74 77S85 62 94 62S104 73 115 73" fill="none" stroke="url(#wave)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="115" cy="73" r="6" fill="#72F3EE"/>
+  <g fill="url(#signal)" mask="url(#gap)">
+    <path fill-rule="evenodd" d="M60 4a56 56 0 1 1 0 112A56 56 0 0 1 60 4Zm0 21a35 35 0 1 0 0 70a35 35 0 1 0 0-70Z"/>
+    <path d="M76 100 94 87 126 116H93Z"/>
+    <path d="M12 68 C55 15 61 95 102 66 L104 73 C61 114 58 22 12 79Z"/>
+  </g>
+  <circle cx="108" cy="70" r="5.4" fill="#ffcc47"/>
 </svg>
