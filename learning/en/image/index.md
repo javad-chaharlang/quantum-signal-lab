@@ -1,5 +1,7 @@
 # Quantum images
 
+<div class="section-model model-signal" aria-hidden="true"></div>
+
 Represent pixel intensities and spatial addresses; compare readout and reconstruction.
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/image/)

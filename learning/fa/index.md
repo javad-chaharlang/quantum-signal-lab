@@ -37,7 +37,7 @@ hide:
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/quantum-hybrid.webp)
+![](assets/brand/academic.webp)
 
 </div>
 
@@ -57,7 +57,7 @@ hide:
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/quantum-hybrid.webp)
+![](assets/brand/academic.webp)
 
 </div>
 
@@ -77,7 +77,7 @@ hide:
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/quantum-hybrid.webp)
+![](assets/brand/academic.webp)
 
 </div>
 
@@ -106,23 +106,23 @@ hide:
 
 <div class="academic-directory" markdown>
 
-[مبانی کوانتوم](fundamentals/index.md)
+[مبانی کوانتوم](fundamentals/index.md){ .model-sphere }
 
-[صوت کوانتومی](audio/index.md)
+[صوت کوانتومی](audio/index.md){ .model-signal }
 
-[تصویر کوانتومی](image/index.md)
+[تصویر کوانتومی](image/index.md){ .model-signal }
 
-[پردازش سیگنال](processing/index.md)
+[پردازش سیگنال](processing/index.md){ .model-signal }
 
-[کارگاه‌های عملی](workshops/index.md)
+[کارگاه‌های عملی](workshops/index.md){ .model-sphere }
 
-[پژوهش و ارزیابی](research/index.md)
+[پژوهش و ارزیابی](research/index.md){ .model-chip }
 
-[آزمایشگاه تعاملی](interactive/index.md)
+[آزمایشگاه تعاملی](interactive/index.md){ .model-sphere }
 
-[مقایسهٔ معماری‌ها](qml/architectures.md)
+[مقایسهٔ معماری‌ها](qml/architectures.md){ .model-chip }
 
-[بینایی کوانتومی](image/vision.md)
+[بینایی کوانتومی](image/vision.md){ .model-chip }
 
 </div>
 

@@ -1,5 +1,7 @@
 # Quantum Vision Lab
 
+<div class="section-model model-chip" aria-hidden="true"></div>
+
 Can a learned circuit recognize the direction of a noisy line? This teaching experiment isolates the effect of training a quantum filter by comparing it with the same filter held fixed.
 
 ## From pixels to a prediction

@@ -922,7 +922,7 @@ article.md-typeset > p.ch20-mobile { display: none; }
 }
 
 
-/* Quantum Hybrid. The four illustration windows share a single 1536 × 1024 sprite. */
+/* Quantum Hybrid. Keep the chip hero and use the Academic Modern illustration set for learning paths. */
 body:has(.lab-home-hero) {
   --paper:#0b1e34; --ink:#eef7ff; --copy:#c8dcec; --card:#132c46;
   --action:#73f4ee; --button-text:#071629; --rule:#30536e; --wash:#123b51;
@@ -965,11 +965,11 @@ body .md-typeset .lab-home-hero .lab-home-art {
   mask-image:linear-gradient(to right,transparent,#000 3%,#000 100%);
 }
 body .md-typeset .lab-home-category .lab-category-art {
-  aspect-ratio:440/158;--scale:349.091%;--x:-10%;--y:-381.01266%;max-width:22rem;
+  aspect-ratio:440/208;--scale:349.091%;--x:-12.5%;--y:-278.84615%;max-width:22rem;
   background:white;border-radius:.65rem;
 }
 body .md-typeset .lab-home-category:nth-child(2) .lab-category-art {--x:-124.5455%}
-body .md-typeset .lab-home-category:nth-child(3) .lab-category-art {--x:-237.7273%}
+body .md-typeset .lab-home-category:nth-child(3) .lab-category-art {--x:-236.36%}
 body .md-typeset :is(.lab-home-hero,.lab-home-category) :is(.lab-home-art,.lab-category-art) img {
   position:absolute;display:block;left:var(--x);top:var(--y);width:var(--scale);
   max-width:none;max-height:none;height:auto;margin:0;filter:none;pointer-events:none;
@@ -1010,4 +1010,40 @@ body .md-typeset .academic-plan a:hover {text-decoration:underline}
   body .md-typeset .lab-home-hero .lab-home-copy {text-align:center;padding:1rem .75rem 0}
   body .md-typeset .lab-home-hero .lab-home-art {max-width:30rem}
   body .md-typeset .lab-home-categories,.academic-directory {grid-template-columns:1fr}
+}
+
+/* Decorative models from academic.webp. All three windows are 440 by 208. */
+.model-sphere {--model-left:5.01825%}
+.model-signal {--model-left:50%}
+.model-chip {--model-left:94.89051%}
+.md-typeset .section-model,
+.md-typeset .academic-directory a::before {
+  background:white url("../assets/brand/academic.webp") var(--model-left) 71.07843% / 349.09091% auto no-repeat;
+  aspect-ratio:440/208;
+  border-radius:.6rem;
+  display:block;
+}
+.md-typeset .section-model {
+  width:min(100%,16rem);
+  margin:0 auto 1.15rem;
+  border:1px solid #d5e8ed;
+  box-shadow:0 .25rem .8rem #0528380c;
+}
+.md-typeset .academic-directory a {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.48rem;
+  font-weight:600;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.md-typeset .academic-directory a::before {
+  content:"";
+  flex:0 0 clamp(3.2rem,7vw,5.25rem);
+}
+.md-typeset .academic-directory a:hover {border-color:var(--action)}
+@media(max-width:760px){
+  .md-typeset .academic-directory a::before {flex-basis:4.7rem}
+  .md-typeset .section-model {max-width:12rem}
 }

@@ -1,5 +1,7 @@
 # آزمایشگاه‌های عملی و تعاملی
 
+<div class="section-model model-sphere" aria-hidden="true"></div>
+
 کاوش مدل‌های تحلیلی مرورگر و کارگاه‌های شبیه‌سازی قابل بازتولید؛ مقایسه پیش‌بینی با مثال‌های اجرایی.
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/workshops/)

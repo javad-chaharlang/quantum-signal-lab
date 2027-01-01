@@ -2347,6 +2347,8 @@ def check_homepage(page, base, prefix, language, width, target):
         assert directory.nth(i).evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{path}/"
     expect(page.locator(".academic-plan a")).to_be_visible()
     expect(page.locator(".lab-home-hero .lab-home-art img")).to_be_visible()
+    hero = page.locator(".lab-home-hero .lab-home-art img")
+    assert hero.get_attribute("src").endswith("quantum-hybrid.webp")
     columns = page.locator(".lab-home-categories").evaluate(
         "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
     )
@@ -2359,7 +2361,7 @@ def check_homepage(page, base, prefix, language, width, target):
         expect(icon).to_be_visible()
         expect(icon).to_have_js_property("complete", True)
         assert icon.evaluate("(image) => image.naturalWidth > 0")
-        assert icon.get_attribute("src").endswith("quantum-hybrid.webp")
+        assert icon.get_attribute("src").endswith("academic.webp")
         expect(link).to_be_visible()
         assert link.evaluate("(a) => new URL(a.href).pathname") == f"{prefix}/{slug}/"
     assert page.locator(".lab-home-categories .lab-card").count() == 0
@@ -2396,6 +2398,7 @@ def check_homepage(page, base, prefix, language, width, target):
         link.click()
         expect(page).to_have_url(f"{base}{prefix}/{slug}/")
         expect(page.locator("article h1").first).to_be_visible()
+        expect(page.locator(".section-model")).to_be_visible()
         page.goto(f"{base}{prefix}/", wait_until="domcontentloaded")
 
 

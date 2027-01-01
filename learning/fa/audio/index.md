@@ -1,5 +1,7 @@
 # صوت کوانتومی
 
+<div class="section-model model-signal" aria-hidden="true"></div>
+
 نمایش، کدگذاری و بازسازی نمونه‌های صوتی در رجیسترهای کوانتومی.
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/audio/)

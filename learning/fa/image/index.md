@@ -1,5 +1,7 @@
 # تصویر کوانتومی
 
+<div class="section-model model-signal" aria-hidden="true"></div>
+
 نمایش شدت پیکسل‌ها و آدرس مکانی؛ مقایسه بازخوانی و بازسازی.
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/image/)

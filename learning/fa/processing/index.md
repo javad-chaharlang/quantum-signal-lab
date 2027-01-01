@@ -1,5 +1,7 @@
 # پردازش سیگنال کوانتومی
 
+<div class="section-model model-signal" aria-hidden="true"></div>
+
 مطالعه عملگرهای روی نمایش‌های کوانتومی آماده‌شده، برگشت‌پذیری و منابع مورد نیاز.
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/processing/)

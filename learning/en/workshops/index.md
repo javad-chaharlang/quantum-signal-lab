@@ -1,5 +1,7 @@
 # Practical and interactive laboratories
 
+<div class="section-model model-sphere" aria-hidden="true"></div>
+
 Explore analytical browser models and reproducible simulator workshops; compare predictions with executed examples.
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/workshops/)

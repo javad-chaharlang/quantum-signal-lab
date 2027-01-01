@@ -1,5 +1,7 @@
 # پژوهش و ارزیابی علمی
 
+<div class="section-model model-chip" aria-hidden="true"></div>
+
 بررسی شواهد قابل بازتولید، معیارهای مقایسه، محدودیت‌ها و نقشه راه پژوهشی.
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/research/)

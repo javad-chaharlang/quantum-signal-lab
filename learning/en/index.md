@@ -37,7 +37,7 @@ Explore quantum computing through signals, images and machine learning.
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/quantum-hybrid.webp)
+![](assets/brand/academic.webp)
 
 </div>
 
@@ -57,7 +57,7 @@ Build circuits and learn how measurement works.
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/quantum-hybrid.webp)
+![](assets/brand/academic.webp)
 
 </div>
 
@@ -77,7 +77,7 @@ Explore quantum representations and signal processing.
 
 <div class="lab-category-art" markdown>
 
-![](assets/brand/quantum-hybrid.webp)
+![](assets/brand/academic.webp)
 
 </div>
 
@@ -106,23 +106,23 @@ Compare classical and hybrid learning models.
 
 <div class="academic-directory" markdown>
 
-[Fundamentals](fundamentals/index.md)
+[Fundamentals](fundamentals/index.md){ .model-sphere }
 
-[Quantum audio](audio/index.md)
+[Quantum audio](audio/index.md){ .model-signal }
 
-[Quantum images](image/index.md)
+[Quantum images](image/index.md){ .model-signal }
 
-[Signal processing](processing/index.md)
+[Signal processing](processing/index.md){ .model-signal }
 
-[Hands-on labs](workshops/index.md)
+[Hands-on labs](workshops/index.md){ .model-sphere }
 
-[Research and benchmarks](research/index.md)
+[Research and benchmarks](research/index.md){ .model-chip }
 
-[Interactive lab](interactive/index.md)
+[Interactive lab](interactive/index.md){ .model-sphere }
 
-[Compare architectures](qml/architectures.md)
+[Compare architectures](qml/architectures.md){ .model-chip }
 
-[Quantum Vision Lab](image/vision.md)
+[Quantum Vision Lab](image/vision.md){ .model-chip }
 
 </div>
 

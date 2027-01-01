@@ -1,5 +1,7 @@
 # Research and benchmarks
 
+<div class="section-model model-chip" aria-hidden="true"></div>
+
 Inspect reproducible evidence, comparative metrics, limitations and the research roadmap.
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/research/)

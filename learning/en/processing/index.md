@@ -1,5 +1,7 @@
 # Quantum signal processing
 
+<div class="section-model model-signal" aria-hidden="true"></div>
+
 Study operations on prepared quantum representations, their reversibility, and resource requirements.
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/processing/)

@@ -1,5 +1,7 @@
 # مبانی جامع محاسبات کوانتومی
 
+<div class="section-model model-sphere" aria-hidden="true"></div>
+
 [01–05 · اصول پایه](01.md) · [06–10 · مدار و اندازه‌گیری](06.md) · [11–15 · الگوریتم و سخت‌افزار](11.md) · [16–20 · پایداری و برنامه‌نویسی](16.md)
 
 [English edition](https://javad-chaharlang.github.io/quantum-signal-lab/fundamentals/)

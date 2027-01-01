@@ -1,5 +1,7 @@
 # Quantum audio
 
+<div class="section-model model-signal" aria-hidden="true"></div>
+
 Represent, encode and reconstruct sampled audio in quantum registers.
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/audio/)

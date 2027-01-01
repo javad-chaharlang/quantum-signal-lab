@@ -1,5 +1,7 @@
 # Interactive QML Lab
 
+<div class="section-model model-chip" aria-hidden="true"></div>
+
 This plan covers 24 publishing days, starting when the first lesson goes live. All interactive activities below are planned.
 
 Available now: [Vision Lab](../image/vision.md) and [architecture comparison](architectures.md).

@@ -1,5 +1,7 @@
 # Interactive representation laboratory
 
+<div class="section-model model-sphere" aria-hidden="true"></div>
+
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/interactive/)
 
 This browser lab computes the analytic ideal model locally; it does not run Qiskit, simulate device noise or access hardware. No data are sent to a server. Select one sample or pixel in a uniform address box; the remaining values are unspecified. The Bloch sphere represents only the conditional FRQI color qubit at the chosen address, not the complete image state.

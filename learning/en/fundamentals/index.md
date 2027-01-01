@@ -1,5 +1,7 @@
 # Quantum computing fundamentals
 
+<div class="section-model model-sphere" aria-hidden="true"></div>
+
 [01–05 · Principles](01.md) · [06–10 · Circuits and measurement](06.md) · [11–15 · Algorithms and hardware](11.md) · [16–20 · Reliability and programming](16.md)
 
 [نسخه فارسی](https://javad-chaharlang.github.io/quantum-signal-lab/fa/fundamentals/)

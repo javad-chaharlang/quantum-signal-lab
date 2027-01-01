@@ -1,5 +1,7 @@
 # Quantum machine learning
 
+<div class="section-model model-chip" aria-hidden="true"></div>
+
 [**Interactive lab roadmap and 24-day schedule**](lab-plan.md)
 
 Which part of the model learns from the data? With a fixed feature map only the classifier adapts. In the trainable patch QCNN the prediction error also updates circuit angles.

@@ -1,5 +1,7 @@
 # QCNN wiring and hybrid architectures
 
+<div class="section-model model-chip" aria-hidden="true"></div>
+
 Number a 2×2 patch from 0 to 3 in row-major order. The first three variants of the [vision experiment](../image/vision.md) share four circuit angles and two classifier parameters. Only the first pairing changes.
 
 | Model | First pair | Second pair |
